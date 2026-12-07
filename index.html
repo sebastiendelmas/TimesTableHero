@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=overlays-content" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=overlays-content" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <title>Times Table Hero — Adaptive Multiplication Practice</title>
   <style>
     /* =========================================================
@@ -37,7 +40,7 @@
       --radius-sm: 10px;
       --shadow-card: 0 10px 25px -5px rgba(15, 23, 42, 0.07), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
       --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.05);
-      --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      --transition: 0.18s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
     * {
@@ -48,15 +51,16 @@
 
     html, body {
       overscroll-behavior: none;
+      touch-action: manipulation;
     }
 
     body {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg-page);
       color: var(--text-main);
-      line-height: 1.5;
+      line-height: 1.45;
       display: block;
-      padding: 16px;
+      padding: 14px;
       -webkit-tap-highlight-color: transparent;
     }
 
@@ -66,7 +70,7 @@
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
     }
 
     /* =========================================================
@@ -77,9 +81,9 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       background: var(--bg-card);
-      padding: 14px 20px;
+      padding: 12px 18px;
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow-sm);
       border: 1px solid var(--border);
@@ -92,8 +96,8 @@
     }
 
     .brand-icon {
-      width: 40px;
-      height: 40px;
+      width: 38px;
+      height: 38px;
       border-radius: 12px;
       background: linear-gradient(135deg, #6366f1, #4f46e5);
       color: #fff;
@@ -101,23 +105,24 @@
       place-items: center;
       font-size: 20px;
       font-weight: 800;
-      box-shadow: 0 4px 10px rgba(79, 70, 229, 0.3);
+      box-shadow: 0 4px 10px rgba(79, 70, 229, 0.28);
+      user-select: none;
     }
 
     .brand h1 {
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       font-weight: 800;
       letter-spacing: -0.02em;
     }
 
     .brand p {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--text-muted);
     }
 
     nav {
       display: flex;
-      gap: 6px;
+      gap: 4px;
       background: var(--bg-subtle);
       padding: 4px;
       border-radius: var(--radius-md);
@@ -127,15 +132,17 @@
       border: none;
       background: transparent;
       color: var(--text-muted);
-      font-weight: 600;
-      font-size: 0.9rem;
-      padding: 8px 14px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 8px 13px;
       border-radius: var(--radius-sm);
       cursor: pointer;
       transition: var(--transition);
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+      user-select: none;
+      touch-action: manipulation;
     }
 
     .nav-btn:hover {
@@ -161,7 +168,7 @@
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 12px 14px;
+      padding: 10px 12px;
       box-shadow: var(--shadow-sm);
       display: flex;
       flex-direction: column;
@@ -170,7 +177,7 @@
     }
 
     .hud-label {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       color: var(--text-muted);
@@ -178,7 +185,7 @@
     }
 
     .hud-value {
-      font-size: 1.35rem;
+      font-size: 1.25rem;
       font-weight: 800;
       color: var(--text-main);
       margin-top: 2px;
@@ -193,7 +200,7 @@
     .view {
       display: none;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
     }
 
     .view.active {
@@ -205,7 +212,7 @@
       border-radius: var(--radius-lg);
       border: 1px solid var(--border);
       box-shadow: var(--shadow-card);
-      padding: 24px;
+      padding: 22px;
       position: relative;
       overflow: hidden;
     }
@@ -218,7 +225,7 @@
       top: 0;
       left: 0;
       width: 100%;
-      height: 7px;
+      height: 6px;
       background: var(--bg-subtle);
     }
 
@@ -240,8 +247,8 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-bottom: 12px;
-      font-size: 0.85rem;
+      margin-bottom: 10px;
+      font-size: 0.84rem;
       color: var(--text-muted);
       font-weight: 600;
     }
@@ -250,6 +257,7 @@
       display: flex;
       align-items: center;
       gap: 6px;
+      flex-wrap: wrap;
     }
 
     .keypad-pill {
@@ -258,14 +266,22 @@
       color: var(--text-main);
       font-size: 0.76rem;
       font-weight: 700;
-      padding: 4px 10px;
+      padding: 5px 10px;
       border-radius: 999px;
       cursor: pointer;
       transition: var(--transition);
       user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
     }
 
     .keypad-pill:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .keypad-pill.kb-on {
+      background: var(--primary-soft);
       border-color: var(--primary);
       color: var(--primary);
     }
@@ -274,27 +290,32 @@
       background: var(--bg-subtle);
       padding: 4px 10px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
+      font-weight: 700;
+      user-select: none;
     }
 
     .prompt-area {
       text-align: center;
-      padding: 18px 0 22px;
+      padding: 12px 0 16px;
     }
 
     .math-prompt {
-      font-size: clamp(2.8rem, 9vw, 4.4rem);
+      font-size: clamp(2.6rem, 8.5vw, 4.2rem);
       font-weight: 900;
       letter-spacing: -0.02em;
       color: var(--text-main);
       user-select: none;
+      -webkit-user-select: none;
+      line-height: 1.15;
     }
 
     .math-prompt .op {
       color: var(--primary);
-      margin: 0 6px;
+      margin: 0 5px;
     }
 
+    /* Answer Row & Dual Mode Box (Non-focusable Div OR Optional Input) */
     .answer-form {
       display: flex;
       justify-content: center;
@@ -304,12 +325,102 @@
       margin: 0 auto;
     }
 
+    .answer-slot {
+      flex: 1;
+      min-width: 0;
+      position: relative;
+      display: flex;
+    }
+
+    /* Non-focusable Answer Display (Default Mode: Zero Virtual Keyboard Risk) */
+    .answer-display {
+      width: 100%;
+      min-height: 62px;
+      font-size: 2rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 36px 10px 16px;
+      border: 3px solid var(--primary);
+      border-radius: var(--radius-md);
+      color: var(--text-main);
+      background: #fff;
+      box-shadow: 0 0 0 4px var(--primary-soft);
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      transition: var(--transition);
+      letter-spacing: 0.03em;
+    }
+
+    .answer-display.empty-val {
+      color: #94a3b8;
+    }
+
+    .answer-display.paused {
+      background: var(--bg-subtle);
+      border-color: var(--border);
+      box-shadow: none;
+    }
+
+    .answer-display .cursor-bar {
+      display: inline-block;
+      width: 3px;
+      height: 1.9rem;
+      background: var(--primary);
+      border-radius: 2px;
+      margin-left: 3px;
+      animation: caretBlink 1s steps(1, end) infinite;
+    }
+
+    .answer-display.paused .cursor-bar {
+      display: none;
+    }
+
+    @keyframes caretBlink {
+      0%, 55% { opacity: 1; }
+      56%, 100% { opacity: 0; }
+    }
+
+    .clear-inline-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      border: none;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    .clear-inline-btn:active {
+      background: #cbd5e1;
+      color: var(--text-main);
+    }
+
+    .clear-inline-btn.hidden {
+      display: none;
+    }
+
+    /* Optional Real Input (Only mounted when Allow Phone Keyboard is ON) */
     .answer-input {
       width: 100%;
+      min-height: 62px;
       font-size: 2rem;
       font-weight: 800;
       text-align: center;
-      padding: 12px 16px;
+      padding: 10px 14px;
       border: 3px solid var(--border);
       border-radius: var(--radius-md);
       outline: none;
@@ -323,7 +434,6 @@
       box-shadow: 0 0 0 4px var(--primary-soft);
     }
 
-    .answer-input:disabled,
     .answer-input.paused {
       background: var(--bg-subtle);
     }
@@ -333,14 +443,17 @@
       border-radius: var(--radius-md);
       font-weight: 700;
       font-size: 1rem;
-      padding: 12px 20px;
+      padding: 12px 18px;
       cursor: pointer;
       transition: var(--transition);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
       user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      white-space: nowrap;
     }
 
     .btn:active {
@@ -355,6 +468,16 @@
 
     .btn-primary:hover {
       background: var(--primary-hover);
+    }
+
+    .btn-next {
+      background: var(--green);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+    }
+
+    .btn-next:hover {
+      background: var(--green-dark);
     }
 
     .btn-secondary {
@@ -375,20 +498,35 @@
       background: #fecdd3;
     }
 
-    /* Feedback Banner */
+    /* Subtle Hint when both Phone Keyboard and Built-in Numpad are OFF */
+    .keyboard-only-hint {
+      text-align: center;
+      margin-top: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      user-select: none;
+    }
+
+    .keyboard-only-hint.hidden {
+      display: none;
+    }
+
+    /* Fixed-Height Feedback Banner (Zero Layout Shift) */
     .feedback-banner {
-      margin-top: 20px;
-      padding: 12px 16px;
+      margin-top: 14px;
+      padding: 10px 14px;
       border-radius: var(--radius-md);
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: 4px;
+      gap: 3px;
       font-weight: 700;
-      min-height: 74px;
+      min-height: 68px;
       justify-content: center;
       transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+      user-select: none;
     }
 
     .feedback-banner.empty {
@@ -417,18 +555,21 @@
     }
 
     .feedback-sub {
-      font-size: 0.9rem;
+      font-size: 0.86rem;
       font-weight: 600;
-      opacity: 0.9;
+      opacity: 0.92;
     }
 
-    /* On-Screen Numpad */
+    /* Thumb-Friendly Built-in Numpad */
     .numpad {
-      margin: 18px auto 0;
-      max-width: 300px;
+      margin: 14px auto 0;
+      max-width: 340px;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      gap: 9px;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
     .numpad.hidden {
@@ -437,61 +578,96 @@
 
     .num-key {
       border: 1px solid var(--border);
-      background: #fff;
+      background: #ffffff;
       color: var(--text-main);
-      font-size: 1.35rem;
-      font-weight: 700;
-      padding: 14px 0;
-      border-radius: var(--radius-sm);
+      font-size: 1.5rem;
+      font-weight: 800;
+      min-height: 56px;
+      border-radius: var(--radius-md);
       cursor: pointer;
-      box-shadow: 0 2px 0 var(--border);
-      transition: var(--transition);
+      box-shadow: 0 3px 0 #cbd5e1;
+      transition: transform 0.06s ease, background-color 0.1s ease, box-shadow 0.06s ease;
       user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .num-key:hover {
-      background: var(--bg-subtle);
+      background: #f8fafc;
     }
 
-    .num-key:active {
+    .num-key:active,
+    .num-key.pressed {
       transform: translateY(2px);
-      box-shadow: none;
+      box-shadow: 0 1px 0 #cbd5e1;
+      background: var(--bg-subtle);
     }
 
     .num-key.action-del {
       background: var(--bg-subtle);
-      font-size: 1.1rem;
+      font-size: 1.25rem;
+      color: var(--text-main);
     }
 
     .num-key.action-go {
       background: var(--primary);
       color: #fff;
       border-color: var(--primary);
-      box-shadow: 0 2px 0 var(--primary-hover);
-      font-size: 1.1rem;
+      box-shadow: 0 3px 0 var(--primary-hover);
+      font-size: 1.35rem;
+    }
+
+    .num-key.action-go:active,
+    .num-key.action-go.pressed {
+      background: var(--primary-hover);
+      box-shadow: 0 1px 0 var(--primary-hover);
+    }
+
+    .num-key.action-go.next-state {
+      background: var(--green);
+      border-color: var(--green);
+      box-shadow: 0 3px 0 var(--green-dark);
+      font-size: 1.02rem;
+    }
+
+    .num-key.action-go.next-state:active,
+    .num-key.action-go.next-state.pressed {
+      background: var(--green-dark);
+      box-shadow: 0 1px 0 var(--green-dark);
     }
 
     /* =========================================================
-       MASTERY GRID (HEATMAP)
+       MASTERY GRID (12x12 HEATMAP)
        ========================================================= */
+    .section-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
     .section-title {
       font-size: 1.15rem;
       font-weight: 800;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
 
     .section-desc {
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       color: var(--text-muted);
-      margin-bottom: 16px;
     }
 
     .legend {
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
-      margin-bottom: 16px;
-      font-size: 0.82rem;
+      margin-bottom: 14px;
+      font-size: 0.8rem;
       font-weight: 600;
       color: var(--text-muted);
     }
@@ -513,6 +689,7 @@
     .swatch.weak { background: #fda4af; }
     .swatch.slow { background: #fcd34d; }
     .swatch.mastered { background: #34d399; }
+    .swatch.inactive { background: #f8fafc; border: 1px dashed #cbd5e1; }
 
     .heatmap-wrapper {
       overflow-x: auto;
@@ -523,31 +700,32 @@
       width: 100%;
       border-collapse: separate;
       border-spacing: 4px;
-      min-width: 520px;
+      min-width: 510px;
     }
 
     .heatmap-table th {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
       color: var(--text-muted);
-      padding: 6px 4px;
+      padding: 5px 4px;
       text-align: center;
     }
 
     .heatmap-cell {
-      height: 38px;
+      height: 36px;
       border-radius: 8px;
       text-align: center;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 700;
       cursor: pointer;
       transition: transform 0.12s ease, box-shadow 0.12s ease;
       user-select: none;
+      touch-action: manipulation;
     }
 
     .heatmap-cell:hover {
       transform: scale(1.08);
-      box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
       z-index: 2;
       position: relative;
     }
@@ -556,10 +734,11 @@
     .cell-weak { background: #ffe4e6; color: #be123c; border: 1px solid #fecdd3; }
     .cell-slow { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
     .cell-mastered { background: #d1fae5; color: #047857; border: 1px solid #a7f3d0; }
+    .cell-inactive { opacity: 0.35; }
 
     .cell-inspector {
-      margin-top: 14px;
-      padding: 14px 16px;
+      margin-top: 12px;
+      padding: 12px 14px;
       background: var(--bg-subtle);
       border-radius: var(--radius-md);
       display: flex;
@@ -567,11 +746,11 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
 
     .inspector-fact {
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       font-weight: 800;
       color: var(--primary);
     }
@@ -580,7 +759,7 @@
        SETTINGS PANEL
        ========================================================= */
     .settings-group {
-      padding: 16px 0;
+      padding: 15px 0;
       border-bottom: 1px solid var(--border);
     }
 
@@ -608,10 +787,12 @@
       color: var(--text-main);
       font-size: 1.05rem;
       font-weight: 800;
-      padding: 12px 0;
+      padding: 11px 0;
       border-radius: var(--radius-sm);
       cursor: pointer;
       transition: var(--transition);
+      touch-action: manipulation;
+      user-select: none;
     }
 
     .table-toggle:hover {
@@ -636,12 +817,13 @@
 
     .setting-label {
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
     }
 
     .setting-help {
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: var(--text-muted);
+      max-width: 440px;
     }
 
     .range-wrap {
@@ -652,7 +834,7 @@
 
     input[type="range"] {
       accent-color: var(--primary);
-      width: 150px;
+      width: 145px;
       cursor: pointer;
     }
 
@@ -662,7 +844,7 @@
       font-weight: 800;
       padding: 4px 10px;
       border-radius: 8px;
-      min-width: 48px;
+      min-width: 52px;
       text-align: center;
     }
 
@@ -672,6 +854,7 @@
       display: inline-block;
       width: 50px;
       height: 28px;
+      flex-shrink: 0;
     }
 
     .switch input {
@@ -685,7 +868,7 @@
       cursor: pointer;
       inset: 0;
       background-color: #cbd5e1;
-      transition: 0.25s;
+      transition: 0.22s;
       border-radius: 999px;
     }
 
@@ -697,9 +880,9 @@
       left: 3px;
       bottom: 3px;
       background-color: white;
-      transition: 0.25s;
+      transition: 0.22s;
       border-radius: 50%;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
     }
 
     input:checked + .slider {
@@ -757,7 +940,7 @@
     }
 
     /* =========================================================
-       RESPONSIVE ADJUSTMENTS (Compact Top-Anchored Mobile Layout)
+       RESPONSIVE MOBILE LAYOUT (Fits Cleanly Without Scrolling)
        ========================================================= */
     @media (max-width: 600px) {
       body {
@@ -767,29 +950,28 @@
         gap: 8px;
       }
       header {
-        padding: 8px 12px;
-        gap: 8px;
-        justify-content: space-between;
+        padding: 8px 10px;
+        gap: 6px;
+        border-radius: 14px;
       }
       .brand-icon {
-        width: 30px;
-        height: 30px;
-        font-size: 16px;
+        width: 28px;
+        height: 28px;
+        font-size: 15px;
         border-radius: 8px;
       }
       .brand h1 {
-        font-size: 0.98rem;
+        font-size: 0.95rem;
       }
       .brand p {
         display: none;
       }
       .nav-btn {
-        font-size: 0.78rem;
+        font-size: 0.76rem;
         padding: 6px 8px;
-        gap: 4px;
+        gap: 3px;
       }
       .hud-grid {
-        grid-template-columns: repeat(4, 1fr);
         gap: 6px;
       }
       .hud-card {
@@ -797,54 +979,75 @@
         border-radius: 10px;
       }
       .hud-label {
-        font-size: 0.62rem;
+        font-size: 0.6rem;
       }
       .hud-value {
         font-size: 0.95rem;
       }
       .card {
-        padding: 12px 14px;
+        padding: 12px 12px 14px;
         border-radius: 16px;
       }
       .practice-header {
-        margin-bottom: 4px;
-        font-size: 0.76rem;
+        margin-bottom: 6px;
+        font-size: 0.74rem;
+        gap: 6px;
+      }
+      .keypad-pill {
+        font-size: 0.7rem;
+        padding: 4px 8px;
+      }
+      .fact-badge {
+        font-size: 0.7rem;
+        padding: 3px 8px;
       }
       .prompt-area {
         padding: 4px 0 8px;
       }
       .math-prompt {
         font-size: 2.35rem;
-        line-height: 1.15;
       }
       .answer-form {
-        max-width: 280px;
+        max-width: 300px;
         gap: 8px;
       }
+      .answer-display,
       .answer-input {
-        font-size: 1.75rem;
-        padding: 8px 12px;
+        min-height: 50px;
+        font-size: 1.7rem;
+        padding: 6px 32px 6px 12px;
+      }
+      .answer-input {
+        padding: 6px 12px;
+      }
+      .answer-display .cursor-bar {
+        height: 1.55rem;
       }
       .btn {
-        padding: 8px 16px;
-        font-size: 0.92rem;
+        padding: 8px 14px;
+        font-size: 0.9rem;
       }
       .feedback-banner {
         margin-top: 10px;
         padding: 8px 10px;
-        min-height: 58px;
-        font-size: 0.86rem;
+        min-height: 56px;
+        font-size: 0.85rem;
       }
       .feedback-sub {
-        font-size: 0.78rem;
+        font-size: 0.76rem;
       }
       .numpad {
         margin-top: 10px;
-        gap: 6px;
+        max-width: 320px;
+        gap: 7px;
       }
       .num-key {
-        padding: 10px 0;
-        font-size: 1.2rem;
+        min-height: 50px;
+        font-size: 1.4rem;
+        border-radius: 12px;
+      }
+      .num-key.action-go.next-state {
+        font-size: 0.94rem;
       }
       .table-grid {
         grid-template-columns: repeat(4, 1fr);
@@ -864,20 +1067,20 @@
         </div>
       </div>
       <nav aria-label="Main navigation">
-        <button class="nav-btn active" data-view="practice">🎯 Practice</button>
-        <button class="nav-btn" data-view="grid">📊 Mastery</button>
-        <button class="nav-btn" data-view="settings">⚙️ Setup</button>
+        <button type="button" class="nav-btn active" data-view="practice">🎯 Practice</button>
+        <button type="button" class="nav-btn" data-view="grid">📊 Mastery</button>
+        <button type="button" class="nav-btn" data-view="settings">⚙️ Setup</button>
       </nav>
     </header>
 
-    <!-- TOP HUD -->
+    <!-- TOP HUD STATS BAR -->
     <section class="hud-grid" aria-label="Session Statistics">
       <div class="hud-card">
         <span class="hud-label">Streak</span>
         <span class="hud-value streak" id="hud-streak">0 🔥</span>
       </div>
       <div class="hud-card">
-        <span class="hud-label">Session Score</span>
+        <span class="hud-label">Score Avg</span>
         <span class="hud-value" id="hud-score">—</span>
       </div>
       <div class="hud-card">
@@ -885,8 +1088,8 @@
         <span class="hud-value" id="hud-time">—</span>
       </div>
       <div class="hud-card">
-        <span class="hud-label">Mastery</span>
-        <span class="hud-value mastery" id="hud-mastery">0%</span>
+        <span class="hud-label">Mastered</span>
+        <span class="hud-value mastery" id="hud-mastery">0 / 96</span>
       </div>
     </section>
 
@@ -901,7 +1104,7 @@
         <div class="practice-header">
           <span id="active-tables-label">Tables: 2–9</span>
           <div class="practice-header-right">
-            <button type="button" class="keypad-pill" id="btn-quick-keypad" title="Switch between Phone Keypad and Built-in Numpad">🔢 Built-in Numpad</button>
+            <button type="button" class="keypad-pill" id="btn-quick-keyboard" title="Toggle Phone Virtual Keyboard">📱 Phone Keyboard: OFF</button>
             <span class="fact-badge" id="fact-status-badge">New Fact</span>
           </div>
         </div>
@@ -912,32 +1115,24 @@
           </div>
         </div>
 
+        <!-- Answer Area: Dynamically renders non-focusable DIV (default) OR real INPUT (optional) -->
         <form class="answer-form" id="answer-form" autocomplete="off">
-          <input
-            type="text"
-            inputmode="numeric"
-            pattern="[0-9]*"
-            enterkeyhint="done"
-            autocomplete="off"
-            autocorrect="off"
-            autocapitalize="off"
-            spellcheck="false"
-            id="answer-input"
-            class="answer-input"
-            placeholder="?"
-            aria-label="Type your answer"
-            maxlength="3"
-          />
+          <div class="answer-slot" id="answer-slot"></div>
           <button type="submit" class="btn btn-primary" id="submit-btn">Check</button>
         </form>
 
-        <!-- Feedback Banner -->
-        <div class="feedback-banner empty" id="feedback-banner" role="status" aria-live="polite">
-          Type your answer and press Enter!
+        <!-- Minimal Desktop Keyboard Hint (only visible when BOTH Phone Keyboard and Built-in Numpad are OFF) -->
+        <div class="keyboard-only-hint hidden" id="keyboard-only-hint">
+          Type answer on your keyboard and press Enter
         </div>
 
-        <!-- Optional Touch Numpad -->
-        <div class="numpad" id="numpad" aria-label="Number pad">
+        <!-- Fixed-Height Feedback Banner -->
+        <div class="feedback-banner empty" id="feedback-banner" role="status" aria-live="polite">
+          Tap the numbers below or type on your keyboard!
+        </div>
+
+        <!-- Large, Thumb-Friendly Built-in Numpad (Instant pointerdown response) -->
+        <div class="numpad" id="numpad" aria-label="Built-in Number Pad">
           <button type="button" class="num-key" data-key="1">1</button>
           <button type="button" class="num-key" data-key="2">2</button>
           <button type="button" class="num-key" data-key="3">3</button>
@@ -947,26 +1142,32 @@
           <button type="button" class="num-key" data-key="7">7</button>
           <button type="button" class="num-key" data-key="8">8</button>
           <button type="button" class="num-key" data-key="9">9</button>
-          <button type="button" class="num-key action-del" data-key="del">⌫</button>
+          <button type="button" class="num-key action-del" data-key="del" aria-label="Backspace">⌫</button>
           <button type="button" class="num-key" data-key="0">0</button>
-          <button type="button" class="num-key action-go" data-key="enter">↵</button>
+          <button type="button" class="num-key action-go" id="numpad-submit-key" data-key="enter" aria-label="Submit answer">✓</button>
         </div>
       </div>
     </main>
 
-    <!-- VIEW 2: MASTERY GRID (HEATMAP) -->
+    <!-- VIEW 2: MASTERY MAP (12x12 HEATMAP) -->
     <section id="view-grid" class="view">
       <div class="card">
-        <h2 class="section-title">Mastery Heatmap</h2>
-        <p class="section-desc">
-          Tap or hover over any square to inspect your speed and mastery. Facts that need practice automatically appear more often!
-        </p>
+        <div class="section-header-row">
+          <div>
+            <h2 class="section-title">Mastery Map (12 × 12)</h2>
+            <p class="section-desc">
+              Tap or hover any square to inspect speed and mastery. Struggling facts appear more often!
+            </p>
+          </div>
+          <button type="button" class="keypad-pill" id="btn-heatmap-filter">Showing: All 1–12</button>
+        </div>
 
         <div class="legend">
           <span class="legend-item"><span class="swatch unseen"></span> Unseen</span>
           <span class="legend-item"><span class="swatch weak"></span> Needs Practice</span>
           <span class="legend-item"><span class="swatch slow"></span> Slow / Learning</span>
           <span class="legend-item"><span class="swatch mastered"></span> Mastered</span>
+          <span class="legend-item"><span class="swatch inactive"></span> Unselected</span>
         </div>
 
         <div class="heatmap-wrapper">
@@ -975,7 +1176,7 @@
 
         <div class="cell-inspector" id="cell-inspector">
           <span class="inspector-fact">Tap or hover a fact</span>
-          <span>Mastery, average time, and attempts will appear here.</span>
+          <span>Mastery %, average time, and fast/slow/wrong counts appear here.</span>
         </div>
       </div>
     </section>
@@ -984,7 +1185,7 @@
     <section id="view-settings" class="view">
       <div class="card">
         <h2 class="section-title">Practice Setup</h2>
-        <p class="section-desc">Choose which multiplication tables to focus on and customize your timer.</p>
+        <p class="section-desc">Choose multiplication tables, scoring thresholds, and keypad preferences.</p>
 
         <!-- Table Selection -->
         <div class="settings-group">
@@ -997,12 +1198,12 @@
           <div class="table-grid" id="table-grid"></div>
         </div>
 
-        <!-- Target Time -->
+        <!-- Time-Based Scoring Sliders -->
         <div class="settings-group">
           <div class="setting-row">
             <div>
-              <div class="setting-label">Fast Answer Target Time</div>
-              <div class="setting-help">Answers faster than this score 100%. Slower answers count as a hesitation.</div>
+              <div class="setting-label">Target Time (100% Score)</div>
+              <div class="setting-help">Correct answers at or under this time score 100%. Slower answers count as a hesitation.</div>
             </div>
             <div class="range-wrap">
               <input type="range" id="target-time-slider" min="2" max="15" step="1" value="5" />
@@ -1013,7 +1214,7 @@
           <div class="setting-row" style="margin-top: 16px;">
             <div>
               <div class="setting-label">Min Score for Slow Answers</div>
-              <div class="setting-help">Slow correct answers decay smoothly from 100% down to this minimum floor.</div>
+              <div class="setting-help">Slow correct answers decay linearly from 100% down to this floor at 3× target time.</div>
             </div>
             <div class="range-wrap">
               <input type="range" id="min-slow-score-slider" min="10" max="95" step="5" value="50" />
@@ -1022,12 +1223,34 @@
           </div>
         </div>
 
-        <!-- Toggles -->
+        <!-- Keyboard & Display Toggles -->
         <div class="settings-group">
           <div class="setting-row">
             <div>
+              <div class="setting-label">Allow Phone Keyboard</div>
+              <div class="setting-help">OFF by default so mobile virtual keyboards never pop up or shift the layout.</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggle-phone-keyboard" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row" style="margin-top: 16px;">
+            <div>
+              <div class="setting-label">Show Built-in Numpad</div>
+              <div class="setting-help">Large thumb-friendly on-screen keypad. Turn both off for a minimal desktop keyboard view.</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggle-numpad" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row" style="margin-top: 16px;">
+            <div>
               <div class="setting-label">Show Live Timer Bar</div>
-              <div class="setting-help">Hide if the moving bar causes stress (time is still tracked quietly).</div>
+              <div class="setting-help">Hide if the moving bar causes stress (response time is still tracked quietly).</div>
             </div>
             <label class="switch">
               <input type="checkbox" id="toggle-timer-bar" checked />
@@ -1038,21 +1261,10 @@
           <div class="setting-row" style="margin-top: 16px;">
             <div>
               <div class="setting-label">Sound Effects</div>
-              <div class="setting-help">Gentle chimes for fast answers, slow answers, and misses.</div>
+              <div class="setting-help">Gentle synthesized Web Audio chimes for fast, slow, and missed answers.</div>
             </div>
             <label class="switch">
               <input type="checkbox" id="toggle-sound" checked />
-              <span class="slider"></span>
-            </label>
-          </div>
-
-          <div class="setting-row" style="margin-top: 16px;">
-            <div>
-              <div class="setting-label">On-Screen Number Pad</div>
-              <div class="setting-help">Uses the built-in static keypad instead of your phone's native keyboard.</div>
-            </div>
-            <label class="switch">
-              <input type="checkbox" id="toggle-numpad" checked />
               <span class="slider"></span>
             </label>
           </div>
@@ -1063,7 +1275,7 @@
           <div class="setting-row">
             <div>
               <div class="setting-label">Reset All Progress</div>
-              <div class="setting-help">Clears all saved mastery scores and starts fresh.</div>
+              <div class="setting-help">Clears all saved mastery scores, timing stats, and streaks to start fresh.</div>
             </div>
             <button type="button" class="btn btn-danger" id="btn-open-reset">Reset Progress</button>
           </div>
@@ -1086,42 +1298,146 @@
 
   <script>
     /* =========================================================
-       TIMES TABLE HERO — CORE APPLICATION LOGIC
+       TIMES TABLE HERO — CORE APPLICATION LOGIC (ZERO CDN)
        ========================================================= */
     (() => {
       const STORAGE_KEY = 'times_table_hero_v1';
 
-      // Default application state
-      const defaultState = () => ({
-        settings: {
-          selectedTables: [2, 3, 4, 5, 6, 7, 8, 9],
-          targetTime: 5,
-          minSlowScore: 50,
-          showTimerBar: true,
-          soundEnabled: true,
-          showNumpad: true
-        },
-        facts: {}, // key: "a_b" -> { mastery, weight, attempts, fastHits, slowHits, misses, totalTime }
-        session: {
-          streak: 0,
-          answered: 0,
-          totalScore: 0,
-          totalTime: 0
-        }
-      });
+      /**
+       * Creates a clean default state structure.
+       * Phone keyboard is strictly OFF by default; Built-in Numpad is ON by default.
+       */
+      function createDefaultState() {
+        return {
+          version: 2,
+          stepCount: 0,
+          settings: {
+            selectedTables: [2, 3, 4, 5, 6, 7, 8, 9],
+            targetTime: 5,
+            minSlowScore: 50,
+            allowPhoneKeyboard: false,
+            showNumpad: true,
+            showTimerBar: true,
+            soundEnabled: true,
+            heatmapSelectedOnly: false
+          },
+          facts: {}, // "a_b" -> { mastery, weight, attempts, fastHits, slowHits, misses, totalTime, avgTimeMs, lastSeenStep, interval, dueStep }
+          session: {
+            streak: 0,
+            answered: 0,
+            totalScore: 0,
+            totalTime: 0
+          }
+        };
+      }
 
+      /**
+       * Loads persisted state from localStorage with graceful migration from older versions.
+       */
+      function loadState() {
+        const base = createDefaultState();
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return base;
+          const parsed = JSON.parse(raw);
+
+          if (parsed && typeof parsed === 'object') {
+            base.stepCount = typeof parsed.stepCount === 'number' ? parsed.stepCount : 0;
+
+            if (parsed.settings && typeof parsed.settings === 'object') {
+              const s = parsed.settings;
+              if (Array.isArray(s.selectedTables)) {
+                base.settings.selectedTables = s.selectedTables
+                  .map(Number)
+                  .filter(n => Number.isInteger(n) && n >= 1 && n <= 12);
+              }
+              if (typeof s.targetTime === 'number') {
+                base.settings.targetTime = Math.min(15, Math.max(2, Math.round(s.targetTime)));
+              }
+              if (typeof s.minSlowScore === 'number') {
+                base.settings.minSlowScore = Math.min(95, Math.max(10, Math.round(s.minSlowScore)));
+              }
+              if (typeof s.showTimerBar === 'boolean') base.settings.showTimerBar = s.showTimerBar;
+              if (typeof s.soundEnabled === 'boolean') base.settings.soundEnabled = s.soundEnabled;
+              if (typeof s.heatmapSelectedOnly === 'boolean') base.settings.heatmapSelectedOnly = s.heatmapSelectedOnly;
+
+              // Graceful migration: if upgrading from v1 without allowPhoneKeyboard, enforce safe default (OFF + Numpad ON)
+              if (typeof s.allowPhoneKeyboard === 'boolean') {
+                base.settings.allowPhoneKeyboard = s.allowPhoneKeyboard;
+                if (typeof s.showNumpad === 'boolean') {
+                  base.settings.showNumpad = s.showNumpad;
+                }
+              } else {
+                base.settings.allowPhoneKeyboard = false;
+                base.settings.showNumpad = true;
+              }
+            }
+
+            if (parsed.facts && typeof parsed.facts === 'object') {
+              for (const [key, f] of Object.entries(parsed.facts)) {
+                if (!f || typeof f !== 'object') continue;
+                const attempts = Number(f.attempts) || 0;
+                const totalTime = Number(f.totalTime) || 0;
+                base.facts[key] = {
+                  mastery: Math.min(100, Math.max(0, Number(f.mastery) || 0)),
+                  weight: Math.max(1, Number(f.weight) || 10),
+                  attempts,
+                  fastHits: Number(f.fastHits) || 0,
+                  slowHits: Number(f.slowHits) || 0,
+                  misses: Number(f.misses) || 0,
+                  totalTime,
+                  avgTimeMs: typeof f.avgTimeMs === 'number'
+                    ? f.avgTimeMs
+                    : (attempts > 0 ? Math.round((totalTime / attempts) * 1000) : 0),
+                  lastSeenStep: typeof f.lastSeenStep === 'number' ? f.lastSeenStep : -1,
+                  interval: typeof f.interval === 'number' ? f.interval : 0,
+                  dueStep: typeof f.dueStep === 'number' ? f.dueStep : 0
+                };
+              }
+            }
+
+            if (parsed.session && typeof parsed.session === 'object') {
+              base.session.streak = Number(parsed.session.streak) || 0;
+              base.session.answered = Number(parsed.session.answered) || 0;
+              base.session.totalScore = Number(parsed.session.totalScore) || 0;
+              base.session.totalTime = Number(parsed.session.totalTime) || 0;
+            }
+          }
+        } catch (err) {
+          // Ignore corrupted storage and fall back to fresh state
+        }
+        return base;
+      }
+
+      /**
+       * Persists state to localStorage safely.
+       */
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          // Ignore private browsing quota errors
+        }
+      }
+
+      // Runtime State
       let state = loadState();
       let currentCard = null;       // { a, b, key }
-      let lastCardKey = null;       // Prevent exact same card twice in a row
+      let lastCardKey = null;       // Avoid immediate repeat unless pool has 1 card
+      let currentAnswer = '';       // Source of truth for typed digits (max 3 chars)
       let cardStartTime = 0;        // performance.now()
-      let awaitingNext = false;     // True after a wrong answer (wait for Enter/Next)
-      let isPausedFeedback = false; // True during brief auto-advance feedback after correct answer
-      let lockedAnswerValue = '';   // Keeps input visually stable while paused without disabling/blurring
-      let autoAdvanceTimer = null;  // Timeout ID for correct answers
-      let timerRafId = null;        // requestAnimationFrame ID for live bar
+      let awaitingNext = false;     // Waiting for user Next/Enter after a wrong answer
+      let isPausedFeedback = false; // Brief auto-advance feedback after correct answer
+      let autoAdvanceTimer = null;  // Timeout handle for auto-advancing correct answers
+      let timerRafId = null;        // requestAnimationFrame handle for live timer bar
       let audioCtx = null;          // Lazy-initialized Web Audio API context
 
-      // DOM Elements
+      // Dynamic Answer Controls (only one exists in DOM at a time)
+      let answerDisplayEl = null;   // Non-focusable <div> when Phone Keyboard is OFF
+      let clearInlineBtnEl = null;  // Small clear button inside answer display
+      let answerInputEl = null;     // Real <input> ONLY when Phone Keyboard is ON
+
+      // Static DOM References
       const navBtns = document.querySelectorAll('.nav-btn');
       const views = {
         practice: document.getElementById('view-practice'),
@@ -1137,60 +1453,349 @@
       const timerTrack = document.getElementById('timer-track');
       const timerFill = document.getElementById('timer-fill');
       const activeTablesLabel = document.getElementById('active-tables-label');
-      const btnQuickKeypad = document.getElementById('btn-quick-keypad');
+      const btnQuickKeyboard = document.getElementById('btn-quick-keyboard');
       const factStatusBadge = document.getElementById('fact-status-badge');
       const mathPrompt = document.getElementById('math-prompt');
       const answerForm = document.getElementById('answer-form');
-      const answerInput = document.getElementById('answer-input');
+      const answerSlot = document.getElementById('answer-slot');
       const submitBtn = document.getElementById('submit-btn');
+      const keyboardOnlyHint = document.getElementById('keyboard-only-hint');
       const feedbackBanner = document.getElementById('feedback-banner');
       const numpad = document.getElementById('numpad');
+      const numpadSubmitKey = document.getElementById('numpad-submit-key');
 
       const heatmapTable = document.getElementById('heatmap-table');
       const cellInspector = document.getElementById('cell-inspector');
+      const btnHeatmapFilter = document.getElementById('btn-heatmap-filter');
 
       const tableGrid = document.getElementById('table-grid');
       const targetTimeSlider = document.getElementById('target-time-slider');
       const targetTimeValue = document.getElementById('target-time-value');
       const minSlowScoreSlider = document.getElementById('min-slow-score-slider');
       const minSlowScoreValue = document.getElementById('min-slow-score-value');
+      const togglePhoneKeyboard = document.getElementById('toggle-phone-keyboard');
+      const toggleNumpad = document.getElementById('toggle-numpad');
       const toggleTimerBar = document.getElementById('toggle-timer-bar');
       const toggleSound = document.getElementById('toggle-sound');
-      const toggleNumpad = document.getElementById('toggle-numpad');
 
       const resetModal = document.getElementById('reset-modal');
 
       /* =========================================================
-         MOBILE KEYBOARD & FOCUS MANAGEMENT
+         WEB AUDIO SYNTHESIZER (Zero External Audio Files)
          ========================================================= */
-      function focusAnswerInput() {
-        if (state.settings.showNumpad) return;
-        if (!views.practice.classList.contains('active')) return;
-        if (answerInput.disabled) return;
+      function playSound(type) {
+        if (!state.settings.soundEnabled) return;
         try {
-          answerInput.focus({ preventScroll: true });
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          if (!audioCtx) audioCtx = new AudioContextClass();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+
+          const now = audioCtx.currentTime;
+          const playTone = (freq, startOffset, duration, wave, peakGain) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = wave;
+            osc.frequency.setValueAtTime(freq, now + startOffset);
+            gain.gain.setValueAtTime(0.0001, now + startOffset);
+            gain.gain.exponentialRampToValueAtTime(peakGain, now + startOffset + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + startOffset + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + startOffset);
+            osc.stop(now + startOffset + duration + 0.02);
+          };
+
+          if (type === 'fast') {
+            // Cheerful rising major chime
+            playTone(523.25, 0.0, 0.14, 'triangle', 0.14);
+            playTone(659.25, 0.07, 0.16, 'triangle', 0.14);
+            playTone(783.99, 0.14, 0.24, 'sine', 0.15);
+          } else if (type === 'slow') {
+            // Warm gentle two-tone chime
+            playTone(440.0, 0.0, 0.15, 'sine', 0.12);
+            playTone(523.25, 0.09, 0.20, 'sine', 0.11);
+          } else if (type === 'wrong') {
+            // Soft low double tone (encouraging, non-harsh)
+            playTone(260.0, 0.0, 0.16, 'triangle', 0.12);
+            playTone(207.65, 0.11, 0.24, 'triangle', 0.12);
+          }
         } catch (err) {
-          answerInput.focus();
+          // Silently ignore audio errors
+        }
+      }
+
+      /* =========================================================
+         SPACED REPETITION ENGINE (ANKI-STYLE SCHEDULER)
+         ========================================================= */
+      function getFactKey(a, b) {
+        return `${a}_${b}`;
+      }
+
+      function getFact(a, b) {
+        const key = getFactKey(a, b);
+        if (!state.facts[key]) {
+          state.facts[key] = {
+            mastery: 0,
+            weight: 10,
+            attempts: 0,
+            fastHits: 0,
+            slowHits: 0,
+            misses: 0,
+            totalTime: 0,
+            avgTimeMs: 0,
+            lastSeenStep: -1,
+            interval: 0,
+            dueStep: 0
+          };
+        }
+        return state.facts[key];
+      }
+
+      function getActivePool() {
+        const pool = [];
+        const tables = [...state.settings.selectedTables].sort((x, y) => x - y);
+        for (const a of tables) {
+          for (let b = 1; b <= 12; b++) {
+            pool.push({ a, b, key: getFactKey(a, b) });
+          }
+        }
+        return pool;
+      }
+
+      /**
+       * Selects the next multiplication fact using Anki-style due-step scheduling
+       * combined with mastery-weighted priority sampling.
+       */
+      function pickNextCard() {
+        const pool = getActivePool();
+        if (pool.length === 0) return null;
+        if (pool.length === 1) return pool[0];
+
+        const candidates = pool.filter(item => item.key !== lastCardKey);
+        const step = state.stepCount;
+        let totalPriority = 0;
+
+        const weighted = candidates.map(item => {
+          const f = getFact(item.a, item.b);
+          const stepsSinceSeen = f.lastSeenStep < 0 ? 10 : Math.max(0, step - f.lastSeenStep);
+          let priority = f.weight;
+
+          if (f.attempts === 0) {
+            // Unseen facts: steady introduction without drowning out missed cards
+            priority = 11;
+          } else {
+            // Due-card boost (Anki-style)
+            if (step >= f.dueStep) {
+              const overdue = Math.min(20, step - f.dueStep);
+              priority = Math.max(priority, 10) + overdue * 2.5;
+              // Extra boost for missed or low-mastery due facts
+              if (f.mastery < 40) priority += 22;
+              else if (f.mastery < 75) priority += 8;
+            } else {
+              // Not due yet: heavily suppress mastered facts so they rarely interrupt learning
+              if (f.mastery >= 80) {
+                priority = 0.25;
+              } else if (f.mastery >= 50) {
+                priority = Math.max(0.8, priority * 0.2);
+              } else {
+                priority = Math.max(2, priority * 0.45);
+              }
+            }
+
+            // Gentle recency cooldown for recently seen cards (unless very weak & due)
+            if (stepsSinceSeen <= 1 && f.mastery >= 40) {
+              priority *= 0.25;
+            }
+          }
+
+          priority = Math.max(0.1, priority);
+          totalPriority += priority;
+          return { item, priority };
+        });
+
+        let r = Math.random() * totalPriority;
+        for (const entry of weighted) {
+          r -= entry.priority;
+          if (r <= 0) return entry.item;
+        }
+        return weighted[weighted.length - 1].item;
+      }
+
+      /* =========================================================
+         DUAL INPUT MODE: NON-FOCUSABLE DIV vs OPTIONAL INPUT
+         ========================================================= */
+      function renderAnswerControl(shouldFocusInput = false) {
+        const usePhoneKb = state.settings.allowPhoneKeyboard;
+        answerSlot.innerHTML = '';
+        answerDisplayEl = null;
+        clearInlineBtnEl = null;
+        answerInputEl = null;
+
+        if (usePhoneKb) {
+          // Optional Phone Keyboard Mode: mount real numeric <input>
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.id = 'answer-input';
+          input.className = 'answer-input' + ((awaitingNext || isPausedFeedback) ? ' paused' : '');
+          input.setAttribute('inputmode', 'numeric');
+          input.setAttribute('pattern', '[0-9]*');
+          input.setAttribute('enterkeyhint', 'done');
+          input.setAttribute('autocomplete', 'off');
+          input.setAttribute('autocorrect', 'off');
+          input.setAttribute('autocapitalize', 'off');
+          input.setAttribute('spellcheck', 'false');
+          input.maxLength = 3;
+          input.placeholder = '?';
+          input.setAttribute('aria-label', 'Type your answer');
+          input.value = currentAnswer;
+
+          input.addEventListener('input', () => {
+            if (awaitingNext || isPausedFeedback) {
+              // Freeze input during feedback without disabling/blurring (prevents keyboard bounce)
+              input.value = currentAnswer;
+              return;
+            }
+            const clean = input.value.replace(/\D/g, '').slice(0, 3);
+            input.value = clean;
+            currentAnswer = clean;
+          });
+
+          input.addEventListener('focus', () => {
+            if (window.scrollY > 0 && views.practice.classList.contains('active')) {
+              window.scrollTo(0, 0);
+            }
+          });
+
+          answerSlot.appendChild(input);
+          answerInputEl = input;
+
+          if (shouldFocusInput) {
+            focusPhoneInput();
+          }
+        } else {
+          // Default Mode: strictly NO <input> in Practice view!
+          // Non-focusable styled <div> guarantees zero virtual keyboard popups on iOS & Android.
+          if (document.activeElement && document.activeElement !== document.body && typeof document.activeElement.blur === 'function') {
+            document.activeElement.blur();
+          }
+
+          const div = document.createElement('div');
+          div.id = 'answerDisplay';
+          div.className = 'answer-display';
+          div.setAttribute('role', 'status');
+          div.setAttribute('aria-live', 'polite');
+
+          // Prevent any tap focus or selection
+          div.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+          });
+
+          const clearBtn = document.createElement('button');
+          clearBtn.type = 'button';
+          clearBtn.className = 'clear-inline-btn hidden';
+          clearBtn.setAttribute('aria-label', 'Clear answer');
+          clearBtn.textContent = '✕';
+          clearBtn.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            if (!awaitingNext && !isPausedFeedback) {
+              setCurrentAnswer('');
+            }
+          });
+          clearBtn.addEventListener('click', (e) => {
+            if (e.detail === 0 && !awaitingNext && !isPausedFeedback) {
+              setCurrentAnswer('');
+            }
+          });
+
+          answerSlot.appendChild(div);
+          answerSlot.appendChild(clearBtn);
+          answerDisplayEl = div;
+          clearInlineBtnEl = clearBtn;
+          updateAnswerDisplayUI();
+        }
+      }
+
+      function focusPhoneInput() {
+        if (!state.settings.allowPhoneKeyboard || !answerInputEl) return;
+        if (!views.practice.classList.contains('active')) return;
+        if (!currentCard) return;
+        try {
+          answerInputEl.focus({ preventScroll: true });
+        } catch (err) {
+          answerInputEl.focus();
         }
         if (window.scrollY > 0) {
           window.scrollTo(0, 0);
         }
       }
 
-      function syncInputKeyboardMode() {
-        if (state.settings.showNumpad) {
-          answerInput.setAttribute('inputmode', 'none');
-          answerInput.setAttribute('readonly', 'readonly');
-          answerInput.removeAttribute('pattern');
-          answerInput.blur();
-          btnQuickKeypad.textContent = '🔢 Built-in Numpad';
-        } else {
-          answerInput.removeAttribute('readonly');
-          answerInput.setAttribute('inputmode', 'numeric');
-          answerInput.setAttribute('pattern', '[0-9]*');
-          btnQuickKeypad.textContent = '⌨️ Phone Keypad';
+      function setCurrentAnswer(val) {
+        currentAnswer = String(val).replace(/\D/g, '').slice(0, 3);
+        if (answerInputEl) {
+          answerInputEl.value = currentAnswer;
         }
-        numpad.classList.toggle('hidden', !state.settings.showNumpad);
+        if (answerDisplayEl) {
+          updateAnswerDisplayUI();
+        }
+      }
+
+      function updateAnswerDisplayUI() {
+        if (!answerDisplayEl) return;
+        const paused = awaitingNext || isPausedFeedback || !currentCard;
+        answerDisplayEl.classList.toggle('paused', paused);
+        answerDisplayEl.classList.toggle('empty-val', currentAnswer === '');
+
+        if (currentAnswer === '') {
+          answerDisplayEl.innerHTML = paused
+            ? '<span>?</span>'
+            : '<span>?</span><span class="cursor-bar" aria-hidden="true"></span>';
+        } else {
+          answerDisplayEl.innerHTML = paused
+            ? `<span>${currentAnswer}</span>`
+            : `<span>${currentAnswer}</span><span class="cursor-bar" aria-hidden="true"></span>`;
+        }
+
+        if (clearInlineBtnEl) {
+          clearInlineBtnEl.classList.toggle('hidden', paused || currentAnswer === '');
+        }
+      }
+
+      /**
+       * Synchronizes Practice header pill, numpad visibility, desktop hint, and answer widget.
+       */
+      function syncInputModeUI(shouldFocusInput = false) {
+        const phoneOn = state.settings.allowPhoneKeyboard;
+        const numpadOn = state.settings.showNumpad;
+
+        btnQuickKeyboard.textContent = phoneOn ? '⌨️ Phone Keyboard: ON' : '📱 Phone Keyboard: OFF';
+        btnQuickKeyboard.classList.toggle('kb-on', phoneOn);
+
+        numpad.classList.toggle('hidden', !numpadOn);
+        keyboardOnlyHint.classList.toggle('hidden', phoneOn || numpadOn);
+
+        togglePhoneKeyboard.checked = phoneOn;
+        toggleNumpad.checked = numpadOn;
+
+        renderAnswerControl(shouldFocusInput);
+      }
+
+      function setSubmitButtonsState(isNext) {
+        if (isNext) {
+          submitBtn.textContent = 'Next →';
+          submitBtn.classList.remove('btn-primary');
+          submitBtn.classList.add('btn-next');
+          numpadSubmitKey.textContent = 'Next →';
+          numpadSubmitKey.classList.add('next-state');
+          numpadSubmitKey.setAttribute('aria-label', 'Next question');
+        } else {
+          submitBtn.textContent = 'Check';
+          submitBtn.classList.add('btn-primary');
+          submitBtn.classList.remove('btn-next');
+          numpadSubmitKey.textContent = '✓';
+          numpadSubmitKey.classList.remove('next-state');
+          numpadSubmitKey.setAttribute('aria-label', 'Submit answer');
+        }
       }
 
       /* =========================================================
@@ -1201,20 +1806,25 @@
         cancelAnimationFrame(timerRafId);
         awaitingNext = false;
         isPausedFeedback = false;
-        lockedAnswerValue = '';
 
         currentCard = pickNextCard();
+        setCurrentAnswer('');
+        setSubmitButtonsState(false);
+
         if (!currentCard) {
           mathPrompt.innerHTML = 'Select a table in Setup!';
-          answerInput.disabled = true;
+          factStatusBadge.textContent = 'No Tables';
           submitBtn.disabled = true;
+          updateAnswerDisplayUI();
+          feedbackBanner.className = 'feedback-banner empty';
+          feedbackBanner.textContent = 'Open ⚙️ Setup to pick tables from 1 to 12.';
           return;
         }
 
         lastCardKey = currentCard.key;
+        submitBtn.disabled = false;
         const fact = getFact(currentCard.a, currentCard.b);
 
-        // Update prompt and status badge
         mathPrompt.innerHTML = `${currentCard.a} <span class="op">×</span> ${currentCard.b} <span class="op">=</span> ?`;
 
         if (fact.attempts === 0) {
@@ -1227,18 +1837,24 @@
           factStatusBadge.textContent = `Needs Practice (${fact.mastery}%)`;
         }
 
-        answerInput.value = '';
-        answerInput.disabled = false;
-        answerInput.classList.remove('paused');
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Check';
+        if (answerInputEl) {
+          answerInputEl.classList.remove('paused');
+        }
+        updateAnswerDisplayUI();
 
         feedbackBanner.className = 'feedback-banner empty';
-        feedbackBanner.textContent = 'Type your answer and press Enter!';
+        feedbackBanner.textContent = state.settings.showNumpad
+          ? 'Tap the numbers below or type on your keyboard!'
+          : (state.settings.allowPhoneKeyboard
+            ? 'Type your answer and tap Done / Check!'
+            : 'Type your answer on your keyboard and press Enter!');
 
         cardStartTime = performance.now();
         updateTimerBar();
-        focusAnswerInput();
+
+        if (state.settings.allowPhoneKeyboard) {
+          focusPhoneInput();
+        }
       }
 
       function updateTimerBar() {
@@ -1251,7 +1867,7 @@
         const targetMs = state.settings.targetTime * 1000;
 
         const tick = () => {
-          if (awaitingNext || isPausedFeedback || answerInput.disabled) return;
+          if (awaitingNext || isPausedFeedback || !currentCard) return;
           const elapsed = performance.now() - cardStartTime;
           const remainingRatio = Math.max(0, 1 - elapsed / targetMs);
 
@@ -1265,7 +1881,7 @@
             timerFill.style.backgroundColor = 'var(--coral)';
           }
 
-          if (elapsed < targetMs * 1.2) {
+          if (elapsed < targetMs * 1.25) {
             timerRafId = requestAnimationFrame(tick);
           }
         };
@@ -1276,17 +1892,17 @@
       function handleSubmit(e) {
         if (e) e.preventDefault();
 
-        // If waiting after a wrong answer or during brief feedback, Enter/Click advances immediately
+        // Advance immediately when waiting after a wrong answer or during brief feedback
         if (awaitingNext || isPausedFeedback) {
           startNextCard();
           return;
         }
 
-        if (!currentCard || answerInput.disabled) return;
+        if (!currentCard) return;
 
-        const raw = answerInput.value.trim();
+        const raw = currentAnswer.trim();
         if (raw === '') {
-          focusAnswerInput();
+          if (state.settings.allowPhoneKeyboard) focusPhoneInput();
           return;
         }
 
@@ -1294,19 +1910,24 @@
         if (Number.isNaN(userAnswer)) return;
 
         cancelAnimationFrame(timerRafId);
-        const elapsedSec = Math.max(0.1, (performance.now() - cardStartTime) / 1000);
+        const elapsedMs = Math.max(100, Math.round(performance.now() - cardStartTime));
+        const elapsedSec = elapsedMs / 1000;
         const correctAnswer = currentCard.a * currentCard.b;
         const fact = getFact(currentCard.a, currentCard.b);
         const target = state.settings.targetTime;
 
+        state.stepCount += 1;
         fact.attempts += 1;
         fact.totalTime += elapsedSec;
+        fact.avgTimeMs = Math.round((fact.totalTime / fact.attempts) * 1000);
+        fact.lastSeenStep = state.stepCount;
+
         state.session.answered += 1;
         state.session.totalTime += elapsedSec;
 
-        // Keep input focused (never disable/blur) so mobile keyboard stays docked
-        lockedAnswerValue = raw;
-        answerInput.classList.add('paused');
+        if (answerInputEl) {
+          answerInputEl.classList.add('paused');
+        }
 
         if (userAnswer === correctAnswer) {
           isPausedFeedback = true;
@@ -1316,6 +1937,10 @@
             fact.fastHits += 1;
             fact.mastery = Math.min(100, fact.mastery + 28);
             fact.weight = Math.max(1, fact.weight * 0.45);
+            // Expand Anki interval on fast mastery
+            fact.interval = fact.interval <= 0 ? 4 : Math.min(60, Math.round(fact.interval * 2.1 + 2));
+            fact.dueStep = state.stepCount + fact.interval;
+
             state.session.streak += 1;
             state.session.totalScore += score;
 
@@ -1328,20 +1953,25 @@
             autoAdvanceTimer = setTimeout(startNextCard, 950);
           } else {
             // SEMI-FAIL (CORRECT BUT SLOW)
-            // Decay linearly from 100% at targetTime down to minSlowScore% at 3 * targetTime
+            // Linearly decay from 100% at targetTime down to minSlowScore% at 3 * targetTime
             const minScore = state.settings.minSlowScore;
             const decayRatio = Math.min(1, (elapsedSec - target) / (target * 2));
             const rawScore = 100 - decayRatio * (100 - minScore);
             const score = Math.max(minScore, Math.min(99, Math.round(rawScore)));
 
             fact.slowHits += 1;
-            const partialGain = Math.max(2, Math.round((score / 100) * 14));
-            if (fact.mastery < 60) {
-              fact.mastery = Math.min(60, fact.mastery + partialGain);
+            const ratioAboveMin = (score - minScore) / Math.max(1, 100 - minScore);
+            const partialGain = Math.max(2, Math.round(2 + ratioAboveMin * 12));
+            if (fact.mastery < 65) {
+              fact.mastery = Math.min(65, fact.mastery + partialGain);
             } else {
-              fact.mastery = Math.max(55, fact.mastery - Math.round((1 - score / 100) * 12));
+              fact.mastery = Math.max(55, fact.mastery - Math.round((1 - score / 100) * 14));
             }
-            fact.weight = Math.min(25, Math.max(8, fact.weight * 1.15));
+            fact.weight = Math.min(26, Math.max(9, fact.weight * 1.18));
+            // Keep interval short so slow facts return soon for fluency
+            fact.interval = Math.max(2, Math.min(5, Math.round(2 + ratioAboveMin * 3)));
+            fact.dueStep = state.stepCount + fact.interval;
+
             state.session.streak += 1;
             state.session.totalScore += score;
 
@@ -1357,110 +1987,29 @@
           // INCORRECT (0%)
           fact.misses += 1;
           fact.mastery = Math.max(0, fact.mastery - 30);
-          fact.weight = Math.min(40, Math.max(18, fact.weight * 1.8 + 10));
+          fact.weight = Math.min(45, Math.max(20, fact.weight * 1.8 + 10));
+          fact.interval = 2;
+          fact.dueStep = state.stepCount + 2;
           state.session.streak = 0;
 
           playSound('wrong');
           awaitingNext = true;
-          submitBtn.textContent = 'Next ↵';
+          setSubmitButtonsState(true);
 
           feedbackBanner.className = 'feedback-banner wrong';
           feedbackBanner.innerHTML = `
             <div>Almost! ${currentCard.a} × ${currentCard.b} = ${correctAnswer}</div>
-            <div class="feedback-sub">You typed ${userAnswer}. Take a quick look, then press Enter or Next!</div>
+            <div class="feedback-sub">You entered ${userAnswer}. Tap Next → or press Enter to continue!</div>
           `;
         }
 
+        updateAnswerDisplayUI();
         saveState();
         updateHUD();
-        focusAnswerInput();
-      }
 
-        if (!currentCard || answerInput.disabled) return;
-
-        const raw = answerInput.value.trim();
-        if (raw === '') return;
-
-        const userAnswer = parseInt(raw, 10);
-        if (Number.isNaN(userAnswer)) return;
-
-        cancelAnimationFrame(timerRafId);
-        const elapsedSec = Math.max(0.1, (performance.now() - cardStartTime) / 1000);
-        const correctAnswer = currentCard.a * currentCard.b;
-        const fact = getFact(currentCard.a, currentCard.b);
-        const target = state.settings.targetTime;
-
-        fact.attempts += 1;
-        fact.totalTime += elapsedSec;
-        state.session.answered += 1;
-        state.session.totalTime += elapsedSec;
-
-        answerInput.disabled = true;
-
-        if (userAnswer === correctAnswer) {
-          if (elapsedSec <= target) {
-            // 100% FAST SUCCESS
-            const score = 100;
-            fact.fastHits += 1;
-            fact.mastery = Math.min(100, fact.mastery + 28);
-            fact.weight = Math.max(1, fact.weight * 0.45);
-            state.session.streak += 1;
-            state.session.totalScore += score;
-
-            playSound('fast');
-            feedbackBanner.className = 'feedback-banner fast';
-            feedbackBanner.innerHTML = `
-              <div>Awesome! Fast Answer! ⚡ 100%</div>
-              <div class="feedback-sub">${currentCard.a} × ${currentCard.b} = ${correctAnswer} • ${elapsedSec.toFixed(1)}s</div>
-            `;
-            autoAdvanceTimer = setTimeout(startNextCard, 950);
-          } else {
-            // SEMI-FAIL (CORRECT BUT SLOW)
-            // Decay linearly from 100% at targetTime down to minSlowScore% at 3 * targetTime
-            const minScore = state.settings.minSlowScore;
-            const decayRatio = Math.min(1, (elapsedSec - target) / (target * 2));
-            const rawScore = 100 - decayRatio * (100 - minScore);
-            const score = Math.max(minScore, Math.min(99, Math.round(rawScore)));
-
-            fact.slowHits += 1;
-            const partialGain = Math.max(2, Math.round((score / 100) * 14));
-            if (fact.mastery < 60) {
-              fact.mastery = Math.min(60, fact.mastery + partialGain);
-            } else {
-              fact.mastery = Math.max(55, fact.mastery - Math.round((1 - score / 100) * 12));
-            }
-            fact.weight = Math.min(25, Math.max(8, fact.weight * 1.15));
-            state.session.streak += 1;
-            state.session.totalScore += score;
-
-            playSound('slow');
-            feedbackBanner.className = 'feedback-banner slow';
-            feedbackBanner.innerHTML = `
-              <div>Correct, but a bit slow! ⏱️ ${score}%</div>
-              <div class="feedback-sub">Answered in ${elapsedSec.toFixed(1)}s (Target: ${target}s) — We'll practice this again soon!</div>
-            `;
-            autoAdvanceTimer = setTimeout(startNextCard, 1550);
-          }
-        } else {
-          // INCORRECT (0%)
-          fact.misses += 1;
-          fact.mastery = Math.max(0, fact.mastery - 30);
-          fact.weight = Math.min(40, Math.max(18, fact.weight * 1.8 + 10));
-          state.session.streak = 0;
-
-          playSound('wrong');
-          awaitingNext = true;
-          submitBtn.textContent = 'Next ↵';
-
-          feedbackBanner.className = 'feedback-banner wrong';
-          feedbackBanner.innerHTML = `
-            <div>Almost! ${currentCard.a} × ${currentCard.b} = ${correctAnswer}</div>
-            <div class="feedback-sub">You typed ${userAnswer}. Take a quick look, then press Enter or Next!</div>
-          `;
+        if (state.settings.allowPhoneKeyboard) {
+          focusPhoneInput();
         }
-
-        saveState();
-        updateHUD();
       }
 
       /* =========================================================
@@ -1479,37 +2028,48 @@
           hudTime.textContent = '—';
         }
 
-        // Overall mastery of currently selected tables
         const pool = getActivePool();
         if (pool.length === 0) {
-          hudMastery.textContent = '0%';
+          hudMastery.textContent = '0 / 0';
           activeTablesLabel.textContent = 'No tables selected';
         } else {
-          let sumMastery = 0;
+          let masteredCount = 0;
           for (const item of pool) {
-            sumMastery += getFact(item.a, item.b).mastery;
+            if (getFact(item.a, item.b).mastery >= 80) {
+              masteredCount += 1;
+            }
           }
-          const pct = Math.round(sumMastery / pool.length);
-          hudMastery.textContent = `${pct}%`;
+          hudMastery.textContent = `${masteredCount} / ${pool.length}`;
 
           const sorted = [...state.settings.selectedTables].sort((a, b) => a - b);
-          activeTablesLabel.textContent = `Tables: ${sorted.join(', ')}`;
+          if (sorted.length === 12) {
+            activeTablesLabel.textContent = 'Tables: All (1–12)';
+          } else {
+            activeTablesLabel.textContent = `Tables: ${sorted.join(', ')}`;
+          }
         }
       }
 
       /* =========================================================
-         MASTERY HEATMAP GRID
+         MASTERY HEATMAP (12x12 GRID)
          ========================================================= */
       function renderHeatmap() {
-        const tables = [...state.settings.selectedTables].sort((a, b) => a - b);
+        const selectedSet = new Set(state.settings.selectedTables);
+        const rows = state.settings.heatmapSelectedOnly
+          ? [...state.settings.selectedTables].sort((a, b) => a - b)
+          : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+
+        btnHeatmapFilter.textContent = state.settings.heatmapSelectedOnly
+          ? 'Showing: Selected Only'
+          : 'Showing: All 1–12';
+
         heatmapTable.innerHTML = '';
 
-        if (tables.length === 0) {
-          heatmapTable.innerHTML = '<tr><td style="padding:20px;text-align:center;color:var(--text-muted);">Select at least one table in Setup to view your mastery grid.</td></tr>';
+        if (rows.length === 0) {
+          heatmapTable.innerHTML = '<tr><td style="padding:20px;text-align:center;color:var(--text-muted);">Select at least one table in Setup to view selected rows.</td></tr>';
           return;
         }
 
-        // Header row (× 1..12)
         const thead = document.createElement('thead');
         const headRow = document.createElement('tr');
         const corner = document.createElement('th');
@@ -1523,27 +2083,29 @@
         thead.appendChild(headRow);
         heatmapTable.appendChild(thead);
 
-        // Body rows
         const tbody = document.createElement('tbody');
-        for (const a of tables) {
+        for (const a of rows) {
+          const isSelectedRow = selectedSet.has(a);
           const tr = document.createElement('tr');
           const rowHead = document.createElement('th');
           rowHead.textContent = a;
+          if (!isSelectedRow) rowHead.style.opacity = '0.4';
           tr.appendChild(rowHead);
 
           for (let b = 1; b <= 12; b++) {
             const fact = getFact(a, b);
             const td = document.createElement('td');
-            td.className = 'heatmap-cell ' + getCellClass(fact);
+            td.className = 'heatmap-cell ' + getCellClass(fact) + (isSelectedRow ? '' : ' cell-inactive');
             td.textContent = a * b;
 
             const inspect = () => {
-              const avg = fact.attempts > 0 ? (fact.totalTime / fact.attempts).toFixed(1) + 's' : '—';
+              const avg = fact.attempts > 0 ? (fact.avgTimeMs / 1000).toFixed(1) + 's' : '—';
+              const statusNote = isSelectedRow ? '' : ' (Inactive table)';
               cellInspector.innerHTML = `
-                <span class="inspector-fact">${a} × ${b} = ${a * b}</span>
+                <span class="inspector-fact">${a} × ${b} = ${a * b}${statusNote}</span>
                 <span><strong>Mastery:</strong> ${fact.mastery}%</span>
                 <span><strong>Avg Time:</strong> ${avg}</span>
-                <span><strong>Fast/Slow/Miss:</strong> ${fact.fastHits} / ${fact.slowHits} / ${fact.misses}</span>
+                <span><strong>Fast / Slow / Wrong:</strong> ${fact.fastHits} / ${fact.slowHits} / ${fact.misses}</span>
               `;
             };
 
@@ -1591,16 +2153,36 @@
         targetTimeValue.textContent = `${state.settings.targetTime}s`;
         minSlowScoreSlider.value = state.settings.minSlowScore;
         minSlowScoreValue.textContent = `${state.settings.minSlowScore}%`;
+        togglePhoneKeyboard.checked = state.settings.allowPhoneKeyboard;
+        toggleNumpad.checked = state.settings.showNumpad;
         toggleTimerBar.checked = state.settings.showTimerBar;
         toggleSound.checked = state.settings.soundEnabled;
-        toggleNumpad.checked = state.settings.showNumpad;
-        syncInputKeyboardMode();
+      }
+
+      /**
+       * Shared helper when toggling Allow Phone Keyboard ON or OFF.
+       */
+      function setAllowPhoneKeyboard(enabled, triggeredInPractice = false) {
+        state.settings.allowPhoneKeyboard = enabled;
+        if (enabled) {
+          // Auto-hide Built-in Numpad when turning Phone Keyboard ON
+          state.settings.showNumpad = false;
+        } else {
+          // Blur immediately and restore Built-in Numpad so mobile users always have a keypad
+          if (document.activeElement && typeof document.activeElement.blur === 'function') {
+            document.activeElement.blur();
+          }
+          state.settings.showNumpad = true;
+          if (window.scrollY > 0) window.scrollTo(0, 0);
+        }
+        saveState();
+        syncInputModeUI(enabled && triggeredInPractice);
       }
 
       /* =========================================================
          EVENT LISTENERS
          ========================================================= */
-      // Navigation tabs
+      // Navigation Tabs
       navBtns.forEach(btn => {
         btn.addEventListener('click', () => {
           const targetView = btn.dataset.view;
@@ -1609,101 +2191,151 @@
             el.classList.toggle('active', key === targetView);
           });
 
+          // Blur tab button so pressing Enter in Practice never re-clicks the tab
+          if (!state.settings.allowPhoneKeyboard && typeof btn.blur === 'function') {
+            btn.blur();
+          }
+
           if (targetView === 'grid') {
+            if (document.activeElement && typeof document.activeElement.blur === 'function') {
+              document.activeElement.blur();
+            }
             renderHeatmap();
           } else if (targetView === 'settings') {
+            if (document.activeElement && typeof document.activeElement.blur === 'function') {
+              document.activeElement.blur();
+            }
             renderSettings();
           } else if (targetView === 'practice') {
-            // Synchronously focus inside direct tap handler so mobile keyboard opens automatically
             if (!currentCard || !state.settings.selectedTables.includes(currentCard.a)) {
               startNextCard();
-            } else {
-              focusAnswerInput();
+            } else if (state.settings.allowPhoneKeyboard) {
+              focusPhoneInput();
             }
           }
         });
       });
 
-      // Prevent Submit/Next button from stealing focus and collapsing mobile keyboard
-      submitBtn.addEventListener('pointerdown', (e) => e.preventDefault());
-      submitBtn.addEventListener('mousedown', (e) => e.preventDefault());
-
-      // Quick-access keypad mode toggle in Practice header
-      btnQuickKeypad.addEventListener('click', () => {
-        state.settings.showNumpad = !state.settings.showNumpad;
-        toggleNumpad.checked = state.settings.showNumpad;
-        saveState();
-        syncInputKeyboardMode();
-        if (!state.settings.showNumpad) {
-          focusAnswerInput();
+      // One-Tap Phone Keyboard Pill in Practice Header
+      btnQuickKeyboard.addEventListener('click', () => {
+        const nextVal = !state.settings.allowPhoneKeyboard;
+        setAllowPhoneKeyboard(nextVal, true);
+        if (!nextVal && typeof btnQuickKeyboard.blur === 'function') {
+          btnQuickKeyboard.blur();
         }
       });
 
-      // Answer submission
+      // Submit / Next Button: use pointerdown preventDefault to prevent focus theft & keyboard bounce
+      submitBtn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        handleSubmit();
+      });
+
+      // Allow keyboard Enter/Space activation on Submit button without double-firing pointer taps
+      submitBtn.addEventListener('click', (e) => {
+        if (e.detail === 0) {
+          handleSubmit(e);
+        } else {
+          e.preventDefault();
+        }
+      });
+
+      // Native form submit (e.g., pressing Done/Go on mobile keyboard)
       answerForm.addEventListener('submit', handleSubmit);
 
-      // Keep input strictly numeric and ignore typing while in feedback state
-      answerInput.addEventListener('input', () => {
-        if (awaitingNext || isPausedFeedback) {
-          answerInput.value = lockedAnswerValue;
+      // Built-in Numpad: Instant pointerdown response (zero 300ms delay, zero zoom, zero focus shift)
+      function triggerNumpadKey(keyBtn) {
+        if (!keyBtn) return;
+        const key = keyBtn.dataset.key;
+
+        // Brief visual press feedback
+        keyBtn.classList.add('pressed');
+        setTimeout(() => keyBtn.classList.remove('pressed'), 90);
+
+        if (key === 'enter') {
+          handleSubmit();
           return;
         }
-        answerInput.value = answerInput.value.replace(/\D/g, '');
-      });
+        if (awaitingNext || isPausedFeedback || !currentCard) return;
 
-      // Guard against accidental iOS visual viewport scroll jumps on focus
-      answerInput.addEventListener('focus', () => {
-        if (window.scrollY > 0 && views.practice.classList.contains('active')) {
-          window.scrollTo(0, 0);
+        if (key === 'del') {
+          setCurrentAnswer(currentAnswer.slice(0, -1));
+        } else if (currentAnswer.length < 3) {
+          setCurrentAnswer(currentAnswer + key);
         }
+      }
+
+      numpad.addEventListener('pointerdown', (e) => {
+        const keyBtn = e.target.closest('.num-key');
+        if (!keyBtn) return;
+        e.preventDefault();
+        triggerNumpadKey(keyBtn);
       });
 
-      // Global Enter key when waiting after a wrong answer or feedback
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' && (awaitingNext || isPausedFeedback) && views.practice.classList.contains('active')) {
+      // Keyboard accessibility fallback for numpad buttons (only fires when triggered via keyboard)
+      numpad.addEventListener('click', (e) => {
+        if (e.detail !== 0) return;
+        const keyBtn = e.target.closest('.num-key');
+        if (keyBtn) triggerNumpadKey(keyBtn);
+      });
+
+      // Global Physical Keyboard Listener (Desktop / Laptop / Bluetooth Keyboards)
+      window.addEventListener('keydown', (e) => {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        if (resetModal.classList.contains('open')) {
+          if (e.key === 'Escape') resetModal.classList.remove('open');
+          return;
+        }
+        if (!views.practice.classList.contains('active')) return;
+
+        const active = document.activeElement;
+        const isAnswerInputFocused = answerInputEl && active === answerInputEl;
+        const isOtherFormControl = active && !isAnswerInputFocused && (
+          active.tagName === 'INPUT' ||
+          active.tagName === 'TEXTAREA' ||
+          active.tagName === 'SELECT'
+        );
+        if (isOtherFormControl) return;
+
+        // When optional Phone Keyboard input is focused, let native input handle digits/backspace,
+        // but intercept Enter while paused so pressing Enter advances immediately.
+        if (isAnswerInputFocused) {
+          if (e.key === 'Enter' && (awaitingNext || isPausedFeedback)) {
+            e.preventDefault();
+            startNextCard();
+          } else if (e.key === 'Escape' && !awaitingNext && !isPausedFeedback) {
+            e.preventDefault();
+            setCurrentAnswer('');
+          }
+          return;
+        }
+
+        // Default Mode (Non-focusable div): handle all digits, Backspace, Clear, and Enter globally
+        if (e.key >= '0' && e.key <= '9') {
           e.preventDefault();
-          startNextCard();
+          if (awaitingNext || isPausedFeedback || !currentCard) return;
+          if (currentAnswer.length < 3) {
+            setCurrentAnswer(currentAnswer + e.key);
+          }
+        } else if (e.key === 'Backspace') {
+          e.preventDefault();
+          if (awaitingNext || isPausedFeedback || !currentCard) return;
+          setCurrentAnswer(currentAnswer.slice(0, -1));
+        } else if (e.key === 'Escape' || e.key === 'Delete') {
+          e.preventDefault();
+          if (awaitingNext || isPausedFeedback || !currentCard) return;
+          setCurrentAnswer('');
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          handleSubmit();
         }
       });
 
-      // On-screen Numpad
-      numpad.addEventListener('pointerdown', (e) => e.preventDefault());
-      numpad.addEventListener('click', (e) => {
-        const keyBtn = e.target.closest('.num-key');
-        if (!keyBtn) return;
-        const key = keyBtn.dataset.key;
-
-        if (key === 'enter') {
-          handleSubmit();
-          return;
-        }
-        if (awaitingNext || isPausedFeedback || answerInput.disabled) return;
-
-        if (key === 'del') {
-          answerInput.value = answerInput.value.slice(0, -1);
-        } else if (answerInput.value.length < 3) {
-          answerInput.value += key;
-        }
-      });
-
-      // On-screen Numpad
-      numpad.addEventListener('click', (e) => {
-        const keyBtn = e.target.closest('.num-key');
-        if (!keyBtn) return;
-        const key = keyBtn.dataset.key;
-
-        if (key === 'enter') {
-          handleSubmit();
-          return;
-        }
-        if (awaitingNext || answerInput.disabled) return;
-
-        if (key === 'del') {
-          answerInput.value = answerInput.value.slice(0, -1);
-        } else if (answerInput.value.length < 3) {
-          answerInput.value += key;
-        }
-        answerInput.focus();
+      // Heatmap Filter Toggle
+      btnHeatmapFilter.addEventListener('click', () => {
+        state.settings.heatmapSelectedOnly = !state.settings.heatmapSelectedOnly;
+        saveState();
+        renderHeatmap();
       });
 
       // Quick Table Selection Buttons
@@ -1728,7 +2360,7 @@
         updateHUD();
       });
 
-      // Settings controls
+      // Settings Sliders & Toggles
       targetTimeSlider.addEventListener('input', () => {
         state.settings.targetTime = parseInt(targetTimeSlider.value, 10);
         targetTimeValue.textContent = `${state.settings.targetTime}s`;
@@ -1741,6 +2373,16 @@
         saveState();
       });
 
+      togglePhoneKeyboard.addEventListener('change', () => {
+        setAllowPhoneKeyboard(togglePhoneKeyboard.checked, false);
+      });
+
+      toggleNumpad.addEventListener('change', () => {
+        state.settings.showNumpad = toggleNumpad.checked;
+        saveState();
+        syncInputModeUI(false);
+      });
+
       toggleTimerBar.addEventListener('change', () => {
         state.settings.showTimerBar = toggleTimerBar.checked;
         timerTrack.classList.toggle('hidden', !state.settings.showTimerBar);
@@ -1749,12 +2391,6 @@
 
       toggleSound.addEventListener('change', () => {
         state.settings.soundEnabled = toggleSound.checked;
-        saveState();
-      });
-
-      toggleNumpad.addEventListener('change', () => {
-        state.settings.showNumpad = toggleNumpad.checked;
-        syncInputKeyboardMode();
         saveState();
       });
 
@@ -1769,7 +2405,7 @@
 
       document.getElementById('btn-confirm-reset').addEventListener('click', () => {
         const keepSettings = { ...state.settings };
-        state = defaultState();
+        state = createDefaultState();
         state.settings = keepSettings;
         saveState();
         resetModal.classList.remove('open');
@@ -1778,7 +2414,6 @@
         startNextCard();
       });
 
-      // Close modal if clicking backdrop
       resetModal.addEventListener('click', (e) => {
         if (e.target === resetModal) resetModal.classList.remove('open');
       });
@@ -1787,6 +2422,7 @@
          INITIALIZE APP
          ========================================================= */
       renderSettings();
+      syncInputModeUI(false);
       updateHUD();
       startNextCard();
     })();
