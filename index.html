@@ -1,0 +1,1635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Times Table Hero — Adaptive Multiplication Practice</title>
+  <style>
+    /* =========================================================
+       DESIGN TOKENS & RESET (Zero External Dependencies)
+       ========================================================= */
+    :root {
+      --bg-page: #f4f7fb;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+
+      --green: #10b981;
+      --green-dark: #047857;
+      --green-soft: #d1fae5;
+
+      --amber: #f59e0b;
+      --amber-dark: #b45309;
+      --amber-soft: #fef3c7;
+
+      --coral: #f43f5e;
+      --coral-dark: #be123c;
+      --coral-soft: #ffe4e6;
+
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-card: 0 10px 25px -5px rgba(15, 23, 42, 0.07), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.05);
+      --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 780px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* =========================================================
+       HEADER & NAVIGATION
+       ========================================================= */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-card);
+      padding: 14px 20px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      font-weight: 800;
+      box-shadow: 0 4px 10px rgba(79, 70, 229, 0.3);
+    }
+
+    .brand h1 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    nav {
+      display: flex;
+      gap: 6px;
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: var(--radius-md);
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-btn:hover {
+      color: var(--text-main);
+    }
+
+    .nav-btn.active {
+      background: var(--bg-card);
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* =========================================================
+       HUD STATS BAR
+       ========================================================= */
+    .hud-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .hud-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .hud-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .hud-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-top: 2px;
+    }
+
+    .hud-value.streak { color: #ea580c; }
+    .hud-value.mastery { color: var(--primary); }
+
+    /* =========================================================
+       VIEWS & CARDS
+       ========================================================= */
+    .view {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .view.active {
+      display: flex;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* =========================================================
+       PRACTICE INTERFACE
+       ========================================================= */
+    .timer-track {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 7px;
+      background: var(--bg-subtle);
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--green);
+      transform-origin: left center;
+      transition: background-color 0.25s ease;
+    }
+
+    .timer-track.hidden {
+      display: none;
+    }
+
+    .practice-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .fact-badge {
+      background: var(--bg-subtle);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+    }
+
+    .prompt-area {
+      text-align: center;
+      padding: 18px 0 22px;
+    }
+
+    .math-prompt {
+      font-size: clamp(2.8rem, 9vw, 4.4rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      user-select: none;
+    }
+
+    .math-prompt .op {
+      color: var(--primary);
+      margin: 0 6px;
+    }
+
+    .answer-form {
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      gap: 10px;
+      max-width: 340px;
+      margin: 0 auto;
+    }
+
+    .answer-input {
+      width: 100%;
+      font-size: 2rem;
+      font-weight: 800;
+      text-align: center;
+      padding: 12px 16px;
+      border: 3px solid var(--border);
+      border-radius: var(--radius-md);
+      outline: none;
+      color: var(--text-main);
+      background: #fff;
+      transition: var(--transition);
+    }
+
+    .answer-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px var(--primary-soft);
+    }
+
+    .answer-input:disabled {
+      background: var(--bg-subtle);
+    }
+
+    .btn {
+      border: none;
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 12px 20px;
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      user-select: none;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+    }
+
+    .btn-secondary:hover {
+      background: #e2e8f0;
+    }
+
+    .btn-danger {
+      background: var(--coral-soft);
+      color: var(--coral-dark);
+    }
+
+    .btn-danger:hover {
+      background: #fecdd3;
+    }
+
+    /* Feedback Banner */
+    .feedback-banner {
+      margin-top: 20px;
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      font-weight: 700;
+      min-height: 62px;
+      justify-content: center;
+      transition: var(--transition);
+    }
+
+    .feedback-banner.empty {
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+
+    .feedback-banner.fast {
+      background: var(--green-soft);
+      color: var(--green-dark);
+      border: 1px solid #a7f3d0;
+    }
+
+    .feedback-banner.slow {
+      background: var(--amber-soft);
+      color: var(--amber-dark);
+      border: 1px solid #fde68a;
+    }
+
+    .feedback-banner.wrong {
+      background: var(--coral-soft);
+      color: var(--coral-dark);
+      border: 1px solid #fecdd3;
+    }
+
+    .feedback-sub {
+      font-size: 0.9rem;
+      font-weight: 600;
+      opacity: 0.9;
+    }
+
+    /* On-Screen Numpad */
+    .numpad {
+      margin: 18px auto 0;
+      max-width: 300px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .numpad.hidden {
+      display: none;
+    }
+
+    .num-key {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text-main);
+      font-size: 1.35rem;
+      font-weight: 700;
+      padding: 14px 0;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      box-shadow: 0 2px 0 var(--border);
+      transition: var(--transition);
+      user-select: none;
+    }
+
+    .num-key:hover {
+      background: var(--bg-subtle);
+    }
+
+    .num-key:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    .num-key.action-del {
+      background: var(--bg-subtle);
+      font-size: 1.1rem;
+    }
+
+    .num-key.action-go {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 2px 0 var(--primary-hover);
+      font-size: 1.1rem;
+    }
+
+    /* =========================================================
+       MASTERY GRID (HEATMAP)
+       ========================================================= */
+    .section-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .section-desc {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    .swatch.unseen { background: #e2e8f0; }
+    .swatch.weak { background: #fda4af; }
+    .swatch.slow { background: #fcd34d; }
+    .swatch.mastered { background: #34d399; }
+
+    .heatmap-wrapper {
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+
+    .heatmap-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 4px;
+      min-width: 520px;
+    }
+
+    .heatmap-table th {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 6px 4px;
+      text-align: center;
+    }
+
+    .heatmap-cell {
+      height: 38px;
+      border-radius: 8px;
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      user-select: none;
+    }
+
+    .heatmap-cell:hover {
+      transform: scale(1.08);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+      z-index: 2;
+      position: relative;
+    }
+
+    .cell-unseen { background: #f1f5f9; color: #94a3b8; }
+    .cell-weak { background: #ffe4e6; color: #be123c; border: 1px solid #fecdd3; }
+    .cell-slow { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
+    .cell-mastered { background: #d1fae5; color: #047857; border: 1px solid #a7f3d0; }
+
+    .cell-inspector {
+      margin-top: 14px;
+      padding: 14px 16px;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.9rem;
+    }
+
+    .inspector-fact {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    /* =========================================================
+       SETTINGS PANEL
+       ========================================================= */
+    .settings-group {
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .settings-group:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .table-quick-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .table-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+    }
+
+    .table-toggle {
+      border: 2px solid var(--border);
+      background: #fff;
+      color: var(--text-main);
+      font-size: 1.05rem;
+      font-weight: 800;
+      padding: 12px 0;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .table-toggle:hover {
+      border-color: var(--primary);
+    }
+
+    .table-toggle.selected {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(79, 70, 229, 0.25);
+    }
+
+    .setting-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .setting-label {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .setting-help {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .range-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    input[type="range"] {
+      accent-color: var(--primary);
+      width: 150px;
+      cursor: pointer;
+    }
+
+    .range-badge {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 8px;
+      min-width: 48px;
+      text-align: center;
+    }
+
+    /* Toggle Switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 50px;
+      height: 28px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #cbd5e1;
+      transition: 0.25s;
+      border-radius: 999px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 22px;
+      width: 22px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: 0.25s;
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+
+    input:checked + .slider {
+      background-color: var(--primary);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(22px);
+    }
+
+    /* =========================================================
+       CUSTOM MODAL (Replaces alert / confirm)
+       ========================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #fff;
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      max-width: 400px;
+      width: 100%;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.2);
+      text-align: center;
+    }
+
+    .modal-box h3 {
+      font-size: 1.2rem;
+      margin-bottom: 8px;
+    }
+
+    .modal-box p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-bottom: 20px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    /* =========================================================
+       RESPONSIVE ADJUSTMENTS
+       ========================================================= */
+    @media (max-width: 600px) {
+      .hud-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      header {
+        justify-content: center;
+      }
+      .table-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      .card {
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- HEADER -->
+    <header>
+      <div class="brand">
+        <div class="brand-icon">×</div>
+        <div>
+          <h1>Times Table Hero</h1>
+          <p>Smart Spaced Repetition Practice</p>
+        </div>
+      </div>
+      <nav aria-label="Main navigation">
+        <button class="nav-btn active" data-view="practice">🎯 Practice</button>
+        <button class="nav-btn" data-view="grid">📊 Mastery</button>
+        <button class="nav-btn" data-view="settings">⚙️ Setup</button>
+      </nav>
+    </header>
+
+    <!-- TOP HUD -->
+    <section class="hud-grid" aria-label="Session Statistics">
+      <div class="hud-card">
+        <span class="hud-label">Streak</span>
+        <span class="hud-value streak" id="hud-streak">0 🔥</span>
+      </div>
+      <div class="hud-card">
+        <span class="hud-label">Session Score</span>
+        <span class="hud-value" id="hud-score">—</span>
+      </div>
+      <div class="hud-card">
+        <span class="hud-label">Avg Time</span>
+        <span class="hud-value" id="hud-time">—</span>
+      </div>
+      <div class="hud-card">
+        <span class="hud-label">Mastery</span>
+        <span class="hud-value mastery" id="hud-mastery">0%</span>
+      </div>
+    </section>
+
+    <!-- VIEW 1: PRACTICE -->
+    <main id="view-practice" class="view active">
+      <div class="card">
+        <!-- Live Timer Bar -->
+        <div class="timer-track" id="timer-track">
+          <div class="timer-fill" id="timer-fill"></div>
+        </div>
+
+        <div class="practice-header">
+          <span id="active-tables-label">Tables: 2–9</span>
+          <span class="fact-badge" id="fact-status-badge">New Fact</span>
+        </div>
+
+        <div class="prompt-area">
+          <div class="math-prompt" id="math-prompt">
+            7 <span class="op">×</span> 8 <span class="op">=</span> ?
+          </div>
+        </div>
+
+        <form class="answer-form" id="answer-form" autocomplete="off">
+          <input
+            type="text"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            id="answer-input"
+            class="answer-input"
+            placeholder="?"
+            aria-label="Type your answer"
+            maxlength="3"
+          />
+          <button type="submit" class="btn btn-primary" id="submit-btn">Check</button>
+        </form>
+
+        <!-- Feedback Banner -->
+        <div class="feedback-banner empty" id="feedback-banner" role="status" aria-live="polite">
+          Type your answer and press Enter!
+        </div>
+
+        <!-- Optional Touch Numpad -->
+        <div class="numpad" id="numpad" aria-label="Number pad">
+          <button type="button" class="num-key" data-key="1">1</button>
+          <button type="button" class="num-key" data-key="2">2</button>
+          <button type="button" class="num-key" data-key="3">3</button>
+          <button type="button" class="num-key" data-key="4">4</button>
+          <button type="button" class="num-key" data-key="5">5</button>
+          <button type="button" class="num-key" data-key="6">6</button>
+          <button type="button" class="num-key" data-key="7">7</button>
+          <button type="button" class="num-key" data-key="8">8</button>
+          <button type="button" class="num-key" data-key="9">9</button>
+          <button type="button" class="num-key action-del" data-key="del">⌫</button>
+          <button type="button" class="num-key" data-key="0">0</button>
+          <button type="button" class="num-key action-go" data-key="enter">↵</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- VIEW 2: MASTERY GRID (HEATMAP) -->
+    <section id="view-grid" class="view">
+      <div class="card">
+        <h2 class="section-title">Mastery Heatmap</h2>
+        <p class="section-desc">
+          Tap or hover over any square to inspect your speed and mastery. Facts that need practice automatically appear more often!
+        </p>
+
+        <div class="legend">
+          <span class="legend-item"><span class="swatch unseen"></span> Unseen</span>
+          <span class="legend-item"><span class="swatch weak"></span> Needs Practice</span>
+          <span class="legend-item"><span class="swatch slow"></span> Slow / Learning</span>
+          <span class="legend-item"><span class="swatch mastered"></span> Mastered</span>
+        </div>
+
+        <div class="heatmap-wrapper">
+          <table class="heatmap-table" id="heatmap-table"></table>
+        </div>
+
+        <div class="cell-inspector" id="cell-inspector">
+          <span class="inspector-fact">Tap or hover a fact</span>
+          <span>Mastery, average time, and attempts will appear here.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: SETUP & CONFIGURATION -->
+    <section id="view-settings" class="view">
+      <div class="card">
+        <h2 class="section-title">Practice Setup</h2>
+        <p class="section-desc">Choose which multiplication tables to focus on and customize your timer.</p>
+
+        <!-- Table Selection -->
+        <div class="settings-group">
+          <div class="setting-label" style="margin-bottom: 10px;">Select Tables (1 to 12)</div>
+          <div class="table-quick-btns">
+            <button type="button" class="btn btn-secondary" id="btn-select-all">All (1–12)</button>
+            <button type="button" class="btn btn-secondary" id="btn-select-tricky">6–9 (Tricky)</button>
+            <button type="button" class="btn btn-secondary" id="btn-select-clear">Clear</button>
+          </div>
+          <div class="table-grid" id="table-grid"></div>
+        </div>
+
+        <!-- Target Time -->
+        <div class="settings-group">
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Fast Answer Target Time</div>
+              <div class="setting-help">Answers faster than this score 100%. Slower answers count as a hesitation.</div>
+            </div>
+            <div class="range-wrap">
+              <input type="range" id="target-time-slider" min="2" max="15" step="1" value="5" />
+              <span class="range-badge" id="target-time-value">5s</span>
+            </div>
+          </div>
+
+          <div class="setting-row" style="margin-top: 16px;">
+            <div>
+              <div class="setting-label">Min Score for Slow Answers</div>
+              <div class="setting-help">Slow correct answers decay smoothly from 100% down to this minimum floor.</div>
+            </div>
+            <div class="range-wrap">
+              <input type="range" id="min-slow-score-slider" min="10" max="95" step="5" value="50" />
+              <span class="range-badge" id="min-slow-score-value">50%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Toggles -->
+        <div class="settings-group">
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Show Live Timer Bar</div>
+              <div class="setting-help">Hide if the moving bar causes stress (time is still tracked quietly).</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggle-timer-bar" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row" style="margin-top: 16px;">
+            <div>
+              <div class="setting-label">Sound Effects</div>
+              <div class="setting-help">Gentle chimes for fast answers, slow answers, and misses.</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggle-sound" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row" style="margin-top: 16px;">
+            <div>
+              <div class="setting-label">On-Screen Number Pad</div>
+              <div class="setting-help">Great for tablets and touchscreens.</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggle-numpad" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Reset Progress -->
+        <div class="settings-group">
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Reset All Progress</div>
+              <div class="setting-help">Clears all saved mastery scores and starts fresh.</div>
+            </div>
+            <button type="button" class="btn btn-danger" id="btn-open-reset">Reset Progress</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- RESET CONFIRMATION MODAL -->
+  <div class="modal-backdrop" id="reset-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-box">
+      <h3 id="modal-title">Reset All Progress?</h3>
+      <p>This will erase all mastery scores, streaks, and timing history so you can start completely fresh.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="btn-cancel-reset">Cancel</button>
+        <button type="button" class="btn btn-danger" id="btn-confirm-reset">Yes, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================
+       TIMES TABLE HERO — CORE APPLICATION LOGIC
+       ========================================================= */
+    (() => {
+      const STORAGE_KEY = 'times_table_hero_v1';
+
+      // Default application state
+      const defaultState = () => ({
+        settings: {
+          selectedTables: [2, 3, 4, 5, 6, 7, 8, 9],
+          targetTime: 5,
+          minSlowScore: 50,
+          showTimerBar: true,
+          soundEnabled: true,
+          showNumpad: true
+        },
+        facts: {}, // key: "a_b" -> { mastery, weight, attempts, fastHits, slowHits, misses, totalTime }
+        session: {
+          streak: 0,
+          answered: 0,
+          totalScore: 0,
+          totalTime: 0
+        }
+      });
+
+      let state = loadState();
+      let currentCard = null;       // { a, b, key }
+      let lastCardKey = null;       // Prevent exact same card twice in a row
+      let cardStartTime = 0;        // performance.now()
+      let awaitingNext = false;     // True after a wrong answer (wait for Enter/Next)
+      let autoAdvanceTimer = null;  // Timeout ID for correct answers
+      let timerRafId = null;        // requestAnimationFrame ID for live bar
+      let audioCtx = null;          // Lazy-initialized Web Audio API context
+
+      // DOM Elements
+      const navBtns = document.querySelectorAll('.nav-btn');
+      const views = {
+        practice: document.getElementById('view-practice'),
+        grid: document.getElementById('view-grid'),
+        settings: document.getElementById('view-settings')
+      };
+
+      const hudStreak = document.getElementById('hud-streak');
+      const hudScore = document.getElementById('hud-score');
+      const hudTime = document.getElementById('hud-time');
+      const hudMastery = document.getElementById('hud-mastery');
+
+      const timerTrack = document.getElementById('timer-track');
+      const timerFill = document.getElementById('timer-fill');
+      const activeTablesLabel = document.getElementById('active-tables-label');
+      const factStatusBadge = document.getElementById('fact-status-badge');
+      const mathPrompt = document.getElementById('math-prompt');
+      const answerForm = document.getElementById('answer-form');
+      const answerInput = document.getElementById('answer-input');
+      const submitBtn = document.getElementById('submit-btn');
+      const feedbackBanner = document.getElementById('feedback-banner');
+      const numpad = document.getElementById('numpad');
+
+      const heatmapTable = document.getElementById('heatmap-table');
+      const cellInspector = document.getElementById('cell-inspector');
+
+      const tableGrid = document.getElementById('table-grid');
+      const targetTimeSlider = document.getElementById('target-time-slider');
+      const targetTimeValue = document.getElementById('target-time-value');
+      const minSlowScoreSlider = document.getElementById('min-slow-score-slider');
+      const minSlowScoreValue = document.getElementById('min-slow-score-value');
+      const toggleTimerBar = document.getElementById('toggle-timer-bar');
+      const toggleSound = document.getElementById('toggle-sound');
+      const toggleNumpad = document.getElementById('toggle-numpad');
+
+      const resetModal = document.getElementById('reset-modal');
+
+      /* =========================================================
+         PERSISTENCE (localStorage)
+         ========================================================= */
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          const def = defaultState();
+          return {
+            settings: { ...def.settings, ...(parsed.settings || {}) },
+            facts: parsed.facts || {},
+            session: { ...def.session, ...(parsed.session || {}) }
+          };
+        } catch (err) {
+          console.warn('Could not load saved state, using defaults:', err);
+          return defaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.warn('Could not save state:', err);
+        }
+      }
+
+      function getFact(a, b) {
+        const key = `${a}_${b}`;
+        if (!state.facts[key]) {
+          state.facts[key] = {
+            mastery: 0,
+            weight: 12, // Unseen facts start with a healthy weight
+            attempts: 0,
+            fastHits: 0,
+            slowHits: 0,
+            misses: 0,
+            totalTime: 0
+          };
+        }
+        return state.facts[key];
+      }
+
+      /* =========================================================
+         WEB AUDIO API SYNTHESIZED SOUND EFFECTS
+         ========================================================= */
+      function playSound(type) {
+        if (!state.settings.soundEnabled) return;
+        try {
+          if (!audioCtx) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) return;
+            audioCtx = new AudioContextClass();
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+
+          const now = audioCtx.currentTime;
+
+          const playTone = (freq, startOffset, duration, gainPeak = 0.12, wave = 'sine') => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = wave;
+            osc.frequency.setValueAtTime(freq, now + startOffset);
+            gain.gain.setValueAtTime(0.001, now + startOffset);
+            gain.gain.exponentialRampToValueAtTime(gainPeak, now + startOffset + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + startOffset + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + startOffset);
+            osc.stop(now + startOffset + duration + 0.02);
+          };
+
+          if (type === 'fast') {
+            // Cheerful ascending triad
+            playTone(523.25, 0, 0.18, 0.12);     // C5
+            playTone(659.25, 0.08, 0.2, 0.12);   // E5
+            playTone(783.99, 0.16, 0.28, 0.14);  // G5
+          } else if (type === 'slow') {
+            // Warm gentle two-note chime
+            playTone(440.0, 0, 0.18, 0.10);      // A4
+            playTone(523.25, 0.10, 0.24, 0.10);  // C5
+          } else if (type === 'wrong') {
+            // Soft low marimba-like double tap
+            playTone(261.63, 0, 0.16, 0.10, 'triangle'); // C4
+            playTone(220.0, 0.12, 0.24, 0.10, 'triangle'); // A3
+          }
+        } catch (err) {
+          // Silently ignore audio errors
+        }
+      }
+
+      /* =========================================================
+         ADAPTIVE SPACED REPETITION (WEIGHTED PICKER)
+         ========================================================= */
+      function getActivePool() {
+        const tables = state.settings.selectedTables;
+        const pool = [];
+        for (const a of tables) {
+          for (let b = 1; b <= 12; b++) {
+            pool.push({ a, b, key: `${a}_${b}` });
+          }
+        }
+        return pool;
+      }
+
+      function pickNextCard() {
+        const pool = getActivePool();
+        if (pool.length === 0) return null;
+
+        // Avoid showing the exact same fact twice in a row
+        const candidates = pool.length > 1
+          ? pool.filter(item => item.key !== lastCardKey)
+          : pool;
+
+        let totalWeight = 0;
+        const weights = candidates.map(item => {
+          const fact = getFact(item.a, item.b);
+          const w = Math.max(1, fact.weight);
+          totalWeight += w;
+          return w;
+        });
+
+        let r = Math.random() * totalWeight;
+        for (let i = 0; i < candidates.length; i++) {
+          r -= weights[i];
+          if (r <= 0) return candidates[i];
+        }
+        return candidates[candidates.length - 1];
+      }
+
+      /* =========================================================
+         PRACTICE FLOW & TIMER BAR
+         ========================================================= */
+      function startNextCard() {
+        clearTimeout(autoAdvanceTimer);
+        cancelAnimationFrame(timerRafId);
+        awaitingNext = false;
+
+        currentCard = pickNextCard();
+        if (!currentCard) {
+          mathPrompt.innerHTML = 'Select a table in Setup!';
+          answerInput.disabled = true;
+          submitBtn.disabled = true;
+          return;
+        }
+
+        lastCardKey = currentCard.key;
+        const fact = getFact(currentCard.a, currentCard.b);
+
+        // Update prompt and status badge
+        mathPrompt.innerHTML = `${currentCard.a} <span class="op">×</span> ${currentCard.b} <span class="op">=</span> ?`;
+
+        if (fact.attempts === 0) {
+          factStatusBadge.textContent = 'New Fact';
+        } else if (fact.mastery >= 80) {
+          factStatusBadge.textContent = `Mastered (${fact.mastery}%)`;
+        } else if (fact.mastery >= 40) {
+          factStatusBadge.textContent = `Learning (${fact.mastery}%)`;
+        } else {
+          factStatusBadge.textContent = `Needs Practice (${fact.mastery}%)`;
+        }
+
+        answerInput.value = '';
+        answerInput.disabled = false;
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Check';
+
+        feedbackBanner.className = 'feedback-banner empty';
+        feedbackBanner.textContent = 'Type your answer and press Enter!';
+
+        cardStartTime = performance.now();
+        updateTimerBar();
+        answerInput.focus();
+      }
+
+      function updateTimerBar() {
+        if (!state.settings.showTimerBar) {
+          timerTrack.classList.add('hidden');
+          return;
+        }
+        timerTrack.classList.remove('hidden');
+
+        const targetMs = state.settings.targetTime * 1000;
+
+        const tick = () => {
+          if (awaitingNext || answerInput.disabled) return;
+          const elapsed = performance.now() - cardStartTime;
+          const remainingRatio = Math.max(0, 1 - elapsed / targetMs);
+
+          timerFill.style.transform = `scaleX(${remainingRatio})`;
+
+          if (remainingRatio > 0.35) {
+            timerFill.style.backgroundColor = 'var(--green)';
+          } else if (remainingRatio > 0) {
+            timerFill.style.backgroundColor = 'var(--amber)';
+          } else {
+            timerFill.style.backgroundColor = 'var(--coral)';
+          }
+
+          if (elapsed < targetMs * 1.2) {
+            timerRafId = requestAnimationFrame(tick);
+          }
+        };
+
+        timerRafId = requestAnimationFrame(tick);
+      }
+
+      function handleSubmit(e) {
+        if (e) e.preventDefault();
+
+        // If waiting after a wrong answer, Enter/Click advances to next card
+        if (awaitingNext) {
+          startNextCard();
+          return;
+        }
+
+        if (!currentCard || answerInput.disabled) return;
+
+        const raw = answerInput.value.trim();
+        if (raw === '') return;
+
+        const userAnswer = parseInt(raw, 10);
+        if (Number.isNaN(userAnswer)) return;
+
+        cancelAnimationFrame(timerRafId);
+        const elapsedSec = Math.max(0.1, (performance.now() - cardStartTime) / 1000);
+        const correctAnswer = currentCard.a * currentCard.b;
+        const fact = getFact(currentCard.a, currentCard.b);
+        const target = state.settings.targetTime;
+
+        fact.attempts += 1;
+        fact.totalTime += elapsedSec;
+        state.session.answered += 1;
+        state.session.totalTime += elapsedSec;
+
+        answerInput.disabled = true;
+
+        if (userAnswer === correctAnswer) {
+          if (elapsedSec <= target) {
+            // 100% FAST SUCCESS
+            const score = 100;
+            fact.fastHits += 1;
+            fact.mastery = Math.min(100, fact.mastery + 28);
+            fact.weight = Math.max(1, fact.weight * 0.45);
+            state.session.streak += 1;
+            state.session.totalScore += score;
+
+            playSound('fast');
+            feedbackBanner.className = 'feedback-banner fast';
+            feedbackBanner.innerHTML = `
+              <div>Awesome! Fast Answer! ⚡ 100%</div>
+              <div class="feedback-sub">${currentCard.a} × ${currentCard.b} = ${correctAnswer} • ${elapsedSec.toFixed(1)}s</div>
+            `;
+            autoAdvanceTimer = setTimeout(startNextCard, 950);
+          } else {
+            // SEMI-FAIL (CORRECT BUT SLOW)
+            // Decay linearly from 100% at targetTime down to minSlowScore% at 3 * targetTime
+            const minScore = state.settings.minSlowScore;
+            const decayRatio = Math.min(1, (elapsedSec - target) / (target * 2));
+            const rawScore = 100 - decayRatio * (100 - minScore);
+            const score = Math.max(minScore, Math.min(99, Math.round(rawScore)));
+
+            fact.slowHits += 1;
+            const partialGain = Math.max(2, Math.round((score / 100) * 14));
+            if (fact.mastery < 60) {
+              fact.mastery = Math.min(60, fact.mastery + partialGain);
+            } else {
+              fact.mastery = Math.max(55, fact.mastery - Math.round((1 - score / 100) * 12));
+            }
+            fact.weight = Math.min(25, Math.max(8, fact.weight * 1.15));
+            state.session.streak += 1;
+            state.session.totalScore += score;
+
+            playSound('slow');
+            feedbackBanner.className = 'feedback-banner slow';
+            feedbackBanner.innerHTML = `
+              <div>Correct, but a bit slow! ⏱️ ${score}%</div>
+              <div class="feedback-sub">Answered in ${elapsedSec.toFixed(1)}s (Target: ${target}s) — We'll practice this again soon!</div>
+            `;
+            autoAdvanceTimer = setTimeout(startNextCard, 1550);
+          }
+        } else {
+          // INCORRECT (0%)
+          fact.misses += 1;
+          fact.mastery = Math.max(0, fact.mastery - 30);
+          fact.weight = Math.min(40, Math.max(18, fact.weight * 1.8 + 10));
+          state.session.streak = 0;
+
+          playSound('wrong');
+          awaitingNext = true;
+          submitBtn.textContent = 'Next ↵';
+
+          feedbackBanner.className = 'feedback-banner wrong';
+          feedbackBanner.innerHTML = `
+            <div>Almost! ${currentCard.a} × ${currentCard.b} = ${correctAnswer}</div>
+            <div class="feedback-sub">You typed ${userAnswer}. Take a quick look, then press Enter or Next!</div>
+          `;
+        }
+
+        saveState();
+        updateHUD();
+      }
+
+      /* =========================================================
+         HUD & LABELS
+         ========================================================= */
+      function updateHUD() {
+        hudStreak.textContent = `${state.session.streak} 🔥`;
+
+        if (state.session.answered > 0) {
+          const avgScore = Math.round(state.session.totalScore / state.session.answered);
+          const avgTime = (state.session.totalTime / state.session.answered).toFixed(1);
+          hudScore.textContent = `${avgScore}%`;
+          hudTime.textContent = `${avgTime}s`;
+        } else {
+          hudScore.textContent = '—';
+          hudTime.textContent = '—';
+        }
+
+        // Overall mastery of currently selected tables
+        const pool = getActivePool();
+        if (pool.length === 0) {
+          hudMastery.textContent = '0%';
+          activeTablesLabel.textContent = 'No tables selected';
+        } else {
+          let sumMastery = 0;
+          for (const item of pool) {
+            sumMastery += getFact(item.a, item.b).mastery;
+          }
+          const pct = Math.round(sumMastery / pool.length);
+          hudMastery.textContent = `${pct}%`;
+
+          const sorted = [...state.settings.selectedTables].sort((a, b) => a - b);
+          activeTablesLabel.textContent = `Tables: ${sorted.join(', ')}`;
+        }
+      }
+
+      /* =========================================================
+         MASTERY HEATMAP GRID
+         ========================================================= */
+      function renderHeatmap() {
+        const tables = [...state.settings.selectedTables].sort((a, b) => a - b);
+        heatmapTable.innerHTML = '';
+
+        if (tables.length === 0) {
+          heatmapTable.innerHTML = '<tr><td style="padding:20px;text-align:center;color:var(--text-muted);">Select at least one table in Setup to view your mastery grid.</td></tr>';
+          return;
+        }
+
+        // Header row (× 1..12)
+        const thead = document.createElement('thead');
+        const headRow = document.createElement('tr');
+        const corner = document.createElement('th');
+        corner.textContent = '×';
+        headRow.appendChild(corner);
+        for (let b = 1; b <= 12; b++) {
+          const th = document.createElement('th');
+          th.textContent = b;
+          headRow.appendChild(th);
+        }
+        thead.appendChild(headRow);
+        heatmapTable.appendChild(thead);
+
+        // Body rows
+        const tbody = document.createElement('tbody');
+        for (const a of tables) {
+          const tr = document.createElement('tr');
+          const rowHead = document.createElement('th');
+          rowHead.textContent = a;
+          tr.appendChild(rowHead);
+
+          for (let b = 1; b <= 12; b++) {
+            const fact = getFact(a, b);
+            const td = document.createElement('td');
+            td.className = 'heatmap-cell ' + getCellClass(fact);
+            td.textContent = a * b;
+
+            const inspect = () => {
+              const avg = fact.attempts > 0 ? (fact.totalTime / fact.attempts).toFixed(1) + 's' : '—';
+              cellInspector.innerHTML = `
+                <span class="inspector-fact">${a} × ${b} = ${a * b}</span>
+                <span><strong>Mastery:</strong> ${fact.mastery}%</span>
+                <span><strong>Avg Time:</strong> ${avg}</span>
+                <span><strong>Fast/Slow/Miss:</strong> ${fact.fastHits} / ${fact.slowHits} / ${fact.misses}</span>
+              `;
+            };
+
+            td.addEventListener('mouseenter', inspect);
+            td.addEventListener('click', inspect);
+            tr.appendChild(td);
+          }
+          tbody.appendChild(tr);
+        }
+        heatmapTable.appendChild(tbody);
+      }
+
+      function getCellClass(fact) {
+        if (fact.attempts === 0) return 'cell-unseen';
+        if (fact.mastery >= 80) return 'cell-mastered';
+        if (fact.mastery >= 40) return 'cell-slow';
+        return 'cell-weak';
+      }
+
+      /* =========================================================
+         SETTINGS UI
+         ========================================================= */
+      function renderSettings() {
+        tableGrid.innerHTML = '';
+        for (let n = 1; n <= 12; n++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'table-toggle' + (state.settings.selectedTables.includes(n) ? ' selected' : '');
+          btn.textContent = n;
+          btn.addEventListener('click', () => {
+            const idx = state.settings.selectedTables.indexOf(n);
+            if (idx >= 0) {
+              state.settings.selectedTables.splice(idx, 1);
+            } else {
+              state.settings.selectedTables.push(n);
+            }
+            saveState();
+            renderSettings();
+            updateHUD();
+          });
+          tableGrid.appendChild(btn);
+        }
+
+        targetTimeSlider.value = state.settings.targetTime;
+        targetTimeValue.textContent = `${state.settings.targetTime}s`;
+        minSlowScoreSlider.value = state.settings.minSlowScore;
+        minSlowScoreValue.textContent = `${state.settings.minSlowScore}%`;
+        toggleTimerBar.checked = state.settings.showTimerBar;
+        toggleSound.checked = state.settings.soundEnabled;
+        toggleNumpad.checked = state.settings.showNumpad;
+        numpad.classList.toggle('hidden', !state.settings.showNumpad);
+      }
+
+      /* =========================================================
+         EVENT LISTENERS
+         ========================================================= */
+      // Navigation tabs
+      navBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetView = btn.dataset.view;
+          navBtns.forEach(b => b.classList.toggle('active', b === btn));
+          Object.entries(views).forEach(([key, el]) => {
+            el.classList.toggle('active', key === targetView);
+          });
+
+          if (targetView === 'grid') {
+            renderHeatmap();
+          } else if (targetView === 'settings') {
+            renderSettings();
+          } else if (targetView === 'practice') {
+            // Ensure current card belongs to selected tables
+            if (!currentCard || !state.settings.selectedTables.includes(currentCard.a)) {
+              startNextCard();
+            } else {
+              answerInput.focus();
+            }
+          }
+        });
+      });
+
+      // Answer submission
+      answerForm.addEventListener('submit', handleSubmit);
+
+      // Keep input numeric only
+      answerInput.addEventListener('input', () => {
+        answerInput.value = answerInput.value.replace(/[^0-9]/g, '');
+      });
+
+      // Global Enter key when waiting after a wrong answer
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && awaitingNext && views.practice.classList.contains('active')) {
+          e.preventDefault();
+          startNextCard();
+        }
+      });
+
+      // On-screen Numpad
+      numpad.addEventListener('click', (e) => {
+        const keyBtn = e.target.closest('.num-key');
+        if (!keyBtn) return;
+        const key = keyBtn.dataset.key;
+
+        if (key === 'enter') {
+          handleSubmit();
+          return;
+        }
+        if (awaitingNext || answerInput.disabled) return;
+
+        if (key === 'del') {
+          answerInput.value = answerInput.value.slice(0, -1);
+        } else if (answerInput.value.length < 3) {
+          answerInput.value += key;
+        }
+        answerInput.focus();
+      });
+
+      // Quick Table Selection Buttons
+      document.getElementById('btn-select-all').addEventListener('click', () => {
+        state.settings.selectedTables = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+        saveState();
+        renderSettings();
+        updateHUD();
+      });
+
+      document.getElementById('btn-select-tricky').addEventListener('click', () => {
+        state.settings.selectedTables = [6, 7, 8, 9];
+        saveState();
+        renderSettings();
+        updateHUD();
+      });
+
+      document.getElementById('btn-select-clear').addEventListener('click', () => {
+        state.settings.selectedTables = [];
+        saveState();
+        renderSettings();
+        updateHUD();
+      });
+
+      // Settings controls
+      targetTimeSlider.addEventListener('input', () => {
+        state.settings.targetTime = parseInt(targetTimeSlider.value, 10);
+        targetTimeValue.textContent = `${state.settings.targetTime}s`;
+        saveState();
+      });
+
+      minSlowScoreSlider.addEventListener('input', () => {
+        state.settings.minSlowScore = parseInt(minSlowScoreSlider.value, 10);
+        minSlowScoreValue.textContent = `${state.settings.minSlowScore}%`;
+        saveState();
+      });
+
+      toggleTimerBar.addEventListener('change', () => {
+        state.settings.showTimerBar = toggleTimerBar.checked;
+        timerTrack.classList.toggle('hidden', !state.settings.showTimerBar);
+        saveState();
+      });
+
+      toggleSound.addEventListener('change', () => {
+        state.settings.soundEnabled = toggleSound.checked;
+        saveState();
+      });
+
+      toggleNumpad.addEventListener('change', () => {
+        state.settings.showNumpad = toggleNumpad.checked;
+        numpad.classList.toggle('hidden', !state.settings.showNumpad);
+        saveState();
+      });
+
+      // Reset Progress Modal
+      document.getElementById('btn-open-reset').addEventListener('click', () => {
+        resetModal.classList.add('open');
+      });
+
+      document.getElementById('btn-cancel-reset').addEventListener('click', () => {
+        resetModal.classList.remove('open');
+      });
+
+      document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+        const keepSettings = { ...state.settings };
+        state = defaultState();
+        state.settings = keepSettings;
+        saveState();
+        resetModal.classList.remove('open');
+        updateHUD();
+        renderHeatmap();
+        startNextCard();
+      });
+
+      // Close modal if clicking backdrop
+      resetModal.addEventListener('click', (e) => {
+        if (e.target === resetModal) resetModal.classList.remove('open');
+      });
+
+      /* =========================================================
+         INITIALIZE APP
+         ========================================================= */
+      renderSettings();
+      updateHUD();
+      startNextCard();
+    })();
+  </script>
+</body>
+</html>
