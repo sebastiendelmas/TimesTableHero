@@ -1426,6 +1426,14 @@
           return text;
         }
 
+        function normalizeDigits(value) {
+          return String(value).replace(/[٠-٩۰-۹०-९]/g, digit => {
+            const code = digit.codePointAt(0);
+            const zero = code >= 0x0966 ? 0x0966 : code >= 0x06f0 ? 0x06f0 : 0x0660;
+            return String(code - zero);
+          });
+        }
+
         function applyTranslations() {
           document.documentElement.lang = activeLocale;
           document.documentElement.dir = activeLocale === 'ar' ? 'rtl' : 'ltr';
@@ -1779,7 +1787,7 @@
               input.value = currentAnswer;
               return;
             }
-            const clean = input.value.replace(/\D/g, '').slice(0, 3);
+            const clean = normalizeDigits(input.value).replace(/\D/g, '').slice(0, 3);
             input.value = clean;
             currentAnswer = clean;
           });
@@ -1854,7 +1862,7 @@
       }
 
       function setCurrentAnswer(val) {
-        currentAnswer = String(val).replace(/\D/g, '').slice(0, 3);
+        currentAnswer = normalizeDigits(val).replace(/\D/g, '').slice(0, 3);
         if (answerInputEl) {
           answerInputEl.value = currentAnswer;
         }
@@ -1891,9 +1899,7 @@
         const phoneOn = state.settings.allowPhoneKeyboard;
         const numpadOn = state.settings.showNumpad;
 
-        btnQuickKeyboard.textContent = phoneOn ? `⌨️ ${t('phoneOn')}` : `📱 ${t('phoneOff')}`;
-        btnQuickKeyboard.classList.toggle('kb-on', phoneOn);
-
+        updateInputModeLabels();
         numpad.classList.toggle('hidden', !numpadOn);
         keyboardOnlyHint.classList.toggle('hidden', phoneOn || numpadOn);
 
@@ -1901,6 +1907,14 @@
         toggleNumpad.checked = numpadOn;
 
         renderAnswerControl(shouldFocusInput);
+      }
+
+      function updateInputModeLabels() {
+        const phoneOn = state.settings.allowPhoneKeyboard;
+        btnQuickKeyboard.textContent = phoneOn ? `⌨️ ${t('phoneOn')}` : `📱 ${t('phoneOff')}`;
+        btnQuickKeyboard.classList.toggle('kb-on', phoneOn);
+        if (answerInputEl) answerInputEl.setAttribute('aria-label', t('feedbackKeyboard'));
+        if (clearInlineBtnEl) clearInlineBtnEl.setAttribute('aria-label', t('clear'));
       }
 
       function setSubmitButtonsState(isNext) {
@@ -2434,11 +2448,12 @@
         }
 
         // Default Mode (Non-focusable div): handle all digits, Backspace, Clear, and Enter globally
-        if (e.key >= '0' && e.key <= '9') {
+        const key = normalizeDigits(e.key);
+        if (key >= '0' && key <= '9' && key.length === 1) {
           e.preventDefault();
           if (awaitingNext || isPausedFeedback || !currentCard) return;
           if (currentAnswer.length < 3) {
-            setCurrentAnswer(currentAnswer + e.key);
+            setCurrentAnswer(currentAnswer + key);
           }
         } else if (e.key === 'Backspace') {
           e.preventDefault();
@@ -2523,7 +2538,7 @@
         state.settings.locale = activeLocale;
         saveState();
         applyTranslations();
-        syncInputModeUI(false);
+        updateInputModeLabels();
         updateHUD();
         if (currentCard) {
           startNextCard();
