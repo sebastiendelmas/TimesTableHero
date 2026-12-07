@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#4f46e5" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>Times Table Hero — Adaptive Multiplication Practice</title>
+  <title data-i18n="pageTitle">Times Table Hero — Adaptive Multiplication Practice</title>
   <style>
     /* =========================================================
        DESIGN TOKENS & RESET (Zero External Dependencies)
@@ -567,6 +567,7 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 9px;
+      direction: ltr;
       touch-action: manipulation;
       user-select: none;
       -webkit-user-select: none;
@@ -848,6 +849,17 @@
       text-align: center;
     }
 
+    #language-select {
+      min-width: 150px;
+      min-height: 38px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      color: var(--text-main);
+      padding: 6px 10px;
+      font: inherit;
+    }
+
     /* Toggle Switch */
     .switch {
       position: relative;
@@ -1062,33 +1074,33 @@
       <div class="brand">
         <div class="brand-icon">×</div>
         <div>
-          <h1>Times Table Hero</h1>
-          <p>Smart Spaced Repetition Practice</p>
+          <h1 data-i18n="appName">Times Table Hero</h1>
+          <p data-i18n="tagline">Smart Spaced Repetition Practice</p>
         </div>
       </div>
-      <nav aria-label="Main navigation">
-        <button type="button" class="nav-btn active" data-view="practice">🎯 Practice</button>
-        <button type="button" class="nav-btn" data-view="grid">📊 Mastery</button>
-        <button type="button" class="nav-btn" data-view="settings">⚙️ Setup</button>
+      <nav aria-label="Main navigation" data-i18n-aria="mainNavigation">
+        <button type="button" class="nav-btn active" data-view="practice"><span data-i18n="practice">🎯 Practice</span></button>
+        <button type="button" class="nav-btn" data-view="grid"><span data-i18n="mastery">📊 Mastery</span></button>
+        <button type="button" class="nav-btn" data-view="settings"><span data-i18n="setup">⚙️ Setup</span></button>
       </nav>
     </header>
 
     <!-- TOP HUD STATS BAR -->
-    <section class="hud-grid" aria-label="Session Statistics">
+    <section class="hud-grid" aria-label="Session Statistics" data-i18n-aria="sessionStatistics">
       <div class="hud-card">
-        <span class="hud-label">Streak</span>
+        <span class="hud-label" data-i18n="streak">Streak</span>
         <span class="hud-value streak" id="hud-streak">0 🔥</span>
       </div>
       <div class="hud-card">
-        <span class="hud-label">Score Avg</span>
+        <span class="hud-label" data-i18n="scoreAvg">Score Avg</span>
         <span class="hud-value" id="hud-score">—</span>
       </div>
       <div class="hud-card">
-        <span class="hud-label">Avg Time</span>
+        <span class="hud-label" data-i18n="avgTime">Avg Time</span>
         <span class="hud-value" id="hud-time">—</span>
       </div>
       <div class="hud-card">
-        <span class="hud-label">Mastered</span>
+        <span class="hud-label" data-i18n="mastered">Mastered</span>
         <span class="hud-value mastery" id="hud-mastery">0 / 96</span>
       </div>
     </section>
@@ -1102,10 +1114,10 @@
         </div>
 
         <div class="practice-header">
-          <span id="active-tables-label">Tables: 2–9</span>
+          <span id="active-tables-label" data-i18n-template="tablesRange">Tables: 2–9</span>
           <div class="practice-header-right">
-            <button type="button" class="keypad-pill" id="btn-quick-keyboard" title="Toggle Phone Virtual Keyboard">📱 Phone Keyboard: OFF</button>
-            <span class="fact-badge" id="fact-status-badge">New Fact</span>
+            <button type="button" class="keypad-pill" id="btn-quick-keyboard" title="Toggle Phone Virtual Keyboard" data-i18n-title="togglePhoneKeyboard">📱 Phone Keyboard: OFF</button>
+            <span class="fact-badge" id="fact-status-badge" data-i18n="newFact">New Fact</span>
           </div>
         </div>
 
@@ -1118,21 +1130,21 @@
         <!-- Answer Area: Dynamically renders non-focusable DIV (default) OR real INPUT (optional) -->
         <form class="answer-form" id="answer-form" autocomplete="off">
           <div class="answer-slot" id="answer-slot"></div>
-          <button type="submit" class="btn btn-primary" id="submit-btn">Check</button>
+          <button type="submit" class="btn btn-primary" id="submit-btn" data-i18n="check">Check</button>
         </form>
 
         <!-- Minimal Desktop Keyboard Hint (only visible when BOTH Phone Keyboard and Built-in Numpad are OFF) -->
         <div class="keyboard-only-hint hidden" id="keyboard-only-hint">
-          Type answer on your keyboard and press Enter
+          <span data-i18n="keyboardHint">Type answer on your keyboard and press Enter</span>
         </div>
 
         <!-- Fixed-Height Feedback Banner -->
         <div class="feedback-banner empty" id="feedback-banner" role="status" aria-live="polite">
-          Tap the numbers below or type on your keyboard!
+          <span data-i18n="feedbackPromptNumpad">Tap the numbers below or type on your keyboard!</span>
         </div>
 
         <!-- Large, Thumb-Friendly Built-in Numpad (Instant pointerdown response) -->
-        <div class="numpad" id="numpad" aria-label="Built-in Number Pad">
+        <div class="numpad" id="numpad" aria-label="Built-in Number Pad" data-i18n-aria="numpad">
           <button type="button" class="num-key" data-key="1">1</button>
           <button type="button" class="num-key" data-key="2">2</button>
           <button type="button" class="num-key" data-key="3">3</button>
@@ -1142,9 +1154,9 @@
           <button type="button" class="num-key" data-key="7">7</button>
           <button type="button" class="num-key" data-key="8">8</button>
           <button type="button" class="num-key" data-key="9">9</button>
-          <button type="button" class="num-key action-del" data-key="del" aria-label="Backspace">⌫</button>
+          <button type="button" class="num-key action-del" data-key="del" aria-label="Backspace" data-i18n-aria="backspace">⌫</button>
           <button type="button" class="num-key" data-key="0">0</button>
-          <button type="button" class="num-key action-go" id="numpad-submit-key" data-key="enter" aria-label="Submit answer">✓</button>
+          <button type="button" class="num-key action-go" id="numpad-submit-key" data-key="enter" aria-label="Submit answer" data-i18n-aria="submitAnswer">✓</button>
         </div>
       </div>
     </main>
@@ -1154,20 +1166,20 @@
       <div class="card">
         <div class="section-header-row">
           <div>
-            <h2 class="section-title">Mastery Map (12 × 12)</h2>
+            <h2 class="section-title" data-i18n="masteryMap">Mastery Map (12 × 12)</h2>
             <p class="section-desc">
-              Tap or hover any square to inspect speed and mastery. Struggling facts appear more often!
+              <span data-i18n="masteryDescription">Tap or hover any square to inspect speed and mastery. Struggling facts appear more often!</span>
             </p>
           </div>
-          <button type="button" class="keypad-pill" id="btn-heatmap-filter">Showing: All 1–12</button>
+          <button type="button" class="keypad-pill" id="btn-heatmap-filter" data-i18n="showingAll">Showing: All 1–12</button>
         </div>
 
         <div class="legend">
-          <span class="legend-item"><span class="swatch unseen"></span> Unseen</span>
-          <span class="legend-item"><span class="swatch weak"></span> Needs Practice</span>
-          <span class="legend-item"><span class="swatch slow"></span> Slow / Learning</span>
-          <span class="legend-item"><span class="swatch mastered"></span> Mastered</span>
-          <span class="legend-item"><span class="swatch inactive"></span> Unselected</span>
+          <span class="legend-item"><span class="swatch unseen"></span><span data-i18n="unseen">Unseen</span></span>
+          <span class="legend-item"><span class="swatch weak"></span><span data-i18n="needsPractice">Needs Practice</span></span>
+          <span class="legend-item"><span class="swatch slow"></span><span data-i18n="slowLearning">Slow / Learning</span></span>
+          <span class="legend-item"><span class="swatch mastered"></span><span data-i18n="mastered">Mastered</span></span>
+          <span class="legend-item"><span class="swatch inactive"></span><span data-i18n="unselected">Unselected</span></span>
         </div>
 
         <div class="heatmap-wrapper">
@@ -1175,8 +1187,8 @@
         </div>
 
         <div class="cell-inspector" id="cell-inspector">
-          <span class="inspector-fact">Tap or hover a fact</span>
-          <span>Mastery %, average time, and fast/slow/wrong counts appear here.</span>
+          <span class="inspector-fact" data-i18n="tapFact">Tap or hover a fact</span>
+          <span data-i18n="inspectorHelp">Mastery %, average time, and fast/slow/wrong counts appear here.</span>
         </div>
       </div>
     </section>
@@ -1184,16 +1196,16 @@
     <!-- VIEW 3: SETUP & CONFIGURATION -->
     <section id="view-settings" class="view">
       <div class="card">
-        <h2 class="section-title">Practice Setup</h2>
-        <p class="section-desc">Choose multiplication tables, scoring thresholds, and keypad preferences.</p>
+        <h2 class="section-title" data-i18n="practiceSetup">Practice Setup</h2>
+        <p class="section-desc" data-i18n="setupDescription">Choose multiplication tables, scoring thresholds, and keypad preferences.</p>
 
         <!-- Table Selection -->
         <div class="settings-group">
-          <div class="setting-label" style="margin-bottom: 10px;">Select Tables (1 to 12)</div>
+          <div class="setting-label" style="margin-bottom: 10px;" data-i18n="selectTables">Select Tables (1 to 12)</div>
           <div class="table-quick-btns">
-            <button type="button" class="btn btn-secondary" id="btn-select-all">All (1–12)</button>
-            <button type="button" class="btn btn-secondary" id="btn-select-tricky">6–9 (Tricky)</button>
-            <button type="button" class="btn btn-secondary" id="btn-select-clear">Clear</button>
+            <button type="button" class="btn btn-secondary" id="btn-select-all" data-i18n="allTables">All (1–12)</button>
+            <button type="button" class="btn btn-secondary" id="btn-select-tricky" data-i18n="trickyTables">6–9 (Tricky)</button>
+            <button type="button" class="btn btn-secondary" id="btn-select-clear" data-i18n="clear">Clear</button>
           </div>
           <div class="table-grid" id="table-grid"></div>
         </div>
@@ -1202,8 +1214,8 @@
         <div class="settings-group">
           <div class="setting-row">
             <div>
-              <div class="setting-label">Target Time (100% Score)</div>
-              <div class="setting-help">Correct answers at or under this time score 100%. Slower answers count as a hesitation.</div>
+              <div class="setting-label" data-i18n="targetTime">Target Time (100% Score)</div>
+              <div class="setting-help" data-i18n="targetTimeHelp">Correct answers at or under this time score 100%. Slower answers count as a hesitation.</div>
             </div>
             <div class="range-wrap">
               <input type="range" id="target-time-slider" min="2" max="15" step="1" value="5" />
@@ -1213,8 +1225,8 @@
 
           <div class="setting-row" style="margin-top: 16px;">
             <div>
-              <div class="setting-label">Min Score for Slow Answers</div>
-              <div class="setting-help">Slow correct answers decay linearly from 100% down to this floor at 3× target time.</div>
+              <div class="setting-label" data-i18n="minScore">Min Score for Slow Answers</div>
+              <div class="setting-help" data-i18n="minScoreHelp">Slow correct answers decay linearly from 100% down to this floor at 3× target time.</div>
             </div>
             <div class="range-wrap">
               <input type="range" id="min-slow-score-slider" min="10" max="95" step="5" value="50" />
@@ -1227,8 +1239,8 @@
         <div class="settings-group">
           <div class="setting-row">
             <div>
-              <div class="setting-label">Allow Phone Keyboard</div>
-              <div class="setting-help">OFF by default so mobile virtual keyboards never pop up or shift the layout.</div>
+              <div class="setting-label" data-i18n="allowPhoneKeyboard">Allow Phone Keyboard</div>
+              <div class="setting-help" data-i18n="allowPhoneKeyboardHelp">OFF by default so mobile virtual keyboards never pop up or shift the layout.</div>
             </div>
             <label class="switch">
               <input type="checkbox" id="toggle-phone-keyboard" />
@@ -1238,8 +1250,8 @@
 
           <div class="setting-row" style="margin-top: 16px;">
             <div>
-              <div class="setting-label">Show Built-in Numpad</div>
-              <div class="setting-help">Large thumb-friendly on-screen keypad. Turn both off for a minimal desktop keyboard view.</div>
+              <div class="setting-label" data-i18n="showNumpad">Show Built-in Numpad</div>
+              <div class="setting-help" data-i18n="showNumpadHelp">Large thumb-friendly on-screen keypad. Turn both off for a minimal desktop keyboard view.</div>
             </div>
             <label class="switch">
               <input type="checkbox" id="toggle-numpad" checked />
@@ -1249,8 +1261,8 @@
 
           <div class="setting-row" style="margin-top: 16px;">
             <div>
-              <div class="setting-label">Show Live Timer Bar</div>
-              <div class="setting-help">Hide if the moving bar causes stress (response time is still tracked quietly).</div>
+              <div class="setting-label" data-i18n="showTimer">Show Live Timer Bar</div>
+              <div class="setting-help" data-i18n="showTimerHelp">Hide if the moving bar causes stress (response time is still tracked quietly).</div>
             </div>
             <label class="switch">
               <input type="checkbox" id="toggle-timer-bar" checked />
@@ -1260,8 +1272,8 @@
 
           <div class="setting-row" style="margin-top: 16px;">
             <div>
-              <div class="setting-label">Sound Effects</div>
-              <div class="setting-help">Gentle synthesized Web Audio chimes for fast, slow, and missed answers.</div>
+              <div class="setting-label" data-i18n="soundEffects">Sound Effects</div>
+              <div class="setting-help" data-i18n="soundEffectsHelp">Gentle synthesized Web Audio chimes for fast, slow, and missed answers.</div>
             </div>
             <label class="switch">
               <input type="checkbox" id="toggle-sound" checked />
@@ -1274,10 +1286,35 @@
         <div class="settings-group">
           <div class="setting-row">
             <div>
-              <div class="setting-label">Reset All Progress</div>
-              <div class="setting-help">Clears all saved mastery scores, timing stats, and streaks to start fresh.</div>
+              <div class="setting-label" data-i18n="language">Language</div>
+              <div class="setting-help" data-i18n="languageHelp">Uses your browser language by default.</div>
             </div>
-            <button type="button" class="btn btn-danger" id="btn-open-reset">Reset Progress</button>
+            <select id="language-select" aria-label="Language">
+              <option value="en">English</option>
+              <option value="fr">Français</option>
+              <option value="de">Deutsch</option>
+              <option value="es">Español</option>
+              <option value="zh">中文</option>
+              <option value="hi">हिन्दी</option>
+              <option value="ar">العربية</option>
+              <option value="pt">Português</option>
+              <option value="ru">Русский</option>
+              <option value="ja">日本語</option>
+              <option value="ko">한국어</option>
+              <option value="it">Italiano</option>
+              <option value="tr">Türkçe</option>
+              <option value="nl">Nederlands</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <div class="setting-row">
+            <div>
+              <div class="setting-label" data-i18n="resetProgress">Reset All Progress</div>
+              <div class="setting-help" data-i18n="resetProgressHelp">Clears all saved mastery scores, timing stats, and streaks to start fresh.</div>
+            </div>
+            <button type="button" class="btn btn-danger" id="btn-open-reset" data-i18n="resetProgressButton">Reset Progress</button>
           </div>
         </div>
       </div>
@@ -1287,11 +1324,11 @@
   <!-- RESET CONFIRMATION MODAL -->
   <div class="modal-backdrop" id="reset-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal-box">
-      <h3 id="modal-title">Reset All Progress?</h3>
-      <p>This will erase all mastery scores, streaks, and timing history so you can start completely fresh.</p>
+      <h3 id="modal-title" data-i18n="resetTitle">Reset All Progress?</h3>
+      <p data-i18n="resetDescription">This will erase all mastery scores, streaks, and timing history so you can start completely fresh.</p>
       <div class="modal-actions">
-        <button type="button" class="btn btn-secondary" id="btn-cancel-reset">Cancel</button>
-        <button type="button" class="btn btn-danger" id="btn-confirm-reset">Yes, Reset</button>
+        <button type="button" class="btn btn-secondary" id="btn-cancel-reset" data-i18n="cancel">Cancel</button>
+        <button type="button" class="btn btn-danger" id="btn-confirm-reset" data-i18n="yesReset">Yes, Reset</button>
       </div>
     </div>
   </div>
@@ -1303,6 +1340,40 @@
     (() => {
       const STORAGE_KEY = 'times_table_hero_v1';
 
+      const LOCALES = {
+        en: { appName:'Times Table Hero', tagline:'Smart Spaced Repetition Practice', practice:'🎯 Practice', mastery:'📊 Mastery', setup:'⚙️ Setup', streak:'Streak', scoreAvg:'Score Avg', avgTime:'Avg Time', mastered:'Mastered', check:'Check', next:'Next →', newFact:'New Fact', learning:'Learning', needsPractice:'Needs Practice', masteredFact:'Mastered', noTables:'No Tables', tables:'Tables', showingAll:'Showing: All 1–12', showingSelected:'Showing: Selected Only', unseen:'Unseen', slowLearning:'Slow / Learning', unselected:'Unselected', masteryMap:'Mastery Map (12 × 12)', practiceSetup:'Practice Setup', allTables:'All (1–12)', trickyTables:'6–9 (Tricky)', clear:'Clear', targetTime:'Target Time (100% Score)', minScore:'Min Score for Slow Answers', allowPhoneKeyboard:'Allow Phone Keyboard', showNumpad:'Show Built-in Numpad', showTimer:'Show Live Timer Bar', soundEffects:'Sound Effects', resetProgress:'Reset All Progress', resetProgressButton:'Reset Progress', language:'Language', languageHelp:'Uses your browser language by default.', cancel:'Cancel', yesReset:'Yes, Reset', resetTitle:'Reset All Progress?', pageTitle:'Times Table Hero — Adaptive Multiplication Practice', mainNavigation:'Main navigation', sessionStatistics:'Session Statistics', numpad:'Built-in Number Pad', backspace:'Backspace', submitAnswer:'Submit answer', togglePhoneKeyboard:'Toggle Phone Virtual Keyboard', keyboardHint:'Type answer on your keyboard and press Enter', feedbackPromptNumpad:'Tap the numbers below or type on your keyboard!', masteryDescription:'Tap or hover any square to inspect speed and mastery. Struggling facts appear more often!', tapFact:'Tap or hover a fact', inspectorHelp:'Mastery %, average time, and fast/slow/wrong counts appear here.', setupDescription:'Choose multiplication tables, scoring thresholds, and keypad preferences.', selectTables:'Select Tables (1 to 12)', targetTimeHelp:'Correct answers at or under this time score 100%. Slower answers count as a hesitation.', minScoreHelp:'Slow correct answers decay linearly from 100% down to this floor at 3× target time.', allowPhoneKeyboardHelp:'OFF by default so mobile virtual keyboards never pop up or shift the layout.', showNumpadHelp:'Large thumb-friendly on-screen keypad. Turn both off for a minimal desktop keyboard view.', showTimerHelp:'Hide if the moving bar causes stress (response time is still tracked quietly).', soundEffectsHelp:'Gentle synthesized Web Audio chimes for fast, slow, and missed answers.', resetProgressHelp:'Clears all saved mastery scores, timing stats, and streaks to start fresh.', resetDescription:'This will erase all mastery scores, streaks, and timing history so you can start completely fresh.', phoneOn:'Phone Keyboard: ON', phoneOff:'Phone Keyboard: OFF', feedbackKeyboard:'Type your answer and tap Done / Check!', feedbackDesktop:'Type your answer on your keyboard and press Enter!', selectSetup:'Select a table in Setup!', openSetup:'Open ⚙️ Setup to pick tables from 1 to 12.', noTablesSelected:'No tables selected', allTablesRange:'All (1–12)', fastAnswer:'Awesome! Fast Answer! ⚡ 100%', slowAnswer:'Correct, but a bit slow!', slowAnswerHelp:'Answered in {time}s (Target: {target}s) — We’ll practice this again soon!', wrongAnswer:'Almost!', wrongHelp:'You entered {answer}. Tap Next → or press Enter to continue!', heatmapEmpty:'Select at least one table in Setup to view selected rows.', inactive:' (Inactive table)', masteryLabel:'Mastery:', avgTimeLabel:'Avg Time:', countsLabel:'Fast / Slow / Wrong:', noSelectionText:'—', inspectorFact:'{a} × {b} = {product}', tablesRange:'Tables: {tables}' },
+        fr: { appName:'Héros des tables',tagline:'Pratique adaptative par répétition espacée',practice:'🎯 S’entraîner',mastery:'📊 Maîtrise',setup:'⚙️ Réglages',streak:'Série',scoreAvg:'Score moy.',avgTime:'Temps moy.',mastered:'Maîtrisé',check:'Vérifier',next:'Suivant →',newFact:'Nouvelle opération',learning:'En apprentissage',needsPractice:'À revoir',masteredFact:'Maîtrisé',noTables:'Aucune table',tables:'Tables',showingAll:'Affichage : Tout 1–12',showingSelected:'Affichage : Sélection',unseen:'Jamais vu',slowLearning:'Lent / Apprentissage',unselected:'Non sélectionné',masteryMap:'Carte de maîtrise (12 × 12)',practiceSetup:'Configuration',allTables:'Tout (1–12)',trickyTables:'6–9 (Difficile)',clear:'Effacer',targetTime:'Temps cible (score 100 %)',minScore:'Score minimum pour les réponses lentes',allowPhoneKeyboard:'Clavier du téléphone',showNumpad:'Afficher le pavé numérique',showTimer:'Afficher le chronomètre',soundEffects:'Effets sonores',resetProgress:'Réinitialiser toute la progression',resetProgressButton:'Réinitialiser',language:'Langue',languageHelp:'Utilise la langue du navigateur par défaut.',cancel:'Annuler',yesReset:'Oui, réinitialiser',resetTitle:'Réinitialiser toute la progression ?',pageTitle:'Héros des tables — Pratique adaptative des multiplications',mainNavigation:'Navigation principale',sessionStatistics:'Statistiques de la session',numpad:'Pavé numérique intégré',backspace:'Retour arrière',submitAnswer:'Valider la réponse',togglePhoneKeyboard:'Afficher ou masquer le clavier du téléphone',keyboardHint:'Tapez la réponse au clavier puis appuyez sur Entrée',feedbackPromptNumpad:'Touchez les chiffres ou tapez au clavier !',masteryDescription:'Touchez ou survolez un carré pour voir vitesse et maîtrise. Les opérations difficiles apparaissent plus souvent !',tapFact:'Touchez ou survolez une opération',inspectorHelp:'Maîtrise, temps moyen et nombres de réponses rapides/lentes/fausses.',setupDescription:'Choisissez les tables, les seuils de score et les préférences du clavier.',selectTables:'Choisir les tables (1 à 12)',targetTimeHelp:'Une réponse correcte dans ce délai obtient 100 %. Les réponses plus lentes comptent comme hésitations.',minScoreHelp:'Les bonnes réponses lentes décroissent de 100 % jusqu’à ce minimum à 3× le temps cible.',allowPhoneKeyboardHelp:'Désactivé par défaut pour éviter l’ouverture du clavier et les décalages.',showNumpadHelp:'Grand pavé tactile. Désactivez les deux pour une vue clavier minimaliste.',showTimerHelp:'Masquer si la barre mobile crée du stress (le temps reste enregistré).',soundEffectsHelp:'Jolis sons synthétiques pour les réponses rapides, lentes ou fausses.',resetProgressHelp:'Efface les scores, les temps et les séries enregistrés.',resetDescription:'Cela effacera tous les scores de maîtrise, les séries et l’historique des temps.',phoneOn:'Clavier du téléphone : ON',phoneOff:'Clavier du téléphone : OFF',feedbackKeyboard:'Tapez votre réponse puis touchez Terminé / Vérifier !',feedbackDesktop:'Tapez votre réponse au clavier puis appuyez sur Entrée !',selectSetup:'Choisissez une table dans Réglages !',openSetup:'Ouvrez ⚙️ Réglages pour choisir les tables de 1 à 12.',noTablesSelected:'Aucune table sélectionnée',allTablesRange:'Tout (1–12)',fastAnswer:'Bravo ! Réponse rapide ! ⚡ 100 %',slowAnswer:'Correct, mais un peu lent !',slowAnswerHelp:'Réponse en {time} s (cible : {target} s) — nous reviendrons bientôt dessus !',wrongAnswer:'Presque !',wrongHelp:'Vous avez entré {answer}. Touchez Suivant → ou appuyez sur Entrée !',heatmapEmpty:'Sélectionnez au moins une table dans Réglages pour afficher les lignes.',inactive:' (Table inactive)',masteryLabel:'Maîtrise :',avgTimeLabel:'Temps moy. :',countsLabel:'Rapide / Lent / Faux :',inspectorFact:'{a} × {b} = {product}',tablesRange:'Tables : {tables}' },
+        de: { appName:'Einmaleins-Held',tagline:'Smartes Üben mit zeitlich abgestuften Wiederholungen',practice:'🎯 Üben',mastery:'📊 Fortschritt',setup:'⚙️ Einstellungen',streak:'Serie',scoreAvg:'Ø Punkte',avgTime:'Ø Zeit',mastered:'Gemeistert',check:'Prüfen',next:'Weiter →',newFact:'Neue Aufgabe',learning:'Wird gelernt',needsPractice:'Braucht Übung',masteredFact:'Gemeistert',noTables:'Keine Reihen',tables:'Reihen',showingAll:'Anzeige: Alle 1–12',showingSelected:'Anzeige: Auswahl',unseen:'Ungesehen',slowLearning:'Langsam / Lernen',unselected:'Nicht gewählt',masteryMap:'Fortschrittskarte (12 × 12)',practiceSetup:'Übung einrichten',allTables:'Alle (1–12)',trickyTables:'6–9 (Knifflig)',clear:'Leeren',targetTime:'Zielzeit (100 % Punkte)',minScore:'Mindestpunkte bei langsamen Antworten',allowPhoneKeyboard:'Telefon-Tastatur erlauben',showNumpad:'Zifferntastatur anzeigen',showTimer:'Zeitleiste anzeigen',soundEffects:'Klangeffekte',resetProgress:'Gesamten Fortschritt zurücksetzen',resetProgressButton:'Fortschritt zurücksetzen',language:'Sprache',languageHelp:'Verwendet standardmäßig die Browsersprache.',cancel:'Abbrechen',yesReset:'Ja, zurücksetzen',resetTitle:'Gesamten Fortschritt zurücksetzen?',pageTitle:'Einmaleins-Held — Adaptives Multiplikationstraining',mainNavigation:'Hauptnavigation',sessionStatistics:'Sitzungsstatistik',numpad:'Eingebaute Zifferntastatur',backspace:'Rücktaste',submitAnswer:'Antwort senden',togglePhoneKeyboard:'Telefon-Tastatur umschalten',keyboardHint:'Antwort eingeben und Enter drücken',feedbackPromptNumpad:'Ziffern antippen oder Tastatur benutzen!',masteryDescription:'Auf ein Feld tippen oder zeigen, um Tempo und Fortschritt zu sehen. Schwierige Aufgaben kommen öfter!',tapFact:'Aufgabe antippen oder darüber zeigen',inspectorHelp:'Fortschritt, Durchschnittszeit und schnelle/langsame/falsche Antworten.',setupDescription:'Reihen, Punktegrenzen und Tastatur-Einstellungen wählen.',selectTables:'Reihen auswählen (1 bis 12)',targetTimeHelp:'Richtige Antworten bis zu dieser Zeit erhalten 100 %. Langsamere zählen als Zögern.',minScoreHelp:'Langsame richtige Antworten sinken linear von 100 % auf diesen Wert bei 3× Zielzeit.',allowPhoneKeyboardHelp:'Standardmäßig AUS, damit kein Bildschirmtastatur-Popup Layoutverschiebungen verursacht.',showNumpadHelp:'Große Zifferntastatur. Beide ausschalten für eine minimalistische Ansicht.',showTimerHelp:'Ausblenden, wenn die Bewegung belastet (Zeit wird weiter still erfasst).',soundEffectsHelp:'Sanfte Web-Audio-Töne für schnelle, langsame und falsche Antworten.',resetProgressHelp:'Löscht gespeicherte Fortschritte, Zeiten und Serien.',resetDescription:'Dadurch werden alle Fortschritte, Serien und Zeitangaben gelöscht.',phoneOn:'Telefon-Tastatur: EIN',phoneOff:'Telefon-Tastatur: AUS',feedbackKeyboard:'Antwort eingeben und Fertig / Prüfen tippen!',feedbackDesktop:'Antwort eingeben und Enter drücken!',selectSetup:'Wähle eine Reihe unter Einstellungen!',openSetup:'Öffne ⚙️ Einstellungen und wähle Reihen von 1 bis 12.',noTablesSelected:'Keine Reihen ausgewählt',allTablesRange:'Alle (1–12)',fastAnswer:'Super! Schnelle Antwort! ⚡ 100 %',slowAnswer:'Richtig, aber etwas langsam!',slowAnswerHelp:'In {time}s beantwortet (Ziel: {target}s) — wir üben das bald wieder!',wrongAnswer:'Fast richtig!',wrongHelp:'Du hast {answer} eingegeben. Weiter → oder Enter drücken!',heatmapEmpty:'Wähle mindestens eine Reihe unter Einstellungen.',inactive:' (Reihe nicht gewählt)',masteryLabel:'Fortschritt:',avgTimeLabel:'Ø Zeit:',countsLabel:'Schnell / Langsam / Falsch:',inspectorFact:'{a} × {b} = {product}',tablesRange:'Reihen: {tables}' },
+        es: { appName:'Héroe de las tablas',tagline:'Práctica inteligente con repetición espaciada',practice:'🎯 Practicar',mastery:'📊 Dominio',setup:'⚙️ Ajustes',streak:'Racha',scoreAvg:'Punt. prom.',avgTime:'Tiempo prom.',mastered:'Dominado',check:'Comprobar',next:'Siguiente →',newFact:'Operación nueva',learning:'Aprendiendo',needsPractice:'Necesita práctica',masteredFact:'Dominado',noTables:'Sin tablas',tables:'Tablas',showingAll:'Mostrando: Todas 1–12',showingSelected:'Mostrando: Seleccionadas',unseen:'Sin practicar',slowLearning:'Lento / Aprendiendo',unselected:'Sin seleccionar',masteryMap:'Mapa de dominio (12 × 12)',practiceSetup:'Configuración',allTables:'Todas (1–12)',trickyTables:'6–9 (Difíciles)',clear:'Borrar',targetTime:'Tiempo objetivo (100 %)',minScore:'Puntuación mínima para respuestas lentas',allowPhoneKeyboard:'Permitir teclado del teléfono',showNumpad:'Mostrar teclado numérico',showTimer:'Mostrar barra de tiempo',soundEffects:'Efectos de sonido',resetProgress:'Restablecer todo el progreso',resetProgressButton:'Restablecer progreso',language:'Idioma',languageHelp:'Usa el idioma del navegador de forma predeterminada.',cancel:'Cancelar',yesReset:'Sí, restablecer',resetTitle:'¿Restablecer todo el progreso?',pageTitle:'Héroe de las tablas — Práctica adaptable de multiplicación',mainNavigation:'Navegación principal',sessionStatistics:'Estadísticas de la sesión',numpad:'Teclado numérico integrado',backspace:'Retroceso',submitAnswer:'Enviar respuesta',togglePhoneKeyboard:'Alternar teclado virtual del teléfono',keyboardHint:'Escribe la respuesta y pulsa Intro',feedbackPromptNumpad:'¡Pulsa los números o escribe con el teclado!',masteryDescription:'Toca o pasa el cursor sobre un cuadro para ver velocidad y dominio. ¡Las operaciones difíciles aparecen más!',tapFact:'Toca o pasa el cursor sobre una operación',inspectorHelp:'Porcentaje de dominio, tiempo medio y respuestas rápidas/lentas/incorrectas.',setupDescription:'Elige tablas, umbrales de puntuación y preferencias del teclado.',selectTables:'Seleccionar tablas (1 a 12)',targetTimeHelp:'Las respuestas correctas dentro de este tiempo obtienen 100 %. Las más lentas cuentan como dudas.',minScoreHelp:'Las respuestas lentas bajan linealmente de 100 % hasta este mínimo a 3× el tiempo objetivo.',allowPhoneKeyboardHelp:'Desactivado por defecto para evitar que aparezca el teclado virtual.',showNumpadHelp:'Teclado táctil grande. Desactiva ambos para una vista mínima.',showTimerHelp:'Ocúltala si la barra móvil causa estrés (el tiempo sigue registrándose).',soundEffectsHelp:'Sutiles tonos Web Audio para respuestas rápidas, lentas y fallidas.',resetProgressHelp:'Borra las puntuaciones, tiempos y rachas guardados.',resetDescription:'Esto borrará todas las puntuaciones de dominio, rachas e historial de tiempos.',phoneOn:'Teclado del teléfono: ON',phoneOff:'Teclado del teléfono: OFF',feedbackKeyboard:'¡Escribe la respuesta y pulsa Listo / Comprobar!',feedbackDesktop:'¡Escribe la respuesta y pulsa Intro!',selectSetup:'¡Selecciona una tabla en Ajustes!',openSetup:'Abre ⚙️ Ajustes y elige tablas del 1 al 12.',noTablesSelected:'No hay tablas seleccionadas',allTablesRange:'Todas (1–12)',fastAnswer:'¡Excelente! ¡Respuesta rápida! ⚡ 100 %',slowAnswer:'¡Correcto, pero un poco lento!',slowAnswerHelp:'Respondido en {time}s (Objetivo: {target}s) — ¡Lo practicaremos pronto!',wrongAnswer:'¡Casi!',wrongHelp:'Ingresaste {answer}. Pulsa Siguiente → o Intro para continuar.',heatmapEmpty:'Selecciona al menos una tabla en Ajustes.',inactive:' (Tabla no seleccionada)',masteryLabel:'Dominio:',avgTimeLabel:'Tiempo prom.:',countsLabel:'Rápidas / Lentas / Incorrectas:',inspectorFact:'{a} × {b} = {product}',tablesRange:'Tablas: {tables}' },
+
+        zh: { appName:'九九英雄',tagline:'智能间隔重复练习',practice:'🎯 练习',mastery:'📊 熟练度',setup:'⚙️ 设置',streak:'连胜',scoreAvg:'平均分',avgTime:'平均时间',mastered:'已掌握',check:'检查',next:'下一题 →',newFact:'新题',learning:'学习中',needsPractice:'需要练习',masteredFact:'已掌握',noTables:'未选择乘数表',tables:'乘数表',showingAll:'显示：全部 1–12',showingSelected:'显示：已选择',unseen:'未练习',slowLearning:'慢速 / 学习中',unselected:'未选择',masteryMap:'熟练度地图（12 × 12）',practiceSetup:'练习设置',allTables:'全部（1–12）',trickyTables:'6–9（较难）',clear:'清除',targetTime:'目标时间（100%）',minScore:'慢速答案最低分',allowPhoneKeyboard:'允许手机键盘',showNumpad:'显示内置数字键盘',showTimer:'显示计时条',soundEffects:'音效',resetProgress:'重置全部进度',resetProgressButton:'重置进度',language:'语言',languageHelp:'默认使用浏览器语言。',cancel:'取消',yesReset:'是，重置',resetTitle:'重置全部进度？',pageTitle:'九九英雄 — 自适应乘法练习',phoneOn:'手机键盘：开',phoneOff:'手机键盘：关',feedbackPromptNumpad:'点击下方数字或使用键盘输入！',feedbackKeyboard:'输入答案并点击完成 / 检查！',feedbackDesktop:'在键盘上输入答案并按 Enter！',selectSetup:'请在设置中选择乘数表！',openSetup:'打开 ⚙️ 设置，选择 1 至 12 的乘数表。',noTablesSelected:'未选择乘数表',allTablesRange:'全部（1–12）',fastAnswer:'太棒了！快速回答！⚡ 100%',slowAnswer:'答对了，但有点慢！',slowAnswerHelp:'用时 {time} 秒（目标：{target} 秒）— 稍后会再次练习！',wrongAnswer:'差一点！',wrongHelp:'你输入了 {answer}。点击下一题或按 Enter 继续！',heatmapEmpty:'请在设置中至少选择一个乘数表。',inactive:'（未选择）',masteryLabel:'熟练度：',avgTimeLabel:'平均时间：',countsLabel:'快速 / 慢速 / 错误：',tablesRange:'乘数表：{tables}' },
+        hi: { appName:'टाइम्स टेबल हीरो',tagline:'स्मार्ट स्पेस्ड रिपेटिशन अभ्यास',practice:'🎯 अभ्यास',mastery:'📊 महारत',setup:'⚙️ सेटअप',streak:'लगातार सही',scoreAvg:'औसत अंक',avgTime:'औसत समय',mastered:'महारत हासिल',check:'जाँचें',next:'अगला →',newFact:'नया सवाल',learning:'सीख रहे हैं',needsPractice:'अभ्यास चाहिए',masteredFact:'महारत हासिल',noTables:'कोई टेबल नहीं',tables:'टेबल',showingAll:'दिखाया जा रहा: सभी 1–12',showingSelected:'दिखाया जा रहा: चयनित',unseen:'अभ्यास नहीं हुआ',slowLearning:'धीमा / सीख रहे हैं',unselected:'अचयनित',masteryMap:'महारत नक्शा (12 × 12)',practiceSetup:'अभ्यास सेटअप',allTables:'सभी (1–12)',trickyTables:'6–9 (कठिन)',clear:'साफ़ करें',targetTime:'लक्ष्य समय (100% अंक)',minScore:'धीमे उत्तर का न्यूनतम अंक',allowPhoneKeyboard:'फ़ोन कीबोर्ड अनुमति',showNumpad:'अंतर्निर्मित नंपैड दिखाएं',showTimer:'लाइव टाइमर दिखाएं',soundEffects:'ध्वनि प्रभाव',resetProgress:'सारी प्रगति रीसेट करें',resetProgressButton:'प्रगति रीसेट करें',language:'भाषा',languageHelp:'डिफ़ॉल्ट रूप से ब्राउज़र की भाषा उपयोग करता है।',cancel:'रद्द करें',yesReset:'हाँ, रीसेट करें',resetTitle:'सारी प्रगति रीसेट करें?',pageTitle:'टाइम्स टेबल हीरो — अनुकूल गुणा अभ्यास',phoneOn:'फ़ोन कीबोर्ड: चालू',phoneOff:'फ़ोन कीबोर्ड: बंद',feedbackPromptNumpad:'नीचे के अंक दबाएं या कीबोर्ड से लिखें!',feedbackKeyboard:'उत्तर लिखें और Done / Check दबाएं!',feedbackDesktop:'उत्तर लिखें और Enter दबाएं!',selectSetup:'सेटअप में एक टेबल चुनें!',openSetup:'⚙️ सेटअप खोलकर 1 से 12 तक टेबल चुनें।',noTablesSelected:'कोई टेबल चयनित नहीं',allTablesRange:'सभी (1–12)',fastAnswer:'बहुत बढ़िया! तेज़ उत्तर! ⚡ 100%',slowAnswer:'सही, लेकिन थोड़ा धीमा!',slowAnswerHelp:'{time} सेकंड में जवाब दिया (लक्ष्य: {target} सेकंड) — जल्द फिर अभ्यास होगा!',wrongAnswer:'लगभग सही!',wrongHelp:'आपने {answer} लिखा। अगला या Enter दबाएं!',heatmapEmpty:'सेटअप में कम से कम एक टेबल चुनें।',inactive:' (अचयनित टेबल)',masteryLabel:'महारत:',avgTimeLabel:'औसत समय:',countsLabel:'तेज़ / धीमा / गलत:',tablesRange:'टेबल: {tables}' },
+        ar: { appName:'بطل جدول الضرب',tagline:'تدريب ذكي بتكرار متباعد',practice:'🎯 تمرين',mastery:'📊 الإتقان',setup:'⚙️ الإعدادات',streak:'سلسلة صحيحة',scoreAvg:'متوسط الدرجة',avgTime:'متوسط الوقت',mastered:'مُتقن',check:'تحقق',next:'التالي ←',newFact:'مسألة جديدة',learning:'قيد التعلم',needsPractice:'يحتاج تمرينًا',masteredFact:'مُتقن',noTables:'لا جداول',tables:'الجداول',showingAll:'عرض: الكل 1–12',showingSelected:'عرض: المحدد',unseen:'غير مجرب',slowLearning:'بطيء / قيد التعلم',unselected:'غير محدد',masteryMap:'خريطة الإتقان (12 × 12)',practiceSetup:'إعداد التمرين',allTables:'الكل (1–12)',trickyTables:'6–9 (صعبة)',clear:'مسح',targetTime:'الوقت المستهدف (100٪)',minScore:'أدنى درجة للإجابة البطيئة',allowPhoneKeyboard:'السماح بلوحة هاتف',showNumpad:'إظهار لوحة الأرقام',showTimer:'إظهار شريط الوقت',soundEffects:'المؤثرات الصوتية',resetProgress:'إعادة تعيين كل التقدم',resetProgressButton:'إعادة تعيين التقدم',language:'اللغة',languageHelp:'تُستخدم لغة المتصفح افتراضيًا.',cancel:'إلغاء',yesReset:'نعم، إعادة تعيين',resetTitle:'إعادة تعيين كل التقدم؟',pageTitle:'بطل جدول الضرب — تمرين ضرب متكيف',phoneOn:'لوحة الهاتف: تشغيل',phoneOff:'لوحة الهاتف: إيقاف',feedbackPromptNumpad:'اضغط الأرقام أو اكتب بلوحة المفاتيح!',feedbackKeyboard:'اكتب الإجابة واضغط تم / تحقق!',feedbackDesktop:'اكتب الإجابة واضغط Enter!',selectSetup:'اختر جدولًا من الإعدادات!',openSetup:'افتح ⚙️ الإعدادات واختر الجداول من 1 إلى 12.',noTablesSelected:'لم تُحدّد جداول',allTablesRange:'الكل (1–12)',fastAnswer:'رائع! إجابة سريعة! ⚡ 100٪',slowAnswer:'صحيح، لكن ببطء!',slowAnswerHelp:'أجبت خلال {time} ثوان (الهدف: {target}) — سنعود إليها قريبًا!',wrongAnswer:'قريبًا!',wrongHelp:'أدخلت {answer}. اضغط التالي أو Enter للمتابعة!',heatmapEmpty:'اختر جدولًا واحدًا على الأقل من الإعدادات.',inactive:' (جدول غير محدد)',masteryLabel:'الإتقان:',avgTimeLabel:'متوسط الوقت:',countsLabel:'سريع / بطيء / خطأ:',tablesRange:'الجداول: {tables}' },
+        pt: { appName:'Herói da Tabuada',tagline:'Prática inteligente com repetição espaçada',practice:'🎯 Praticar',mastery:'📊 Domínio',setup:'⚙️ Configuração',streak:'Sequência',scoreAvg:'Média',avgTime:'Tempo médio',mastered:'Dominado',check:'Verificar',next:'Próxima →',newFact:'Novo fato',learning:'Aprendendo',needsPractice:'Precisa praticar',masteredFact:'Dominado',noTables:'Sem tabuadas',tables:'Tabuadas',showingAll:'Mostrando: Todas 1–12',showingSelected:'Mostrando: Selecionadas',unseen:'Não vista',slowLearning:'Lento / Aprendendo',unselected:'Não selecionada',masteryMap:'Mapa de domínio (12 × 12)',practiceSetup:'Configuração de prática',allTables:'Todas (1–12)',trickyTables:'6–9 (Difíceis)',clear:'Limpar',targetTime:'Tempo-alvo (100% de pontuação)',minScore:'Pontuação mínima para respostas lentas',allowPhoneKeyboard:'Permitir teclado do telefone',showNumpad:'Mostrar teclado numérico',showTimer:'Mostrar barra de tempo',soundEffects:'Efeitos sonoros',resetProgress:'Redefinir todo o progresso',resetProgressButton:'Redefinir progresso',language:'Idioma',languageHelp:'Usa o idioma do navegador por padrão.',cancel:'Cancelar',yesReset:'Sim, redefinir',resetTitle:'Redefinir todo o progresso?',pageTitle:'Herói da Tabuada — Prática adaptável de multiplicação',phoneOn:'Teclado do telefone: ON',phoneOff:'Teclado do telefone: OFF',feedbackPromptNumpad:'Toque nos números ou use o teclado!',feedbackKeyboard:'Digite a resposta e toque em Concluir / Verificar!',feedbackDesktop:'Digite a resposta e pressione Enter!',selectSetup:'Selecione uma tabuada em Configuração!',openSetup:'Abra ⚙️ Configuração e escolha as tabuadas de 1 a 12.',noTablesSelected:'Nenhuma tabuada selecionada',allTablesRange:'Todas (1–12)',fastAnswer:'Excelente! Resposta rápida! ⚡ 100%',slowAnswer:'Correto, mas um pouco lento!',slowAnswerHelp:'Respondido em {time}s (alvo: {target}s) — vamos praticar novamente!',wrongAnswer:'Quase!',wrongHelp:'Você digitou {answer}. Toque em Próxima ou pressione Enter!',heatmapEmpty:'Selecione pelo menos uma tabuada em Configuração.',inactive:' (Tabuada não selecionada)',masteryLabel:'Domínio:',avgTimeLabel:'Tempo médio:',countsLabel:'Rápido / Lento / Erro:',tablesRange:'Tabuadas: {tables}' },
+        ru: { appName:'Герой таблицы умножения',tagline:'Умная практика с интервальными повторениями',practice:'🎯 Тренировка',mastery:'📊 Освоение',setup:'⚙️ Настройки',streak:'Серия',scoreAvg:'Средний балл',avgTime:'Среднее время',mastered:'Освоено',check:'Проверить',next:'Далее →',newFact:'Новый пример',learning:'Изучается',needsPractice:'Нужно потренировать',masteredFact:'Освоено',noTables:'Таблицы не выбраны',tables:'Таблицы',showingAll:'Показано: все 1–12',showingSelected:'Показано: выбранные',unseen:'Неизучено',slowLearning:'Медленно / изучается',unselected:'Не выбрано',masteryMap:'Карта освоения (12 × 12)',practiceSetup:'Настройка практики',allTables:'Все (1–12)',trickyTables:'6–9 (сложные)',clear:'Очистить',targetTime:'Целевое время (100%)',minScore:'Минимум баллов за медленный ответ',allowPhoneKeyboard:'Разрешить клавиатуру телефона',showNumpad:'Показать цифровую клавиатуру',showTimer:'Показать шкалу времени',soundEffects:'Звуковые эффекты',resetProgress:'Сбросить весь прогресс',resetProgressButton:'Сбросить прогресс',language:'Язык',languageHelp:'По умолчанию используется язык браузера.',cancel:'Отмена',yesReset:'Да, сбросить',resetTitle:'Сбросить весь прогресс?',pageTitle:'Герой таблицы умножения — адаптивная практика',phoneOn:'Клавиатура телефона: вкл.',phoneOff:'Клавиатура телефона: выкл.',feedbackPromptNumpad:'Нажимайте цифры или печатайте на клавиатуре!',feedbackKeyboard:'Введите ответ и нажмите Готово / Проверить!',feedbackDesktop:'Введите ответ и нажмите Enter!',selectSetup:'Выберите таблицу в настройках!',openSetup:'Откройте ⚙️ Настройки и выберите таблицы с 1 по 12.',noTablesSelected:'Таблицы не выбраны',allTablesRange:'Все (1–12)',fastAnswer:'Отлично! Быстрый ответ! ⚡ 100%',slowAnswer:'Верно, но немного медленно!',slowAnswerHelp:'Ответ за {time} с (цель: {target} с) — скоро потренируем ещё раз!',wrongAnswer:'Почти!',wrongHelp:'Вы ввели {answer}. Нажмите Далее или Enter!',heatmapEmpty:'Выберите хотя бы одну таблицу в настройках.',inactive:' (таблица не выбрана)',masteryLabel:'Освоение:',avgTimeLabel:'Среднее время:',countsLabel:'Быстро / Медленно / Ошибки:',tablesRange:'Таблицы: {tables}' },
+        ja: { appName:'九九ヒーロー',tagline:'スマートな間隔反復練習',practice:'🎯 練習',mastery:'📊 習熟度',setup:'⚙️ 設定',streak:'連続正解',scoreAvg:'平均点',avgTime:'平均時間',mastered:'習得済み',check:'確認',next:'次へ →',newFact:'新しい問題',learning:'学習中',needsPractice:'要練習',masteredFact:'習得済み',noTables:'段が未選択',tables:'段',showingAll:'表示：全て 1–12',showingSelected:'表示：選択中',unseen:'未練習',slowLearning:'遅い／学習中',unselected:'未選択',masteryMap:'習熟度マップ（12 × 12）',practiceSetup:'練習の設定',allTables:'全て（1–12）',trickyTables:'6–9（難しい）',clear:'クリア',targetTime:'目標時間（100%）',minScore:'遅い回答の最低点',allowPhoneKeyboard:'スマホキーボードを許可',showNumpad:'内蔵テンキーを表示',showTimer:'タイマーを表示',soundEffects:'効果音',resetProgress:'進行状況をすべてリセット',resetProgressButton:'進行状況をリセット',language:'言語',languageHelp:'既定ではブラウザの言語を使用します。',cancel:'キャンセル',yesReset:'はい、リセット',resetTitle:'進行状況をすべてリセットしますか？',pageTitle:'九九ヒーロー — 適応型かけ算練習',phoneOn:'スマホキーボード：オン',phoneOff:'スマホキーボード：オフ',feedbackPromptNumpad:'下の数字を押すかキーボードで入力！',feedbackKeyboard:'答えを入力して完了／確認を押してください！',feedbackDesktop:'答えを入力してEnterキーを押してください！',selectSetup:'設定で段を選択してください！',openSetup:'⚙️ 設定を開き、1〜12の段を選択してください。',noTablesSelected:'段が選択されていません',allTablesRange:'全て（1–12）',fastAnswer:'すばらしい！高速回答！⚡ 100%',slowAnswer:'正解、でも少し時間がかかりました！',slowAnswerHelp:'{time}秒で回答（目標：{target}秒）— またすぐ練習します！',wrongAnswer:'惜しい！',wrongHelp:'入力は{answer}でした。次へ／Enterで続行！',heatmapEmpty:'設定で1つ以上の段を選択してください。',inactive:'（未選択）',masteryLabel:'習熟度：',avgTimeLabel:'平均時間：',countsLabel:'高速／低速／誤答：',tablesRange:'段：{tables}' },
+        ko: { appName:'구구단 영웅',tagline:'간격 반복 스마트 연습',practice:'🎯 연습',mastery:'📊 숙련도',setup:'⚙️ 설정',streak:'연속 정답',scoreAvg:'평균 점수',avgTime:'평균 시간',mastered:'마스터',check:'확인',next:'다음 →',newFact:'새 문제',learning:'학습 중',needsPractice:'더 연습 필요',masteredFact:'마스터',noTables:'단 선택 없음',tables:'단',showingAll:'표시: 전체 1–12',showingSelected:'표시: 선택 항목',unseen:'미연습',slowLearning:'느림 / 학습 중',unselected:'선택 안 됨',masteryMap:'숙련도 지도 (12 × 12)',practiceSetup:'연습 설정',allTables:'전체 (1–12)',trickyTables:'6–9 (어려움)',clear:'지우기',targetTime:'목표 시간 (100점)',minScore:'느린 답 최소 점수',allowPhoneKeyboard:'휴대폰 키보드 허용',showNumpad:'내장 숫자 키패드 표시',showTimer:'타이머 막대 표시',soundEffects:'효과음',resetProgress:'모든 진행 기록 초기화',resetProgressButton:'진행 기록 초기화',language:'언어',languageHelp:'기본적으로 브라우저 언어를 사용합니다.',cancel:'취소',yesReset:'예, 초기화',resetTitle:'모든 진행 기록을 초기화할까요?',pageTitle:'구구단 영웅 — 적응형 곱셈 연습',phoneOn:'휴대폰 키보드: 켜짐',phoneOff:'휴대폰 키보드: 꺼짐',feedbackPromptNumpad:'아래 숫자를 누르거나 키보드로 입력하세요!',feedbackKeyboard:'답을 입력하고 완료 / 확인을 누르세요!',feedbackDesktop:'답을 입력하고 Enter를 누르세요!',selectSetup:'설정에서 단을 선택하세요!',openSetup:'⚙️ 설정을 열고 1~12단을 선택하세요.',noTablesSelected:'선택한 단 없음',allTablesRange:'전체 (1–12)',fastAnswer:'훌륭해요! 빠른 정답! ⚡ 100%',slowAnswer:'정답, 하지만 조금 느렸어요!',slowAnswerHelp:'답변 시간 {time}초(목표 {target}초) — 곧 다시 연습합니다!',wrongAnswer:'아쉽네요!',wrongHelp:'입력한 답은 {answer}입니다. 다음 또는 Enter를 누르세요!',heatmapEmpty:'설정에서 단 하나 이상을 선택하세요.',inactive:' (선택되지 않은 단)',masteryLabel:'숙련도:',avgTimeLabel:'평균 시간:',countsLabel:'빠름 / 느림 / 오답:',tablesRange:'단: {tables}' },
+        it: { appName:'Eroe delle tabelline',tagline:'Pratica intelligente con ripetizione dilazionata',practice:'🎯 Allenati',mastery:'📊 Padronanza',setup:'⚙️ Impostazioni',streak:'Serie',scoreAvg:'Media punti',avgTime:'Tempo medio',mastered:'Padroneggiata',check:'Controlla',next:'Avanti →',newFact:'Nuovo quesito',learning:'In apprendimento',needsPractice:'Da ripassare',masteredFact:'Padroneggiata',noTables:'Nessuna tabellina',tables:'Tabelline',showingAll:'Mostra: Tutte 1–12',showingSelected:'Mostra: Selezionate',unseen:'Mai vista',slowLearning:'Lento / In apprendimento',unselected:'Non selezionata',masteryMap:'Mappa della padronanza (12 × 12)',practiceSetup:'Configurazione pratica',allTables:'Tutte (1–12)',trickyTables:'6–9 (Difficili)',clear:'Cancella',targetTime:'Tempo obiettivo (100%)',minScore:'Punteggio minimo per risposte lente',allowPhoneKeyboard:'Consenti tastiera telefono',showNumpad:'Mostra tastierino numerico',showTimer:'Mostra barra tempo',soundEffects:'Effetti sonori',resetProgress:'Reimposta tutti i progressi',resetProgressButton:'Reimposta progressi',language:'Lingua',languageHelp:'Usa la lingua del browser per impostazione predefinita.',cancel:'Annulla',yesReset:'Sì, reimposta',resetTitle:'Reimpostare tutti i progressi?',pageTitle:'Eroe delle tabelline — Pratica adattiva delle moltiplicazioni',phoneOn:'Tastiera telefono: ON',phoneOff:'Tastiera telefono: OFF',feedbackPromptNumpad:'Tocca i numeri o usa la tastiera!',feedbackKeyboard:'Digita la risposta e tocca Fatto / Controlla!',feedbackDesktop:'Digita la risposta e premi Invio!',selectSetup:'Seleziona una tabellina in Impostazioni!',openSetup:'Apri ⚙️ Impostazioni e scegli le tabelline da 1 a 12.',noTablesSelected:'Nessuna tabellina selezionata',allTablesRange:'Tutte (1–12)',fastAnswer:'Fantastico! Risposta veloce! ⚡ 100%',slowAnswer:'Corretto, ma un po’ lento!',slowAnswerHelp:'Risposta in {time}s (Obiettivo: {target}s) — torneremo presto su questa!',wrongAnswer:'Quasi!',wrongHelp:'Hai inserito {answer}. Tocca Avanti o premi Invio!',heatmapEmpty:'Seleziona almeno una tabellina in Impostazioni.',inactive:' (Tabellina non selezionata)',masteryLabel:'Padronanza:',avgTimeLabel:'Tempo medio:',countsLabel:'Veloce / Lento / Sbagliato:',tablesRange:'Tabelline: {tables}' },
+        tr: { appName:'Çarpım Tablosu Kahramanı',tagline:'Akıllı aralıklı tekrar pratiği',practice:'🎯 Alıştır',mastery:'📊 Ustalık',setup:'⚙️ Ayarlar',streak:'Seri',scoreAvg:'Ort. puan',avgTime:'Ort. süre',mastered:'Ustalaşıldı',check:'Kontrol et',next:'Sonraki →',newFact:'Yeni işlem',learning:'Öğreniliyor',needsPractice:'Pratik gerekli',masteredFact:'Ustalaşıldı',noTables:'Tablo seçilmedi',tables:'Tablolar',showingAll:'Gösterilen: Tümü 1–12',showingSelected:'Gösterilen: Seçilenler',unseen:'Görülmedi',slowLearning:'Yavaş / Öğreniliyor',unselected:'Seçilmedi',masteryMap:'Ustalık Haritası (12 × 12)',practiceSetup:'Pratik Ayarları',allTables:'Tümü (1–12)',trickyTables:'6–9 (Zor)',clear:'Temizle',targetTime:'Hedef Süre (100 puan)',minScore:'Yavaş cevaplar için minimum puan',allowPhoneKeyboard:'Telefon klavyesine izin ver',showNumpad:'Sayısal tuş takımını göster',showTimer:'Canlı süre çubuğunu göster',soundEffects:'Ses efektleri',resetProgress:'Tüm ilerlemeyi sıfırla',resetProgressButton:'İlerlemeyi sıfırla',language:'Dil',languageHelp:'Varsayılan olarak tarayıcı dilini kullanır.',cancel:'İptal',yesReset:'Evet, sıfırla',resetTitle:'Tüm ilerleme sıfırlansın mı?',pageTitle:'Çarpım Tablosu Kahramanı — Uyarlanabilir çarpma pratiği',phoneOn:'Telefon klavyesi: AÇIK',phoneOff:'Telefon klavyesi: KAPALI',feedbackPromptNumpad:'Alttaki sayılara dokunun veya klavyede yazın!',feedbackKeyboard:'Cevabı yazıp Bitti / Kontrol Et’e dokunun!',feedbackDesktop:'Cevabı yazıp Enter’a basın!',selectSetup:'Ayarlardan bir tablo seçin!',openSetup:'⚙️ Ayarlar’ı açıp 1’den 12’ye tabloları seçin.',noTablesSelected:'Tablo seçilmedi',allTablesRange:'Tümü (1–12)',fastAnswer:'Harika! Hızlı cevap! ⚡ 100%',slowAnswer:'Doğru ama biraz yavaş!',slowAnswerHelp:'Cevap süresi {time} sn (Hedef: {target} sn) — yakında tekrar pratik yapacağız!',wrongAnswer:'Neredeyse!',wrongHelp:'{answer} girdiniz. Sonraki veya Enter’a basın!',heatmapEmpty:'Ayarlardan en az bir tablo seçin.',inactive:' (Seçilmemiş tablo)',masteryLabel:'Ustalık:',avgTimeLabel:'Ort. süre:',countsLabel:'Hızlı / Yavaş / Yanlış:',tablesRange:'Tablolar: {tables}' },
+        nl: { appName:'Keertafelheld',tagline:'Slim oefenen met gespreide herhaling',practice:'🎯 Oefenen',mastery:'📊 Beheersing',setup:'⚙️ Instellingen',streak:'Reeks',scoreAvg:'Gem. score',avgTime:'Gem. tijd',mastered:'Beheerst',check:'Controleren',next:'Volgende →',newFact:'Nieuwe som',learning:'Aan het leren',needsPractice:'Meer oefenen',masteredFact:'Beheerst',noTables:'Geen tafels',tables:'Tafels',showingAll:'Toont: Alle 1–12',showingSelected:'Toont: Geselecteerd',unseen:'Nog niet gezien',slowLearning:'Langzaam / Lerend',unselected:'Niet geselecteerd',masteryMap:'Beheersingskaart (12 × 12)',practiceSetup:'Oefeninstellingen',allTables:'Alle (1–12)',trickyTables:'6–9 (Moeilijk)',clear:'Wissen',targetTime:'Doeltijd (100% score)',minScore:'Minimumscore voor langzame antwoorden',allowPhoneKeyboard:'Telefoortoonbord toestaan',showNumpad:'Numpad tonen',showTimer:'Levende tijdbalk tonen',soundEffects:'Geluidseffecten',resetProgress:'Alle voortgang resetten',resetProgressButton:'Voortgang resetten',language:'Taal',languageHelp:'Gebruikt standaard de taal van je browser.',cancel:'Annuleren',yesReset:'Ja, resetten',resetTitle:'Alle voortgang resetten?',pageTitle:'Keertafelheld — Adaptief vermenigvuldigen oefenen',phoneOn:'Telefoortoetsenbord: aan',phoneOff:'Telefoortoetsenbord: uit',feedbackPromptNumpad:'Tik op de cijfers hieronder of typ met je toetsenbord!',feedbackKeyboard:'Typ je antwoord en tik op Gereed / Controleren!',feedbackDesktop:'Typ je antwoord en druk op Enter!',selectSetup:'Selecteer een tafel in Instellingen!',openSetup:'Open ⚙️ Instellingen en kies tafels van 1 tot 12.',noTablesSelected:'Geen tafels geselecteerd',allTablesRange:'Alle (1–12)',fastAnswer:'Geweldig! Snel antwoord! ⚡ 100%',slowAnswer:'Juist, maar iets te langzaam!',slowAnswerHelp:'Beantwoord in {time}s (Doel: {target}s) — we oefenen dit snel opnieuw!',wrongAnswer:'Bijna!',wrongHelp:'Je antwoord was {answer}. Tik op Volgende of druk op Enter!',heatmapEmpty:'Selecteer minstens één tafel in Instellingen.',inactive:' (Niet geselecteerde tafel)',masteryLabel:'Beheersing:',avgTimeLabel:'Gem. tijd:',countsLabel:'Snel / Langzaam / Fout:',tablesRange:'Tafels: {tables}' },
+      };
+
+      const missingTranslations = {
+        zh: { mainNavigation:'主导航', sessionStatistics:'本次练习统计', numpad:'内置数字键盘', backspace:'退格', submitAnswer:'提交答案', togglePhoneKeyboard:'切换手机虚拟键盘', keyboardHint:'在键盘上输入答案并按 Enter', masteryDescription:'点击或悬停任意方格可查看速度和熟练度。较难的题目会更频繁出现！', tapFact:'点击或悬停查看算式', inspectorHelp:'此处显示熟练度、平均用时以及快速／慢速／错误次数。', setupDescription:'选择乘法表、评分阈值和键盘偏好。', selectTables:'选择乘法表（1 至 12）', targetTimeHelp:'在此时间内答对可得 100%。更慢的回答将计为犹豫。', minScoreHelp:'慢速答对的得分会从 100% 线性下降，在目标时间的 3 倍时降至此下限。', allowPhoneKeyboardHelp:'默认关闭，避免移动设备弹出虚拟键盘或导致布局移位。', showNumpadHelp:'适合拇指操作的大型屏幕键盘。关闭两项可使用精简的桌面键盘视图。', showTimerHelp:'如果移动计时条造成压力，可将其隐藏（仍会安静地记录用时）。', soundEffectsHelp:'使用 Web Audio 合成轻柔提示音，反馈快速、较慢和答错的回答。', resetProgressHelp:'清除已保存的熟练度、计时统计和连胜记录，重新开始。', resetDescription:'这将清除所有熟练度分数、连胜记录和用时历史，让你从头开始。', noSelectionText:'—', inspectorFact:'{a} × {b} = {product}' },
+        hi: { mainNavigation:'मुख्य नेविगेशन', sessionStatistics:'सत्र के आँकड़े', numpad:'अंतर्निर्मित संख्या-पैड', backspace:'बैकस्पेस', submitAnswer:'उत्तर जमा करें', togglePhoneKeyboard:'फ़ोन का वर्चुअल कीबोर्ड चालू/बंद करें', keyboardHint:'कीबोर्ड पर उत्तर लिखें और Enter दबाएँ', masteryDescription:'गति और महारत देखने के लिए किसी भी खाने पर टैप करें या कर्सर ले जाएँ। कठिन सवाल अधिक बार आएँगे!', tapFact:'सवाल देखने के लिए टैप करें या कर्सर ले जाएँ', inspectorHelp:'महारत, औसत समय और तेज़/धीमे/गलत उत्तरों की संख्या यहाँ दिखेगी।', setupDescription:'गुणा तालिकाएँ, स्कोर सीमाएँ और कीबोर्ड विकल्प चुनें।', selectTables:'गुणा तालिकाएँ चुनें (1 से 12)', targetTimeHelp:'इस समय के भीतर सही उत्तर पर 100% अंक मिलते हैं। इससे धीमे उत्तर झिझक माने जाते हैं।', minScoreHelp:'धीमे सही उत्तरों के अंक 100% से घटकर लक्ष्य समय के 3 गुना पर इस न्यूनतम स्तर तक आते हैं।', allowPhoneKeyboardHelp:'मोबाइल कीबोर्ड खुलने या लेआउट खिसकने से बचाने के लिए डिफ़ॉल्ट रूप से बंद।', showNumpadHelp:'अंगूठे से आसानी से इस्तेमाल होने वाला बड़ा ऑन-स्क्रीन कीपैड। सरल डेस्कटॉप दृश्य के लिए दोनों बंद करें।', showTimerHelp:'चलती पट्टी से तनाव हो तो इसे छिपाएँ (उत्तर का समय फिर भी दर्ज होगा)।', soundEffectsHelp:'तेज़, धीमे और गलत उत्तरों के लिए Web Audio से बने हल्के स्वर।', resetProgressHelp:'नई शुरुआत के लिए सहेजे गए महारत अंक, समय आँकड़े और लगातार सही उत्तर मिटाएँ।', resetDescription:'इससे महारत के सभी अंक, लगातार सही उत्तर और समय का इतिहास मिट जाएगा।', noSelectionText:'—', inspectorFact:'{a} × {b} = {product}' },
+        ar: { mainNavigation:'التنقل الرئيسي', sessionStatistics:'إحصاءات الجلسة', numpad:'لوحة الأرقام المدمجة', backspace:'مسح الحرف السابق', submitAnswer:'إرسال الإجابة', togglePhoneKeyboard:'تبديل لوحة مفاتيح الهاتف الافتراضية', keyboardHint:'اكتب الإجابة بلوحة المفاتيح واضغط Enter', masteryDescription:'انقر أو مرّر المؤشر فوق أي مربع لمعرفة السرعة والإتقان. ستظهر المسائل الصعبة مرات أكثر!', tapFact:'انقر أو مرّر المؤشر فوق مسألة', inspectorHelp:'تظهر هنا نسبة الإتقان ومتوسط الوقت وعدد الإجابات السريعة والبطيئة والخاطئة.', setupDescription:'اختر جداول الضرب وحدود الدرجات وتفضيلات لوحة المفاتيح.', selectTables:'اختر جداول الضرب (من 1 إلى 12)', targetTimeHelp:'الإجابة الصحيحة ضمن هذا الوقت تحصل على 100٪. الإجابات الأبطأ تُعد ترددًا.', minScoreHelp:'تنخفض درجة الإجابات الصحيحة البطيئة خطيًا من 100٪ إلى هذا الحد الأدنى عند ثلاثة أضعاف الوقت المستهدف.', allowPhoneKeyboardHelp:'متوقفة افتراضيًا لتجنب ظهور لوحة مفاتيح الهاتف أو تحريك التخطيط.', showNumpadHelp:'لوحة كبيرة سهلة الاستخدام بالإبهام. أوقف الخيارين لعرض بسيط بلوحة المفاتيح.', showTimerHelp:'أخفِ الشريط إذا كان تحركه يسبب التوتر (سيظل وقت الإجابة يُسجّل).', soundEffectsHelp:'نغمات Web Audio هادئة للإجابات السريعة والبطيئة والخاطئة.', resetProgressHelp:'يمسح درجات الإتقان وأوقات الإجابة والسلاسل المحفوظة للبدء من جديد.', resetDescription:'سيؤدي هذا إلى مسح جميع درجات الإتقان والسلاسل وسجل الأوقات للبدء من جديد.', noSelectionText:'—', inspectorFact:'{a} × {b} = {product}' },
+        pt: { mainNavigation:'Navegação principal', sessionStatistics:'Estatísticas da sessão', numpad:'Teclado numérico integrado', backspace:'Apagar', submitAnswer:'Enviar resposta', togglePhoneKeyboard:'Alternar teclado virtual do telefone', keyboardHint:'Digite a resposta no teclado e pressione Enter', masteryDescription:'Toque ou passe o cursor sobre qualquer quadrado para ver velocidade e domínio. As contas difíceis aparecem mais vezes!', tapFact:'Toque ou passe o cursor sobre uma conta', inspectorHelp:'O domínio, o tempo médio e a quantidade de respostas rápidas/lentas/erradas aparecem aqui.', setupDescription:'Escolha as tabuadas, os limites de pontuação e as preferências do teclado.', selectTables:'Selecionar tabuadas (de 1 a 12)', targetTimeHelp:'Respostas corretas neste tempo ou menos valem 100%. Respostas mais lentas contam como hesitação.', minScoreHelp:'Respostas corretas lentas caem de 100% até este limite em 3× o tempo-alvo.', allowPhoneKeyboardHelp:'Desativado por padrão para evitar que o teclado virtual apareça ou altere o layout.', showNumpadHelp:'Teclado grande na tela, fácil de usar com o polegar. Desative ambos para uma visualização simples no computador.', showTimerHelp:'Oculte se a barra em movimento causar ansiedade (o tempo continuará sendo registrado).', soundEffectsHelp:'Sons suaves sintetizados com Web Audio para respostas rápidas, lentas e erradas.', resetProgressHelp:'Apaga os domínios, tempos e sequências salvos para começar de novo.', resetDescription:'Isso apagará todos os níveis de domínio, sequências e histórico de tempos para você recomeçar.', noSelectionText:'—', inspectorFact:'{a} × {b} = {product}' },
+        ru: { mainNavigation:'Главная навигация', sessionStatistics:'Статистика занятия', numpad:'Встроенная цифровая клавиатура', backspace:'Удалить символ', submitAnswer:'Отправить ответ', togglePhoneKeyboard:'Включить или выключить экранную клавиатуру телефона', keyboardHint:'Введите ответ на клавиатуре и нажмите Enter', masteryDescription:'Нажмите на любую ячейку или наведите курсор, чтобы увидеть скорость и освоение. Сложные примеры будут появляться чаще!', tapFact:'Нажмите на пример или наведите на него курсор', inspectorHelp:'Здесь отображаются освоение, среднее время и число быстрых, медленных и неверных ответов.', setupDescription:'Выберите таблицы умножения, пороги баллов и настройки клавиатуры.', selectTables:'Выберите таблицы умножения (от 1 до 12)', targetTimeHelp:'Правильный ответ за это время или быстрее приносит 100%. Более медленный ответ считается заминкой.', minScoreHelp:'Баллы за медленные правильные ответы линейно снижаются со 100% до этого минимума за 3× целевого времени.', allowPhoneKeyboardHelp:'По умолчанию выключено, чтобы экранная клавиатура не появлялась и не сдвигала страницу.', showNumpadHelp:'Большая экранная клавиатура, удобная для нажатия большим пальцем. Отключите оба параметра для простого режима.', showTimerHelp:'Скройте движущуюся полосу, если она вызывает стресс (время ответа всё равно записывается).', soundEffectsHelp:'Мягкие синтезированные звуки Web Audio для быстрых, медленных и неверных ответов.', resetProgressHelp:'Удаляет сохранённые баллы освоения, время и серии, чтобы начать заново.', resetDescription:'Все баллы освоения, серии и история времени будут удалены.', noSelectionText:'—', inspectorFact:'{a} × {b} = {product}' },
+        ja: { mainNavigation:'メインナビゲーション', sessionStatistics:'セッション統計', numpad:'内蔵テンキー', backspace:'1文字削除', submitAnswer:'答えを送信', togglePhoneKeyboard:'スマートフォンの仮想キーボードを切り替え', keyboardHint:'答えを入力してEnterキーを押してください', masteryDescription:'マスをタップするかカーソルを合わせると、速さと習熟度を確認できます。苦手な問題はより頻繁に出題されます！', tapFact:'問題をタップするかカーソルを合わせてください', inspectorHelp:'習熟度、平均時間、速い／遅い／誤答の回数がここに表示されます。', setupDescription:'九九の段、得点の基準、キーボードの設定を選択します。', selectTables:'段を選択（1〜12）', targetTimeHelp:'この時間以内の正解は100%になります。時間を超えた正解はためらいとして扱われます。', minScoreHelp:'遅い正解の得点は100%から下がり、目標時間の3倍でこの最低点になります。', allowPhoneKeyboardHelp:'スマートフォンのキーボード表示や画面のずれを防ぐため、既定ではオフです。', showNumpadHelp:'親指で使いやすい大きな画面テンキーです。シンプルな表示にするには両方をオフにします。', showTimerHelp:'動くバーが気になる場合は非表示にできます（回答時間は記録されます）。', soundEffectsHelp:'速い回答、遅い回答、誤答をWeb Audioの優しい音で知らせます。', resetProgressHelp:'保存された習熟度、時間の記録、連続正解数を消去して最初から始めます。', resetDescription:'習熟度、連続正解数、時間の履歴がすべて消去されます。', noSelectionText:'—', inspectorFact:'{a} × {b} = {product}' },
+        ko: { mainNavigation:'주요 탐색', sessionStatistics:'세션 통계', numpad:'내장 숫자 키패드', backspace:'지우기', submitAnswer:'답 제출', togglePhoneKeyboard:'휴대폰 가상 키보드 전환', keyboardHint:'키보드로 답을 입력하고 Enter를 누르세요', masteryDescription:'칸을 탭하거나 마우스를 올려 속도와 숙련도를 확인하세요. 어려운 문제는 더 자주 나옵니다!', tapFact:'문제를 탭하거나 마우스를 올리세요', inspectorHelp:'숙련도, 평균 시간, 빠름/느림/오답 횟수가 여기에 표시됩니다.', setupDescription:'구구단, 점수 기준, 키보드 설정을 선택하세요.', selectTables:'구구단 선택 (1~12)', targetTimeHelp:'이 시간 안에 맞히면 100% 점수를 받습니다. 더 느린 정답은 망설임으로 기록됩니다.', minScoreHelp:'느린 정답 점수는 100%에서 낮아져 목표 시간의 3배에 이르면 이 최저 점수가 됩니다.', allowPhoneKeyboardHelp:'모바일 가상 키보드가 나타나거나 화면을 밀어내지 않도록 기본적으로 꺼져 있습니다.', showNumpadHelp:'엄지로 사용하기 편한 큰 화면 키패드입니다. 간단한 데스크톱 화면에서는 두 옵션을 끄세요.', showTimerHelp:'움직이는 막대가 부담되면 숨기세요 (응답 시간은 계속 기록됩니다).', soundEffectsHelp:'빠름, 느림, 오답을 부드러운 Web Audio 소리로 알려줍니다.', resetProgressHelp:'새로 시작할 수 있도록 저장된 숙련도, 시간 통계, 연속 정답 기록을 지웁니다.', resetDescription:'모든 숙련도 점수, 연속 정답 기록, 시간 기록이 삭제됩니다.', noSelectionText:'—', inspectorFact:'{a} × {b} = {product}' },
+        it: { mainNavigation:'Navigazione principale', sessionStatistics:'Statistiche della sessione', numpad:'Tastierino numerico integrato', backspace:'Cancella', submitAnswer:'Invia risposta', togglePhoneKeyboard:'Attiva o disattiva la tastiera virtuale del telefono', keyboardHint:'Digita la risposta e premi Invio', masteryDescription:'Tocca o passa il cursore su una casella per vedere velocità e padronanza. I quesiti difficili compariranno più spesso!', tapFact:'Tocca o passa il cursore su un quesito', inspectorHelp:'Qui compaiono padronanza, tempo medio e numero di risposte veloci/lente/errate.', setupDescription:'Scegli le tabelline, le soglie di punteggio e le preferenze della tastiera.', selectTables:'Seleziona le tabelline (da 1 a 12)', targetTimeHelp:'Le risposte corrette entro questo tempo valgono il 100%. Quelle più lente contano come esitazioni.', minScoreHelp:'Il punteggio delle risposte corrette lente scende dal 100% a questo minimo dopo 3× il tempo obiettivo.', allowPhoneKeyboardHelp:'Disattivata per impostazione predefinita per evitare l’apertura della tastiera virtuale o spostamenti della pagina.', showNumpadHelp:'Grande tastierino sullo schermo, comodo da usare con il pollice. Disattiva entrambe le opzioni per una vista desktop essenziale.', showTimerHelp:'Nascondila se la barra in movimento crea stress (il tempo di risposta viene comunque registrato).', soundEffectsHelp:'Suoni sintetici delicati con Web Audio per risposte veloci, lente ed errate.', resetProgressHelp:'Cancella padronanza, tempi e serie salvati per ricominciare da zero.', resetDescription:'Verranno cancellati tutti i punteggi di padronanza, le serie e la cronologia dei tempi.', noSelectionText:'—', inspectorFact:'{a} × {b} = {product}' },
+        tr: { mainNavigation:'Ana gezinme', sessionStatistics:'Oturum istatistikleri', numpad:'Yerleşik sayı tuş takımı', backspace:'Geri sil', submitAnswer:'Yanıtı gönder', togglePhoneKeyboard:'Telefon sanal klavyesini aç/kapat', keyboardHint:'Yanıtı klavyede yazıp Enter’a basın', masteryDescription:'Hızı ve ustalığı görmek için herhangi bir kareye dokunun veya üzerine gelin. Zor işlemler daha sık çıkar!', tapFact:'Bir işleme dokunun veya üzerine gelin', inspectorHelp:'Ustalık, ortalama süre ve hızlı/yavaş/yanlış yanıt sayıları burada görünür.', setupDescription:'Çarpım tablolarını, puan eşiklerini ve klavye tercihlerini seçin.', selectTables:'Tabloları seçin (1’den 12’ye)', targetTimeHelp:'Bu süre içinde verilen doğru yanıtlar %100 puan alır. Daha yavaş yanıtlar tereddüt sayılır.', minScoreHelp:'Yavaş doğru yanıtların puanı %100’den düşerek hedef sürenin 3 katında bu taban değere iner.', allowPhoneKeyboardHelp:'Telefon klavyesinin açılmasını veya düzeni kaydırmasını önlemek için varsayılan olarak kapalıdır.', showNumpadHelp:'Başparmakla kullanıma uygun büyük ekran tuş takımı. Sade masaüstü görünümü için ikisini de kapatın.', showTimerHelp:'Hareketli çubuk rahatsız ediyorsa gizleyin (yanıt süresi kaydedilmeye devam eder).', soundEffectsHelp:'Hızlı, yavaş ve yanlış yanıtlar için Web Audio ile oluşturulan yumuşak sesler.', resetProgressHelp:'Baştan başlamak için kayıtlı ustalık puanlarını, süre istatistiklerini ve serileri siler.', resetDescription:'Tüm ustalık puanları, seriler ve süre geçmişi silinecek.', noSelectionText:'—', inspectorFact:'{a} × {b} = {product}' },
+        nl: { mainNavigation:'Hoofdnavigatie', sessionStatistics:'Sessieoverzicht', numpad:'Ingebouwd numeriek toetsenblok', backspace:'Backspace', submitAnswer:'Antwoord indienen', togglePhoneKeyboard:'Virtueel telefoontoetsenbord aan-/uitzetten', keyboardHint:'Typ het antwoord en druk op Enter', masteryDescription:'Tik op een vakje of beweeg de aanwijzer erover om snelheid en beheersing te bekijken. Lastige sommen verschijnen vaker!', tapFact:'Tik op een som of beweeg de aanwijzer erover', inspectorHelp:'Beheersing, gemiddelde tijd en aantallen snelle/langzame/foute antwoorden verschijnen hier.', setupDescription:'Kies tafels, scoregrenzen en toetsenbordvoorkeuren.', selectTables:'Selecteer tafels (1 t/m 12)', targetTimeHelp:'Goede antwoorden binnen deze tijd leveren 100% op. Langzamere antwoorden tellen als aarzeling.', minScoreHelp:'De score voor langzame goede antwoorden daalt van 100% tot dit minimum bij 3× de doeltijd.', allowPhoneKeyboardHelp:'Staat standaard uit om te voorkomen dat het mobiele toetsenbord opent of de indeling verschuift.', showNumpadHelp:'Groot schermtoetsenblok dat prettig met de duim werkt. Zet beide uit voor een eenvoudige desktopweergave.', showTimerHelp:'Verberg de bewegende balk als die stress geeft (de antwoordtijd wordt nog steeds bijgehouden).', soundEffectsHelp:'Zachte, met Web Audio gemaakte tonen voor snelle, langzame en foute antwoorden.', resetProgressHelp:'Verwijdert opgeslagen beheersing, tijdstatistieken en reeksen zodat je opnieuw kunt beginnen.', resetDescription:'Alle beheersingsscores, reeksen en tijdgeschiedenis worden gewist.', noSelectionText:'—', inspectorFact:'{a} × {b} = {product}' }
+      };
+      for (const [locale, translations] of Object.entries(missingTranslations)) {
+        Object.assign(LOCALES[locale], translations);
+      }
+
       /**
        * Creates a clean default state structure.
        * Phone keyboard is strictly OFF by default; Built-in Numpad is ON by default.
@@ -1312,6 +1383,7 @@
           version: 2,
           stepCount: 0,
           settings: {
+            locale: detectBrowserLocale(),
             selectedTables: [2, 3, 4, 5, 6, 7, 8, 9],
             targetTime: 5,
             minSlowScore: 50,
@@ -1327,9 +1399,63 @@
             answered: 0,
             totalScore: 0,
             totalTime: 0
-          }
+          },
         };
       }
+
+        let activeLocale = 'en';
+
+        function detectBrowserLocale() {
+          const preferred = (navigator.languages && navigator.languages.length
+            ? navigator.languages
+            : [navigator.language || 'en']);
+          for (const language of preferred) {
+            const code = String(language).toLowerCase().split('-')[0];
+            if (LOCALES[code]) return code;
+          }
+          return 'en';
+        }
+
+        function t(key, vars = {}) {
+          let text = (LOCALES[activeLocale] && LOCALES[activeLocale][key])
+            || LOCALES.en[key]
+            || key;
+          for (const [name, value] of Object.entries(vars)) {
+            text = text.replaceAll(`{${name}}`, String(value));
+          }
+          return text;
+        }
+
+        function normalizeDigits(value) {
+          return String(value).replace(/[٠-٩۰-۹०-९]/g, digit => {
+            const code = digit.codePointAt(0);
+            const zero = code >= 0x0966 ? 0x0966 : code >= 0x06f0 ? 0x06f0 : 0x0660;
+            return String(code - zero);
+          });
+        }
+
+        function applyTranslations() {
+          document.documentElement.lang = activeLocale;
+          document.documentElement.dir = activeLocale === 'ar' ? 'rtl' : 'ltr';
+          document.querySelectorAll('[data-i18n]').forEach(el => {
+            el.textContent = t(el.dataset.i18n);
+          });
+          document.querySelectorAll('[data-i18n-template]').forEach(el => {
+            el.textContent = t(el.dataset.i18nTemplate);
+          });
+          document.querySelectorAll('[data-i18n-aria]').forEach(el => {
+            el.setAttribute('aria-label', t(el.dataset.i18nAria));
+          });
+          document.querySelectorAll('[data-i18n-title]').forEach(el => {
+            el.title = t(el.dataset.i18nTitle);
+          });
+          const languageSelect = document.getElementById('language-select');
+          if (languageSelect) {
+            languageSelect.value = activeLocale;
+            languageSelect.setAttribute('aria-label', t('language'));
+          }
+          document.title = t('pageTitle');
+        }
 
       /**
        * Loads persisted state from localStorage with graceful migration from older versions.
@@ -1346,6 +1472,9 @@
 
             if (parsed.settings && typeof parsed.settings === 'object') {
               const s = parsed.settings;
+              if (typeof s.locale === 'string' && LOCALES[s.locale]) {
+                base.settings.locale = s.locale;
+              }
               if (Array.isArray(s.selectedTables)) {
                 base.settings.selectedTables = s.selectedTables
                   .map(Number)
@@ -1422,6 +1551,7 @@
 
       // Runtime State
       let state = loadState();
+      activeLocale = state.settings.locale || detectBrowserLocale();
       let currentCard = null;       // { a, b, key }
       let lastCardKey = null;       // Avoid immediate repeat unless pool has 1 card
       let currentAnswer = '';       // Source of truth for typed digits (max 3 chars)
@@ -1477,6 +1607,7 @@
       const toggleNumpad = document.getElementById('toggle-numpad');
       const toggleTimerBar = document.getElementById('toggle-timer-bar');
       const toggleSound = document.getElementById('toggle-sound');
+      const languageSelect = document.getElementById('language-select');
 
       const resetModal = document.getElementById('reset-modal');
 
@@ -1647,7 +1778,7 @@
           input.setAttribute('spellcheck', 'false');
           input.maxLength = 3;
           input.placeholder = '?';
-          input.setAttribute('aria-label', 'Type your answer');
+          input.setAttribute('aria-label', t('feedbackKeyboard'));
           input.value = currentAnswer;
 
           input.addEventListener('input', () => {
@@ -1656,7 +1787,7 @@
               input.value = currentAnswer;
               return;
             }
-            const clean = input.value.replace(/\D/g, '').slice(0, 3);
+            const clean = normalizeDigits(input.value).replace(/\D/g, '').slice(0, 3);
             input.value = clean;
             currentAnswer = clean;
           });
@@ -1694,7 +1825,7 @@
           const clearBtn = document.createElement('button');
           clearBtn.type = 'button';
           clearBtn.className = 'clear-inline-btn hidden';
-          clearBtn.setAttribute('aria-label', 'Clear answer');
+          clearBtn.setAttribute('aria-label', t('clear'));
           clearBtn.textContent = '✕';
           clearBtn.addEventListener('pointerdown', (e) => {
             e.preventDefault();
@@ -1731,7 +1862,7 @@
       }
 
       function setCurrentAnswer(val) {
-        currentAnswer = String(val).replace(/\D/g, '').slice(0, 3);
+        currentAnswer = normalizeDigits(val).replace(/\D/g, '').slice(0, 3);
         if (answerInputEl) {
           answerInputEl.value = currentAnswer;
         }
@@ -1768,9 +1899,7 @@
         const phoneOn = state.settings.allowPhoneKeyboard;
         const numpadOn = state.settings.showNumpad;
 
-        btnQuickKeyboard.textContent = phoneOn ? '⌨️ Phone Keyboard: ON' : '📱 Phone Keyboard: OFF';
-        btnQuickKeyboard.classList.toggle('kb-on', phoneOn);
-
+        updateInputModeLabels();
         numpad.classList.toggle('hidden', !numpadOn);
         keyboardOnlyHint.classList.toggle('hidden', phoneOn || numpadOn);
 
@@ -1780,21 +1909,29 @@
         renderAnswerControl(shouldFocusInput);
       }
 
+      function updateInputModeLabels() {
+        const phoneOn = state.settings.allowPhoneKeyboard;
+        btnQuickKeyboard.textContent = phoneOn ? `⌨️ ${t('phoneOn')}` : `📱 ${t('phoneOff')}`;
+        btnQuickKeyboard.classList.toggle('kb-on', phoneOn);
+        if (answerInputEl) answerInputEl.setAttribute('aria-label', t('feedbackKeyboard'));
+        if (clearInlineBtnEl) clearInlineBtnEl.setAttribute('aria-label', t('clear'));
+      }
+
       function setSubmitButtonsState(isNext) {
         if (isNext) {
-          submitBtn.textContent = 'Next →';
+          submitBtn.textContent = t('next');
           submitBtn.classList.remove('btn-primary');
           submitBtn.classList.add('btn-next');
-          numpadSubmitKey.textContent = 'Next →';
+          numpadSubmitKey.textContent = t('next');
           numpadSubmitKey.classList.add('next-state');
-          numpadSubmitKey.setAttribute('aria-label', 'Next question');
+          numpadSubmitKey.setAttribute('aria-label', t('next'));
         } else {
-          submitBtn.textContent = 'Check';
+          submitBtn.textContent = t('check');
           submitBtn.classList.add('btn-primary');
           submitBtn.classList.remove('btn-next');
           numpadSubmitKey.textContent = '✓';
           numpadSubmitKey.classList.remove('next-state');
-          numpadSubmitKey.setAttribute('aria-label', 'Submit answer');
+          numpadSubmitKey.setAttribute('aria-label', t('submitAnswer'));
         }
       }
 
@@ -1812,12 +1949,12 @@
         setSubmitButtonsState(false);
 
         if (!currentCard) {
-          mathPrompt.innerHTML = 'Select a table in Setup!';
-          factStatusBadge.textContent = 'No Tables';
+          mathPrompt.innerHTML = t('selectSetup');
+          factStatusBadge.textContent = t('noTables');
           submitBtn.disabled = true;
           updateAnswerDisplayUI();
           feedbackBanner.className = 'feedback-banner empty';
-          feedbackBanner.textContent = 'Open ⚙️ Setup to pick tables from 1 to 12.';
+          feedbackBanner.textContent = t('openSetup');
           return;
         }
 
@@ -1828,13 +1965,13 @@
         mathPrompt.innerHTML = `${currentCard.a} <span class="op">×</span> ${currentCard.b} <span class="op">=</span> ?`;
 
         if (fact.attempts === 0) {
-          factStatusBadge.textContent = 'New Fact';
+          factStatusBadge.textContent = t('newFact');
         } else if (fact.mastery >= 80) {
-          factStatusBadge.textContent = `Mastered (${fact.mastery}%)`;
+          factStatusBadge.textContent = `${t('masteredFact')} (${fact.mastery}%)`;
         } else if (fact.mastery >= 40) {
-          factStatusBadge.textContent = `Learning (${fact.mastery}%)`;
+          factStatusBadge.textContent = `${t('learning')} (${fact.mastery}%)`;
         } else {
-          factStatusBadge.textContent = `Needs Practice (${fact.mastery}%)`;
+          factStatusBadge.textContent = `${t('needsPractice')} (${fact.mastery}%)`;
         }
 
         if (answerInputEl) {
@@ -1844,10 +1981,10 @@
 
         feedbackBanner.className = 'feedback-banner empty';
         feedbackBanner.textContent = state.settings.showNumpad
-          ? 'Tap the numbers below or type on your keyboard!'
+          ? t('feedbackPromptNumpad')
           : (state.settings.allowPhoneKeyboard
-            ? 'Type your answer and tap Done / Check!'
-            : 'Type your answer on your keyboard and press Enter!');
+            ? t('feedbackKeyboard')
+            : t('feedbackDesktop'));
 
         cardStartTime = performance.now();
         updateTimerBar();
@@ -1947,7 +2084,7 @@
             playSound('fast');
             feedbackBanner.className = 'feedback-banner fast';
             feedbackBanner.innerHTML = `
-              <div>Awesome! Fast Answer! ⚡ 100%</div>
+              <div>${t('fastAnswer')}</div>
               <div class="feedback-sub">${currentCard.a} × ${currentCard.b} = ${correctAnswer} • ${elapsedSec.toFixed(1)}s</div>
             `;
             autoAdvanceTimer = setTimeout(startNextCard, 950);
@@ -1978,8 +2115,8 @@
             playSound('slow');
             feedbackBanner.className = 'feedback-banner slow';
             feedbackBanner.innerHTML = `
-              <div>Correct, but a bit slow! ⏱️ ${score}%</div>
-              <div class="feedback-sub">Answered in ${elapsedSec.toFixed(1)}s (Target: ${target}s) — We'll practice this again soon!</div>
+              <div>${t('slowAnswer')} ⏱️ ${score}%</div>
+              <div class="feedback-sub">${t('slowAnswerHelp', { time: elapsedSec.toFixed(1), target })}</div>
             `;
             autoAdvanceTimer = setTimeout(startNextCard, 1550);
           }
@@ -1998,8 +2135,8 @@
 
           feedbackBanner.className = 'feedback-banner wrong';
           feedbackBanner.innerHTML = `
-            <div>Almost! ${currentCard.a} × ${currentCard.b} = ${correctAnswer}</div>
-            <div class="feedback-sub">You entered ${userAnswer}. Tap Next → or press Enter to continue!</div>
+            <div>${t('wrongAnswer')} ${currentCard.a} × ${currentCard.b} = ${correctAnswer}</div>
+            <div class="feedback-sub">${t('wrongHelp', { answer: userAnswer })}</div>
           `;
         }
 
@@ -2031,7 +2168,7 @@
         const pool = getActivePool();
         if (pool.length === 0) {
           hudMastery.textContent = '0 / 0';
-          activeTablesLabel.textContent = 'No tables selected';
+          activeTablesLabel.textContent = t('noTablesSelected');
         } else {
           let masteredCount = 0;
           for (const item of pool) {
@@ -2043,9 +2180,9 @@
 
           const sorted = [...state.settings.selectedTables].sort((a, b) => a - b);
           if (sorted.length === 12) {
-            activeTablesLabel.textContent = 'Tables: All (1–12)';
+            activeTablesLabel.textContent = `${t('tables')}: ${t('allTablesRange')}`;
           } else {
-            activeTablesLabel.textContent = `Tables: ${sorted.join(', ')}`;
+            activeTablesLabel.textContent = t('tablesRange', { tables: sorted.join(', ') });
           }
         }
       }
@@ -2060,13 +2197,13 @@
           : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
         btnHeatmapFilter.textContent = state.settings.heatmapSelectedOnly
-          ? 'Showing: Selected Only'
-          : 'Showing: All 1–12';
+          ? t('showingSelected')
+          : t('showingAll');
 
         heatmapTable.innerHTML = '';
 
         if (rows.length === 0) {
-          heatmapTable.innerHTML = '<tr><td style="padding:20px;text-align:center;color:var(--text-muted);">Select at least one table in Setup to view selected rows.</td></tr>';
+          heatmapTable.innerHTML = `<tr><td style="padding:20px;text-align:center;color:var(--text-muted);">${t('heatmapEmpty')}</td></tr>`;
           return;
         }
 
@@ -2100,12 +2237,12 @@
 
             const inspect = () => {
               const avg = fact.attempts > 0 ? (fact.avgTimeMs / 1000).toFixed(1) + 's' : '—';
-              const statusNote = isSelectedRow ? '' : ' (Inactive table)';
+              const statusNote = isSelectedRow ? '' : t('inactive');
               cellInspector.innerHTML = `
-                <span class="inspector-fact">${a} × ${b} = ${a * b}${statusNote}</span>
-                <span><strong>Mastery:</strong> ${fact.mastery}%</span>
-                <span><strong>Avg Time:</strong> ${avg}</span>
-                <span><strong>Fast / Slow / Wrong:</strong> ${fact.fastHits} / ${fact.slowHits} / ${fact.misses}</span>
+                <span class="inspector-fact">${a} × ${b} = ${a * b}<span data-i18n="${isSelectedRow ? '' : 'inactive'}">${statusNote}</span></span>
+                <span><strong data-i18n="masteryLabel">${t('masteryLabel')}</strong> ${fact.mastery}%</span>
+                <span><strong data-i18n="avgTimeLabel">${t('avgTimeLabel')}</strong> ${avg}</span>
+                <span><strong data-i18n="countsLabel">${t('countsLabel')}</strong> ${fact.fastHits} / ${fact.slowHits} / ${fact.misses}</span>
               `;
             };
 
@@ -2311,11 +2448,12 @@
         }
 
         // Default Mode (Non-focusable div): handle all digits, Backspace, Clear, and Enter globally
-        if (e.key >= '0' && e.key <= '9') {
+        const key = normalizeDigits(e.key);
+        if (key >= '0' && key <= '9' && key.length === 1) {
           e.preventDefault();
           if (awaitingNext || isPausedFeedback || !currentCard) return;
           if (currentAnswer.length < 3) {
-            setCurrentAnswer(currentAnswer + e.key);
+            setCurrentAnswer(currentAnswer + key);
           }
         } else if (e.key === 'Backspace') {
           e.preventDefault();
@@ -2394,6 +2532,21 @@
         saveState();
       });
 
+      languageSelect.addEventListener('change', () => {
+        if (!LOCALES[languageSelect.value]) return;
+        activeLocale = languageSelect.value;
+        state.settings.locale = activeLocale;
+        saveState();
+        applyTranslations();
+        updateInputModeLabels();
+        updateHUD();
+        if (currentCard) {
+          startNextCard();
+        } else {
+          startNextCard();
+        }
+      });
+
       // Reset Progress Modal
       document.getElementById('btn-open-reset').addEventListener('click', () => {
         resetModal.classList.add('open');
@@ -2421,6 +2574,7 @@
       /* =========================================================
          INITIALIZE APP
          ========================================================= */
+      applyTranslations();
       renderSettings();
       syncInputModeUI(false);
       updateHUD();
