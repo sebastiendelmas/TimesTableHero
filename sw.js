@@ -55,6 +55,10 @@ self.addEventListener('fetch', (event) => {
       } catch (error) {
         console.error('Failed to update the offline cache:', error);
       }
+    } else {
+      const cache = await caches.open(CACHE_NAME);
+      const cachedResponse = await cache.match(request.mode === 'navigate' ? './index.html' : request);
+      if (cachedResponse) return cachedResponse;
     }
     return response;
   })());
