@@ -1,4 +1,5 @@
-const CACHE_NAME = 'times-table-hero-v1';
+const CACHE_PREFIX = `times-table-hero-${encodeURIComponent(self.registration.scope)}-`;
+const CACHE_NAME = `${CACHE_PREFIX}v1`;
 const ASSETS = [
   './',
   './index.html',
@@ -20,7 +21,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(
-        keys.filter((key) => key.startsWith('times-table-hero-') && key !== CACHE_NAME)
+        keys.filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
           .map((key) => caches.delete(key))
       ))
       .then(() => self.clients.claim())
