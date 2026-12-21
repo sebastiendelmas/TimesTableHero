@@ -561,6 +561,24 @@
       opacity: 0.92;
     }
 
+    /* Strategy hint shown under a wrong answer (low-stakes learning aid) */
+    .feedback-hint {
+      margin-top: 5px;
+      padding: 7px 11px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.65);
+      color: var(--text-main);
+      font-size: 0.84rem;
+      font-weight: 700;
+      max-width: 460px;
+    }
+
+    .feedback-skip {
+      font-size: 0.78rem;
+      font-weight: 600;
+      opacity: 0.92;
+    }
+
     /* Thumb-Friendly Built-in Numpad */
     .numpad {
       margin: 14px auto 0;
@@ -1503,6 +1521,17 @@
               <span class="slider"></span>
             </label>
           </div>
+
+          <div class="setting-row" style="margin-top: 16px;">
+            <div>
+              <div class="setting-label" data-i18n="showHints">Show Strategy Hints</div>
+              <div class="setting-help" data-i18n="showHintsHelp">When an answer is wrong, show a friendly strategy tip and skip-count to build understanding.</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggle-show-hints" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
         </div>
 
         <!-- Reset Progress -->
@@ -1618,6 +1647,31 @@
         if (LOCALES[locale]) Object.assign(LOCALES[locale], translations);
       }
 
+      // Strategy-hint strings (English for now — other locales fall back to English;
+      // translations can be added here later like the blocks above)
+      const hintTranslations = {
+        en: {
+          hint9:'9s trick: {n} × 10 = {ten}, then take away {n} → {answer}',
+          hint5:'5s are half of 10s: {n} × 10 = {ten}, half of that is {answer}',
+          hint2:'Doubles: {n} + {n} = {answer}',
+          hint10:'Tens are easy — just add a zero → {answer}',
+          hint11:'11s repeat the digit → {answer}',
+          hint4:'Double twice: {n} + {n} = {two}, then {two} + {two} = {answer}',
+          hint3:'Double plus one more: {n} + {n} = {two}, then {two} + {n} = {answer}',
+          hint78:'Neighboring trick: 5, 6, 7, 8 → 56!',
+          hint6:'{n} × 6 is {n} × 5 ({five}) plus one more {n} → {answer}',
+          hint8:'{n} × 8 is {n} × 10 ({ten}) take away {n} × 2 ({two}) → {answer}',
+          hint7:'{n} × 7 is {n} × 5 ({five}) plus {n} × 2 ({two}) → {answer}',
+          hintArray:'Array: {rows} rows of {cols} = {answer}',
+          hintSkip:'Count by {n}s: {skip}',
+          showHints:'Show Strategy Hints',
+          showHintsHelp:'When an answer is wrong, show a friendly strategy tip and skip-count to build understanding.'
+        }
+      };
+      for (const [locale, translations] of Object.entries(hintTranslations)) {
+        if (LOCALES[locale]) Object.assign(LOCALES[locale], translations);
+      }
+
       /**
        * Creates a clean default state structure.
        * Phone keyboard is strictly OFF by default; Built-in Numpad is ON by default.
@@ -1632,6 +1686,7 @@
             targetTime: 5,
             minSlowScore: 50,
             roundLength: 15,
+            showHints: true,
             allowPhoneKeyboard: false,
             showNumpad: true,
             showTimerBar: true,
@@ -1654,6 +1709,8 @@
             missed: [],      // [{ a, b }] unique missed facts, offered for "practice missed"
             queue: null      // [{ a, b }] retry queue (null = normal adaptive pick)
           },
+          // Missed facts waiting to reappear a few cards later (retrieval after feedback)
+          reviewQueue: [],
         };
       }
 
@@ -1743,6 +1800,7 @@
               if ([10, 15, 20, 30].includes(Number(s.roundLength))) {
                 base.settings.roundLength = Number(s.roundLength);
               }
+              if (typeof s.showHints === 'boolean') base.settings.showHints = s.showHints;
               if (typeof s.showTimerBar === 'boolean') base.settings.showTimerBar = s.showTimerBar;
               if (typeof s.soundEnabled === 'boolean') base.settings.soundEnabled = s.soundEnabled;
               if (typeof s.heatmapSelectedOnly === 'boolean') base.settings.heatmapSelectedOnly = s.heatmapSelectedOnly;
@@ -1805,6 +1863,15 @@
               if (Array.isArray(r.queue)) {
                 base.round.queue = r.queue.map(toFact).filter(Boolean);
               }
+            }
+
+            if (Array.isArray(parsed.reviewQueue)) {
+              base.reviewQueue = parsed.reviewQueue
+                .map(item => (item && Number.isInteger(item.a) && Number.isInteger(item.b)
+                  && item.a >= 1 && item.a <= 12 && item.b >= 1 && item.b <= 12
+                  ? { a: item.a, b: item.b, wait: Math.max(0, Math.round(Number(item.wait) || 0)) }
+                  : null))
+                .filter(Boolean);
             }
           }
         } catch (err) {
@@ -1897,6 +1964,7 @@
       const toggleNumpad = document.getElementById('toggle-numpad');
       const toggleTimerBar = document.getElementById('toggle-timer-bar');
       const toggleSound = document.getElementById('toggle-sound');
+      const toggleShowHints = document.getElementById('toggle-show-hints');
       const languageSelect = document.getElementById('language-select');
 
       const resetModal = document.getElementById('reset-modal');
@@ -1955,6 +2023,9 @@
       /* =========================================================
          SPACED REPETITION ENGINE (ANKI-STYLE SCHEDULER)
          ========================================================= */
+      // A missed fact is re-queued this many cards later (retrieval after feedback)
+      const REVIEW_DELAY = 3;
+
       function getFactKey(a, b) {
         return `${a}_${b}`;
       }
@@ -2013,6 +2084,17 @@
           return pickFromRetryQueue();
         }
 
+        // Retrieval after feedback: a missed fact reappears a few cards later
+        for (const item of state.reviewQueue) {
+          item.wait = Math.max(0, item.wait - 1);
+        }
+        const reviewIdx = state.reviewQueue.findIndex(item =>
+          item.wait <= 0 && getFactKey(item.a, item.b) !== lastCardKey);
+        if (reviewIdx >= 0) {
+          const [reviewItem] = state.reviewQueue.splice(reviewIdx, 1);
+          return { a: reviewItem.a, b: reviewItem.b, key: getFactKey(reviewItem.a, reviewItem.b) };
+        }
+
         const pool = getActivePool();
         if (pool.length === 0) return null;
         if (pool.length === 1) return pool[0];
@@ -2065,6 +2147,43 @@
           if (r <= 0) return entry.item;
         }
         return weighted[weighted.length - 1].item;
+      }
+
+      /* =========================================================
+         STRATEGY HINTS (shown after a wrong answer)
+         ========================================================= */
+      /**
+       * Picks the friendliest mental-math strategy for a multiplication fact.
+       * Returns a translation key plus the variables its template needs.
+       */
+      function getStrategyHint(a, b) {
+        const answer = a * b;
+        const other = (digit) => (a === digit ? b : a);
+        const vars = (n) => ({ n, answer, ten: n * 10, two: n * 2, five: n * 5 });
+
+        if (a === 9 || b === 9) return { key: 'hint9', vars: vars(other(9)) };
+        if (a === 5 || b === 5) return { key: 'hint5', vars: vars(other(5)) };
+        if (a === 2 || b === 2) return { key: 'hint2', vars: vars(other(2)) };
+        if (a === 10 || b === 10) return { key: 'hint10', vars: vars(other(10)) };
+        if ((a === 11 || b === 11) && Math.min(a, b) <= 9) return { key: 'hint11', vars: vars(other(11)) };
+        if (a === 4 || b === 4) return { key: 'hint4', vars: vars(other(4)) };
+        if (a === 3 || b === 3) return { key: 'hint3', vars: vars(other(3)) };
+        if (answer === 56) return { key: 'hint78', vars: vars(7) };
+        if (a === 6 || b === 6) return { key: 'hint6', vars: vars(other(6)) };
+        if (a === 8 || b === 8) return { key: 'hint8', vars: vars(other(8)) };
+        if (a === 7 || b === 7) return { key: 'hint7', vars: vars(other(7)) };
+        return { key: 'hintArray', vars: { rows: Math.max(a, b), cols: Math.min(a, b), answer } };
+      }
+
+      /**
+       * Builds a skip-count list up to the product (visual array / counting aid).
+       */
+      function getSkipCount(a, b) {
+        const step = Math.min(a, b);
+        const count = Math.max(a, b);
+        const parts = [];
+        for (let i = 1; i <= count; i++) parts.push(step * i);
+        return parts.join(', ');
       }
 
       /* =========================================================
@@ -2462,14 +2581,34 @@
             state.round.missed.push({ a: currentCard.a, b: currentCard.b });
           }
 
+          // Re-queue the missed fact a few cards later (retrieval after feedback)
+          const pendingReview = state.reviewQueue.find(item => getFactKey(item.a, item.b) === currentCard.key);
+          if (pendingReview) {
+            pendingReview.wait = REVIEW_DELAY;
+          } else {
+            state.reviewQueue.push({ a: currentCard.a, b: currentCard.b, wait: REVIEW_DELAY });
+          }
+
           playSound('wrong');
           awaitingNext = true;
           setSubmitButtonsState(true);
+
+          // Low-stakes strategy hint + skip count to build understanding
+          const hint = getStrategyHint(currentCard.a, currentCard.b);
+          const hintHtml = state.settings.showHints
+            ? `
+            <div class="feedback-hint">💡 ${t(hint.key, hint.vars)}</div>
+            <div class="feedback-skip">${t('hintSkip', {
+              n: Math.min(currentCard.a, currentCard.b),
+              skip: getSkipCount(currentCard.a, currentCard.b)
+            })}</div>`
+            : '';
 
           feedbackBanner.className = 'feedback-banner wrong';
           feedbackBanner.innerHTML = `
             <div>${t('wrongAnswer')} ${currentCard.a} × ${currentCard.b} = ${correctAnswer}</div>
             <div class="feedback-sub">${t('wrongHelp', { answer: userAnswer })}</div>
+            ${hintHtml}
           `;
         }
 
@@ -2731,6 +2870,7 @@
         toggleNumpad.checked = state.settings.showNumpad;
         toggleTimerBar.checked = state.settings.showTimerBar;
         toggleSound.checked = state.settings.soundEnabled;
+        toggleShowHints.checked = state.settings.showHints;
 
         roundLengthBtns.querySelectorAll('.round-len-btn').forEach(btn => {
           btn.classList.toggle('selected', Number(btn.dataset.round) === state.settings.roundLength);
@@ -2970,6 +3110,11 @@
 
       toggleSound.addEventListener('change', () => {
         state.settings.soundEnabled = toggleSound.checked;
+        saveState();
+      });
+
+      toggleShowHints.addEventListener('change', () => {
+        state.settings.showHints = toggleShowHints.checked;
         saveState();
       });
 
