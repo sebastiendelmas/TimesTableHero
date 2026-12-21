@@ -103,6 +103,7 @@ test('a full practice round: progress, feedback, summary and a new round', async
   // The summary reports score, accuracy, missed facts and next actions
   await expect(page.locator('#round-summary')).toBeVisible();
   await expect(page.locator('.summary-hero .section-title')).toContainText('Round Complete');
+  await expect(page.locator('#summary-nudge')).toContainText('tomorrow');
   await expect(page.locator('#summary-accuracy-sub')).toHaveText('9 / 10');
   await expect(page.locator('#summary-missed')).toHaveText('1');
   await expect(page.locator('.missed-chip')).toHaveCount(1);

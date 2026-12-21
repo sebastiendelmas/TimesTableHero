@@ -92,6 +92,7 @@ test('a missed-facts review ends with a lighter screen', async ({ page }) => {
   await expect(page.locator('#summary-title')).toContainText('Reviewed');
   await expect(page.locator('#summary-stats')).toBeHidden();
   await expect(page.locator('#summary-praise')).toBeHidden();
+  await expect(page.locator('#summary-nudge')).toBeHidden();
   await expect(page.locator('#btn-retry-missed')).toBeHidden();
   await expect(page.locator('#summary-countdown')).toBeHidden();
   await expect(page.locator('#btn-new-round')).toContainText('Back to Practice');
