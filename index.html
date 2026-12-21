@@ -2534,11 +2534,9 @@
           // A review round is a short detour, not a full round: skip the usual
           // celebration and never make it the comparison baseline for praise
           if (!isReviewRound()) {
-            // After a full practice set, drop the timer and celebrate "I'm done"
-            if (core.isPracticeDone(state) && !state.practice.doneShown) {
-              state.round.done = true;
-              state.practice.doneShown = true;
-            }
+            // After a full practice set, drop the timer and celebrate "I'm done" —
+            // and keep celebrating it at every round end until the sitting resets
+            state.round.done = core.isPracticeDone(state);
             const stats = core.roundSummaryStats(state);
             state.round.praise = core.buildPraise(state.lastRound, stats.accuracy);
             state.lastRound = { accuracy: stats.accuracy, score: stats.avgScore };
