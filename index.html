@@ -561,6 +561,24 @@
       opacity: 0.92;
     }
 
+    /* Strategy hint shown under a wrong answer (low-stakes learning aid) */
+    .feedback-hint {
+      margin-top: 5px;
+      padding: 7px 11px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.65);
+      color: var(--text-main);
+      font-size: 0.84rem;
+      font-weight: 700;
+      max-width: 460px;
+    }
+
+    .feedback-skip {
+      font-size: 0.78rem;
+      font-weight: 600;
+      opacity: 0.92;
+    }
+
     /* Thumb-Friendly Built-in Numpad */
     .numpad {
       margin: 14px auto 0;
@@ -953,6 +971,245 @@
     }
 
     /* =========================================================
+       FIXED-LENGTH ROUNDS: PROGRESS BAR & END-OF-ROUND SUMMARY
+       ========================================================= */
+    .round-progress {
+      margin-bottom: 12px;
+    }
+
+    .round-progress-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .round-progress-text {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .round-progress-count {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .round-progress-track {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .round-progress-fill {
+      height: 100%;
+      width: 0;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #6366f1, #4f46e5);
+      transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    #practice-card.hidden,
+    .round-summary.hidden {
+      display: none;
+    }
+
+    .summary-hero {
+      text-align: center;
+      padding: 4px 0 16px;
+    }
+
+    .summary-trophy {
+      font-size: 2.8rem;
+      line-height: 1.2;
+      user-select: none;
+      -webkit-user-select: none;
+      animation: trophyPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes trophyPop {
+      0% { transform: scale(0.4); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .summary-hero .section-title {
+      margin-top: 6px;
+    }
+
+    .summary-praise {
+      margin-top: 10px;
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #c7d2fe;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .summary-praise.hidden {
+      display: none;
+    }
+
+    .summary-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .summary-stat {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 2px;
+    }
+
+    .summary-sub {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .summary-missed-block {
+      margin-bottom: 18px;
+    }
+
+    .summary-missed-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .missed-chip {
+      background: var(--coral-soft);
+      border: 1px solid #fecdd3;
+      color: var(--coral-dark);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .summary-missed-empty {
+      background: var(--green-soft);
+      border: 1px solid #a7f3d0;
+      color: var(--green-dark);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-weight: 700;
+      text-align: center;
+      margin: 0 auto;
+    }
+
+    .summary-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .summary-actions .btn.hidden {
+      display: none;
+    }
+
+    .summary-actions .btn {
+      min-width: 170px;
+    }
+
+    /* Countdown to the next round (end-of-round summary) */
+    .summary-countdown {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .summary-countdown.hidden {
+      display: none;
+    }
+
+    .summary-countdown-text {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--primary);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .summary-countdown-track {
+      flex: 1;
+      min-width: 120px;
+      height: 8px;
+    }
+
+    .summary-countdown .btn {
+      padding: 6px 12px;
+      font-size: 0.82rem;
+    }
+
+    /* "You're done for this time" celebration banner */
+    .summary-done {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: var(--green-soft);
+      border: 1px solid #a7f3d0;
+      color: var(--green-dark);
+      font-size: 1.02rem;
+      font-weight: 800;
+      text-align: center;
+      user-select: none;
+      -webkit-user-select: none;
+      animation: trophyPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .summary-done.hidden {
+      display: none;
+    }
+
+    .summary-done-emoji {
+      font-size: 1.6rem;
+      line-height: 1.2;
+    }
+
+    .summary-stats.hidden,
+    .summary-missed-block.hidden,
+    .section-desc.hidden {
+      display: none;
+    }
+
+    .round-len-btns {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .practice-set-btns {
+      grid-template-columns: repeat(5, 1fr);
+    }
+
+    /* =========================================================
        RESPONSIVE MOBILE LAYOUT (Fits Cleanly Without Scrolling)
        ========================================================= */
     @media (max-width: 600px) {
@@ -1065,6 +1322,19 @@
       .table-grid {
         grid-template-columns: repeat(4, 1fr);
       }
+      .round-progress {
+        margin-bottom: 8px;
+      }
+      .summary-stats {
+        gap: 6px;
+      }
+      .summary-stat {
+        padding: 8px 4px;
+      }
+      .summary-actions .btn {
+        flex: 1;
+        min-width: 140px;
+      }
     }
   </style>
 </head>
@@ -1108,7 +1378,7 @@
 
     <!-- VIEW 1: PRACTICE -->
     <main id="view-practice" class="view active">
-      <div class="card">
+      <div class="card" id="practice-card">
         <!-- Live Timer Bar -->
         <div class="timer-track" id="timer-track">
           <div class="timer-fill" id="timer-fill"></div>
@@ -1119,6 +1389,17 @@
           <div class="practice-header-right">
             <button type="button" class="keypad-pill" id="btn-quick-keyboard" title="Toggle Phone Virtual Keyboard" data-i18n-title="togglePhoneKeyboard">📱 Phone Keyboard: OFF</button>
             <span class="fact-badge" id="fact-status-badge" data-i18n="newFact">New Fact</span>
+          </div>
+        </div>
+
+        <!-- Fixed-Length Round Progress (visible throughout the round) -->
+        <div class="round-progress">
+          <div class="round-progress-head">
+            <span class="round-progress-text" id="round-progress-text">Question 1 / 15</span>
+            <span class="round-progress-count" id="round-progress-count">0%</span>
+          </div>
+          <div class="round-progress-track" id="round-progress-track" role="progressbar" aria-label="Round progress">
+            <div class="round-progress-fill" id="round-progress-fill"></div>
           </div>
         </div>
 
@@ -1158,6 +1439,57 @@
           <button type="button" class="num-key action-del" data-key="del" aria-label="Backspace" data-i18n-aria="backspace">⌫</button>
           <button type="button" class="num-key" data-key="0">0</button>
           <button type="button" class="num-key action-go" id="numpad-submit-key" data-key="enter" aria-label="Submit answer" data-i18n-aria="submitAnswer">✓</button>
+        </div>
+      </div>
+
+      <!-- END-OF-ROUND SUMMARY (shown automatically when a round completes) -->
+      <div class="card round-summary hidden" id="round-summary">
+        <div class="summary-hero">
+          <div class="summary-trophy" id="summary-trophy" aria-hidden="true">🏆</div>
+          <h2 class="section-title" id="summary-title" data-i18n="roundComplete">Round Complete! 🎉</h2>
+          <p class="section-desc hidden" id="summary-sub"></p>
+          <p class="summary-praise hidden" id="summary-praise"></p>
+        </div>
+
+        <div class="summary-stats" id="summary-stats">
+          <div class="summary-stat">
+            <span class="hud-label" data-i18n="roundScore">Score</span>
+            <span class="hud-value" id="summary-score">—</span>
+          </div>
+          <div class="summary-stat">
+            <span class="hud-label" data-i18n="roundAccuracy">Accuracy</span>
+            <span class="hud-value" id="summary-accuracy">—</span>
+            <span class="summary-sub" id="summary-accuracy-sub"></span>
+          </div>
+          <div class="summary-stat">
+            <span class="hud-label" data-i18n="roundMissed">Missed</span>
+            <span class="hud-value" id="summary-missed">—</span>
+          </div>
+        </div>
+
+        <div class="summary-missed-block" id="summary-missed-block">
+          <div class="setting-label" data-i18n="missedFacts">Missed Facts</div>
+          <div class="summary-missed-list" id="summary-missed-list"></div>
+        </div>
+
+        <!-- Countdown to the next round (cancelled with "Stay here") -->
+        <div class="summary-countdown hidden" id="summary-countdown">
+          <span class="summary-countdown-text" id="summary-countdown-text"></span>
+          <div class="round-progress-track summary-countdown-track" aria-hidden="true">
+            <div class="round-progress-fill" id="summary-countdown-fill"></div>
+          </div>
+          <button type="button" class="btn btn-secondary" id="btn-stay-here" data-i18n="stayHere">Stay here</button>
+        </div>
+
+        <!-- Practice set complete: celebrate "I'm done" -->
+        <div class="summary-done hidden" id="summary-done">
+          <span class="summary-done-emoji" aria-hidden="true">🎊</span>
+          <span class="summary-done-text" data-i18n="practiceDone">You are done for this time, come back!</span>
+        </div>
+
+        <div class="summary-actions">
+          <button type="button" class="btn btn-secondary hidden" id="btn-retry-missed">Practice Missed</button>
+          <button type="button" class="btn btn-primary" id="btn-new-round" data-i18n="newRound">New Round</button>
         </div>
       </div>
     </main>
@@ -1209,6 +1541,45 @@
             <button type="button" class="btn btn-secondary" id="btn-select-clear" data-i18n="clear">Clear</button>
           </div>
           <div class="table-grid" id="table-grid"></div>
+        </div>
+
+        <!-- Fixed Round Length -->
+        <div class="settings-group">
+          <div class="setting-label" style="margin-bottom: 6px;" data-i18n="roundLength">Round Length</div>
+          <div class="setting-help" style="margin-bottom: 12px;" data-i18n="roundLengthHelp">Number of questions in one round. Every round ends automatically with a summary.</div>
+          <div class="round-len-btns" id="round-length-btns">
+            <button type="button" class="table-toggle round-len-btn" data-round="10">10</button>
+            <button type="button" class="table-toggle round-len-btn" data-round="15">15</button>
+            <button type="button" class="table-toggle round-len-btn" data-round="20">20</button>
+            <button type="button" class="table-toggle round-len-btn" data-round="30">30</button>
+          </div>
+        </div>
+
+        <!-- Auto-Start Next Round -->
+        <div class="settings-group">
+          <div class="setting-row">
+            <div>
+              <div class="setting-label" data-i18n="autoNextRound">Auto-Start Next Round</div>
+              <div class="setting-help" data-i18n="autoNextRoundHelp">After a round, a short countdown starts the next one. Choose “Stay here” to keep reviewing.</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggle-auto-next-round" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Practice Set Length (rounds per sitting before "you're done") -->
+        <div class="settings-group">
+          <div class="setting-label" style="margin-bottom: 6px;" data-i18n="practiceSet">Rounds per Sitting</div>
+          <div class="setting-help" style="margin-bottom: 12px;" data-i18n="practiceSetHelp">How many rounds make one sitting before the app celebrates “you’re done for this time”. The count resets after a long break.</div>
+          <div class="round-len-btns practice-set-btns" id="practice-set-btns">
+            <button type="button" class="table-toggle practice-set-btn" data-sessions="1">1</button>
+            <button type="button" class="table-toggle practice-set-btn" data-sessions="2">2</button>
+            <button type="button" class="table-toggle practice-set-btn" data-sessions="3">3</button>
+            <button type="button" class="table-toggle practice-set-btn" data-sessions="5">5</button>
+            <button type="button" class="table-toggle practice-set-btn" data-sessions="10">10</button>
+          </div>
         </div>
 
         <!-- Time-Based Scoring Sliders -->
@@ -1281,6 +1652,17 @@
               <span class="slider"></span>
             </label>
           </div>
+
+          <div class="setting-row" style="margin-top: 16px;">
+            <div>
+              <div class="setting-label" data-i18n="showHints">Show Strategy Hints</div>
+              <div class="setting-help" data-i18n="showHintsHelp">When an answer is wrong, show a friendly strategy tip and skip-count to build understanding.</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggle-show-hints" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
         </div>
 
         <!-- Reset Progress -->
@@ -1334,29 +1716,32 @@
     </div>
   </div>
 
+  <script src="./tth-core.js"></script>
   <script>
     /* =========================================================
        TIMES TABLE HERO — CORE APPLICATION LOGIC (ZERO CDN)
        ========================================================= */
     (() => {
-      const STORAGE_KEY = 'times_table_hero_v1';
+      // Pure game logic lives in tth-core.js (shared with the unit tests)
+      const core = window.TTHCore;
+      const STORAGE_KEY = core.STORAGE_KEY;
 
       const LOCALES = {
-        en: { appName:'Times Table Hero', tagline:'Smart Spaced Repetition Practice', practice:'🎯 Practice', mastery:'📊 Mastery', setup:'⚙️ Setup', streak:'Streak', scoreAvg:'Score Avg', avgTime:'Avg Time', mastered:'Mastered', check:'Check', next:'Next →', newFact:'New Fact', learning:'Learning', needsPractice:'Needs Practice', masteredFact:'Mastered', noTables:'No Tables', tables:'Tables', showingAll:'Showing: All 1–12', showingSelected:'Showing: Selected Only', unseen:'Unseen', slowLearning:'Slow / Learning', unselected:'Unselected', masteryMap:'Mastery Map (12 × 12)', practiceSetup:'Practice Setup', allTables:'All (1–12)', trickyTables:'6–9 (Tricky)', clear:'Clear', targetTime:'Target Time (100% Score)', minScore:'Min Score for Slow Answers', allowPhoneKeyboard:'Allow Phone Keyboard', showNumpad:'Show Built-in Numpad', showTimer:'Show Live Timer Bar', soundEffects:'Sound Effects', resetProgress:'Reset All Progress', resetProgressButton:'Reset Progress', language:'Language', languageHelp:'Uses your browser language by default.', cancel:'Cancel', yesReset:'Yes, Reset', resetTitle:'Reset All Progress?', pageTitle:'Times Table Hero — Adaptive Multiplication Practice', mainNavigation:'Main navigation', sessionStatistics:'Session Statistics', numpad:'Built-in Number Pad', backspace:'Backspace', submitAnswer:'Submit answer', togglePhoneKeyboard:'Toggle Phone Virtual Keyboard', keyboardHint:'Type answer on your keyboard and press Enter', feedbackPromptNumpad:'Tap the numbers below or type on your keyboard!', masteryDescription:'Tap or hover any square to inspect speed and mastery. Struggling facts appear more often!', tapFact:'Tap or hover a fact', inspectorHelp:'Mastery %, average time, and fast/slow/wrong counts appear here.', setupDescription:'Choose multiplication tables, scoring thresholds, and keypad preferences.', selectTables:'Select Tables (1 to 12)', targetTimeHelp:'Correct answers at or under this time score 100%. Slower answers count as a hesitation.', minScoreHelp:'Slow correct answers decay linearly from 100% down to this floor at 3× target time.', allowPhoneKeyboardHelp:'OFF by default so mobile virtual keyboards never pop up or shift the layout.', showNumpadHelp:'Large thumb-friendly on-screen keypad. Turn both off for a minimal desktop keyboard view.', showTimerHelp:'Hide if the moving bar causes stress (response time is still tracked quietly).', soundEffectsHelp:'Gentle synthesized Web Audio chimes for fast, slow, and missed answers.', resetProgressHelp:'Clears all saved mastery scores, timing stats, and streaks to start fresh.', resetDescription:'This will erase all mastery scores, streaks, and timing history so you can start completely fresh.', phoneOn:'Phone Keyboard: ON', phoneOff:'Phone Keyboard: OFF', feedbackKeyboard:'Type your answer and tap Done / Check!', feedbackDesktop:'Type your answer on your keyboard and press Enter!', selectSetup:'Select a table in Setup!', openSetup:'Open ⚙️ Setup to pick tables from 1 to 12.', noTablesSelected:'No tables selected', allTablesRange:'All (1–12)', fastAnswer:'Awesome! Fast Answer! ⚡ 100%', slowAnswer:'Correct, but a bit slow!', slowAnswerHelp:'Answered in {time}s (Target: {target}s) — We’ll practice this again soon!', wrongAnswer:'Almost!', wrongHelp:'You entered {answer}. Tap Next → or press Enter to continue!', heatmapEmpty:'Select at least one table in Setup to view selected rows.', inactive:' (Inactive table)', masteryLabel:'Mastery:', avgTimeLabel:'Avg Time:', countsLabel:'Fast / Slow / Wrong:', noSelectionText:'—', inspectorFact:'{a} × {b} = {product}', tablesRange:'Tables: {tables}' },
-        fr: { appName:'Héros des tables',tagline:'Pratique adaptative par répétition espacée',practice:'🎯 S’entraîner',mastery:'📊 Maîtrise',setup:'⚙️ Réglages',streak:'Série',scoreAvg:'Score moy.',avgTime:'Temps moy.',mastered:'Maîtrisé',check:'Vérifier',next:'Suivant →',newFact:'Nouvelle opération',learning:'En apprentissage',needsPractice:'À revoir',masteredFact:'Maîtrisé',noTables:'Aucune table',tables:'Tables',showingAll:'Affichage : Tout 1–12',showingSelected:'Affichage : Sélection',unseen:'Jamais vu',slowLearning:'Lent / Apprentissage',unselected:'Non sélectionné',masteryMap:'Carte de maîtrise (12 × 12)',practiceSetup:'Configuration',allTables:'Tout (1–12)',trickyTables:'6–9 (Difficile)',clear:'Effacer',targetTime:'Temps cible (score 100 %)',minScore:'Score minimum pour les réponses lentes',allowPhoneKeyboard:'Clavier du téléphone',showNumpad:'Afficher le pavé numérique',showTimer:'Afficher le chronomètre',soundEffects:'Effets sonores',resetProgress:'Réinitialiser toute la progression',resetProgressButton:'Réinitialiser',language:'Langue',languageHelp:'Utilise la langue du navigateur par défaut.',cancel:'Annuler',yesReset:'Oui, réinitialiser',resetTitle:'Réinitialiser toute la progression ?',pageTitle:'Héros des tables — Pratique adaptative des multiplications',mainNavigation:'Navigation principale',sessionStatistics:'Statistiques de la session',numpad:'Pavé numérique intégré',backspace:'Retour arrière',submitAnswer:'Valider la réponse',togglePhoneKeyboard:'Afficher ou masquer le clavier du téléphone',keyboardHint:'Tapez la réponse au clavier puis appuyez sur Entrée',feedbackPromptNumpad:'Touchez les chiffres ou tapez au clavier !',masteryDescription:'Touchez ou survolez un carré pour voir vitesse et maîtrise. Les opérations difficiles apparaissent plus souvent !',tapFact:'Touchez ou survolez une opération',inspectorHelp:'Maîtrise, temps moyen et nombres de réponses rapides/lentes/fausses.',setupDescription:'Choisissez les tables, les seuils de score et les préférences du clavier.',selectTables:'Choisir les tables (1 à 12)',targetTimeHelp:'Une réponse correcte dans ce délai obtient 100 %. Les réponses plus lentes comptent comme hésitations.',minScoreHelp:'Les bonnes réponses lentes décroissent de 100 % jusqu’à ce minimum à 3× le temps cible.',allowPhoneKeyboardHelp:'Désactivé par défaut pour éviter l’ouverture du clavier et les décalages.',showNumpadHelp:'Grand pavé tactile. Désactivez les deux pour une vue clavier minimaliste.',showTimerHelp:'Masquer si la barre mobile crée du stress (le temps reste enregistré).',soundEffectsHelp:'Jolis sons synthétiques pour les réponses rapides, lentes ou fausses.',resetProgressHelp:'Efface les scores, les temps et les séries enregistrés.',resetDescription:'Cela effacera tous les scores de maîtrise, les séries et l’historique des temps.',phoneOn:'Clavier du téléphone : ON',phoneOff:'Clavier du téléphone : OFF',feedbackKeyboard:'Tapez votre réponse puis touchez Terminé / Vérifier !',feedbackDesktop:'Tapez votre réponse au clavier puis appuyez sur Entrée !',selectSetup:'Choisissez une table dans Réglages !',openSetup:'Ouvrez ⚙️ Réglages pour choisir les tables de 1 à 12.',noTablesSelected:'Aucune table sélectionnée',allTablesRange:'Tout (1–12)',fastAnswer:'Bravo ! Réponse rapide ! ⚡ 100 %',slowAnswer:'Correct, mais un peu lent !',slowAnswerHelp:'Réponse en {time} s (cible : {target} s) — nous reviendrons bientôt dessus !',wrongAnswer:'Presque !',wrongHelp:'Vous avez entré {answer}. Touchez Suivant → ou appuyez sur Entrée !',heatmapEmpty:'Sélectionnez au moins une table dans Réglages pour afficher les lignes.',inactive:' (Table inactive)',masteryLabel:'Maîtrise :',avgTimeLabel:'Temps moy. :',countsLabel:'Rapide / Lent / Faux :',inspectorFact:'{a} × {b} = {product}',tablesRange:'Tables : {tables}' },
-        de: { appName:'Einmaleins-Held',tagline:'Smartes Üben mit zeitlich abgestuften Wiederholungen',practice:'🎯 Üben',mastery:'📊 Fortschritt',setup:'⚙️ Einstellungen',streak:'Serie',scoreAvg:'Ø Punkte',avgTime:'Ø Zeit',mastered:'Gemeistert',check:'Prüfen',next:'Weiter →',newFact:'Neue Aufgabe',learning:'Wird gelernt',needsPractice:'Braucht Übung',masteredFact:'Gemeistert',noTables:'Keine Reihen',tables:'Reihen',showingAll:'Anzeige: Alle 1–12',showingSelected:'Anzeige: Auswahl',unseen:'Ungesehen',slowLearning:'Langsam / Lernen',unselected:'Nicht gewählt',masteryMap:'Fortschrittskarte (12 × 12)',practiceSetup:'Übung einrichten',allTables:'Alle (1–12)',trickyTables:'6–9 (Knifflig)',clear:'Leeren',targetTime:'Zielzeit (100 % Punkte)',minScore:'Mindestpunkte bei langsamen Antworten',allowPhoneKeyboard:'Telefon-Tastatur erlauben',showNumpad:'Zifferntastatur anzeigen',showTimer:'Zeitleiste anzeigen',soundEffects:'Klangeffekte',resetProgress:'Gesamten Fortschritt zurücksetzen',resetProgressButton:'Fortschritt zurücksetzen',language:'Sprache',languageHelp:'Verwendet standardmäßig die Browsersprache.',cancel:'Abbrechen',yesReset:'Ja, zurücksetzen',resetTitle:'Gesamten Fortschritt zurücksetzen?',pageTitle:'Einmaleins-Held — Adaptives Multiplikationstraining',mainNavigation:'Hauptnavigation',sessionStatistics:'Sitzungsstatistik',numpad:'Eingebaute Zifferntastatur',backspace:'Rücktaste',submitAnswer:'Antwort senden',togglePhoneKeyboard:'Telefon-Tastatur umschalten',keyboardHint:'Antwort eingeben und Enter drücken',feedbackPromptNumpad:'Ziffern antippen oder Tastatur benutzen!',masteryDescription:'Auf ein Feld tippen oder zeigen, um Tempo und Fortschritt zu sehen. Schwierige Aufgaben kommen öfter!',tapFact:'Aufgabe antippen oder darüber zeigen',inspectorHelp:'Fortschritt, Durchschnittszeit und schnelle/langsame/falsche Antworten.',setupDescription:'Reihen, Punktegrenzen und Tastatur-Einstellungen wählen.',selectTables:'Reihen auswählen (1 bis 12)',targetTimeHelp:'Richtige Antworten bis zu dieser Zeit erhalten 100 %. Langsamere zählen als Zögern.',minScoreHelp:'Langsame richtige Antworten sinken linear von 100 % auf diesen Wert bei 3× Zielzeit.',allowPhoneKeyboardHelp:'Standardmäßig AUS, damit kein Bildschirmtastatur-Popup Layoutverschiebungen verursacht.',showNumpadHelp:'Große Zifferntastatur. Beide ausschalten für eine minimalistische Ansicht.',showTimerHelp:'Ausblenden, wenn die Bewegung belastet (Zeit wird weiter still erfasst).',soundEffectsHelp:'Sanfte Web-Audio-Töne für schnelle, langsame und falsche Antworten.',resetProgressHelp:'Löscht gespeicherte Fortschritte, Zeiten und Serien.',resetDescription:'Dadurch werden alle Fortschritte, Serien und Zeitangaben gelöscht.',phoneOn:'Telefon-Tastatur: EIN',phoneOff:'Telefon-Tastatur: AUS',feedbackKeyboard:'Antwort eingeben und Fertig / Prüfen tippen!',feedbackDesktop:'Antwort eingeben und Enter drücken!',selectSetup:'Wähle eine Reihe unter Einstellungen!',openSetup:'Öffne ⚙️ Einstellungen und wähle Reihen von 1 bis 12.',noTablesSelected:'Keine Reihen ausgewählt',allTablesRange:'Alle (1–12)',fastAnswer:'Super! Schnelle Antwort! ⚡ 100 %',slowAnswer:'Richtig, aber etwas langsam!',slowAnswerHelp:'In {time}s beantwortet (Ziel: {target}s) — wir üben das bald wieder!',wrongAnswer:'Fast richtig!',wrongHelp:'Du hast {answer} eingegeben. Weiter → oder Enter drücken!',heatmapEmpty:'Wähle mindestens eine Reihe unter Einstellungen.',inactive:' (Reihe nicht gewählt)',masteryLabel:'Fortschritt:',avgTimeLabel:'Ø Zeit:',countsLabel:'Schnell / Langsam / Falsch:',inspectorFact:'{a} × {b} = {product}',tablesRange:'Reihen: {tables}' },
-        es: { appName:'Héroe de las tablas',tagline:'Práctica inteligente con repetición espaciada',practice:'🎯 Practicar',mastery:'📊 Dominio',setup:'⚙️ Ajustes',streak:'Racha',scoreAvg:'Punt. prom.',avgTime:'Tiempo prom.',mastered:'Dominado',check:'Comprobar',next:'Siguiente →',newFact:'Operación nueva',learning:'Aprendiendo',needsPractice:'Necesita práctica',masteredFact:'Dominado',noTables:'Sin tablas',tables:'Tablas',showingAll:'Mostrando: Todas 1–12',showingSelected:'Mostrando: Seleccionadas',unseen:'Sin practicar',slowLearning:'Lento / Aprendiendo',unselected:'Sin seleccionar',masteryMap:'Mapa de dominio (12 × 12)',practiceSetup:'Configuración',allTables:'Todas (1–12)',trickyTables:'6–9 (Difíciles)',clear:'Borrar',targetTime:'Tiempo objetivo (100 %)',minScore:'Puntuación mínima para respuestas lentas',allowPhoneKeyboard:'Permitir teclado del teléfono',showNumpad:'Mostrar teclado numérico',showTimer:'Mostrar barra de tiempo',soundEffects:'Efectos de sonido',resetProgress:'Restablecer todo el progreso',resetProgressButton:'Restablecer progreso',language:'Idioma',languageHelp:'Usa el idioma del navegador de forma predeterminada.',cancel:'Cancelar',yesReset:'Sí, restablecer',resetTitle:'¿Restablecer todo el progreso?',pageTitle:'Héroe de las tablas — Práctica adaptable de multiplicación',mainNavigation:'Navegación principal',sessionStatistics:'Estadísticas de la sesión',numpad:'Teclado numérico integrado',backspace:'Retroceso',submitAnswer:'Enviar respuesta',togglePhoneKeyboard:'Alternar teclado virtual del teléfono',keyboardHint:'Escribe la respuesta y pulsa Intro',feedbackPromptNumpad:'¡Pulsa los números o escribe con el teclado!',masteryDescription:'Toca o pasa el cursor sobre un cuadro para ver velocidad y dominio. ¡Las operaciones difíciles aparecen más!',tapFact:'Toca o pasa el cursor sobre una operación',inspectorHelp:'Porcentaje de dominio, tiempo medio y respuestas rápidas/lentas/incorrectas.',setupDescription:'Elige tablas, umbrales de puntuación y preferencias del teclado.',selectTables:'Seleccionar tablas (1 a 12)',targetTimeHelp:'Las respuestas correctas dentro de este tiempo obtienen 100 %. Las más lentas cuentan como dudas.',minScoreHelp:'Las respuestas lentas bajan linealmente de 100 % hasta este mínimo a 3× el tiempo objetivo.',allowPhoneKeyboardHelp:'Desactivado por defecto para evitar que aparezca el teclado virtual.',showNumpadHelp:'Teclado táctil grande. Desactiva ambos para una vista mínima.',showTimerHelp:'Ocúltala si la barra móvil causa estrés (el tiempo sigue registrándose).',soundEffectsHelp:'Sutiles tonos Web Audio para respuestas rápidas, lentas y fallidas.',resetProgressHelp:'Borra las puntuaciones, tiempos y rachas guardados.',resetDescription:'Esto borrará todas las puntuaciones de dominio, rachas e historial de tiempos.',phoneOn:'Teclado del teléfono: ON',phoneOff:'Teclado del teléfono: OFF',feedbackKeyboard:'¡Escribe la respuesta y pulsa Listo / Comprobar!',feedbackDesktop:'¡Escribe la respuesta y pulsa Intro!',selectSetup:'¡Selecciona una tabla en Ajustes!',openSetup:'Abre ⚙️ Ajustes y elige tablas del 1 al 12.',noTablesSelected:'No hay tablas seleccionadas',allTablesRange:'Todas (1–12)',fastAnswer:'¡Excelente! ¡Respuesta rápida! ⚡ 100 %',slowAnswer:'¡Correcto, pero un poco lento!',slowAnswerHelp:'Respondido en {time}s (Objetivo: {target}s) — ¡Lo practicaremos pronto!',wrongAnswer:'¡Casi!',wrongHelp:'Ingresaste {answer}. Pulsa Siguiente → o Intro para continuar.',heatmapEmpty:'Selecciona al menos una tabla en Ajustes.',inactive:' (Tabla no seleccionada)',masteryLabel:'Dominio:',avgTimeLabel:'Tiempo prom.:',countsLabel:'Rápidas / Lentas / Incorrectas:',inspectorFact:'{a} × {b} = {product}',tablesRange:'Tablas: {tables}' },
+        en: { appName:'Times Table Hero', tagline:'Smart Spaced Repetition Practice', practice:'🎯 Practice', mastery:'📊 Mastery', setup:'⚙️ Setup', streak:'Streak', scoreAvg:'Score Avg', avgTime:'Avg Time', mastered:'Mastered', check:'Check', next:'Next →', newFact:'New Fact', learning:'Learning', needsPractice:'Needs Practice', masteredFact:'Mastered', noTables:'No Tables', tables:'Tables', showingAll:'Showing: All 1–12', showingSelected:'Showing: Selected Only', unseen:'Unseen', slowLearning:'Slow / Learning', unselected:'Unselected', masteryMap:'Mastery Map (12 × 12)', practiceSetup:'Practice Setup', allTables:'All (1–12)', trickyTables:'6–9 (Tricky)', clear:'Clear', targetTime:'Target Time (100% Score)', minScore:'Min Score for Slow Answers', allowPhoneKeyboard:'Allow Phone Keyboard', showNumpad:'Show Built-in Numpad', showTimer:'Show Live Timer Bar', soundEffects:'Sound Effects', resetProgress:'Reset All Progress', resetProgressButton:'Reset Progress', language:'Language', languageHelp:'Uses your browser language by default.', cancel:'Cancel', yesReset:'Yes, Reset', resetTitle:'Reset All Progress?', pageTitle:'Times Table Hero — Adaptive Multiplication Practice', mainNavigation:'Main navigation', sessionStatistics:'Session Statistics', numpad:'Built-in Number Pad', backspace:'Backspace', submitAnswer:'Submit answer', togglePhoneKeyboard:'Toggle Phone Virtual Keyboard', keyboardHint:'Type answer on your keyboard and press Enter', feedbackPromptNumpad:'Tap the numbers below or type on your keyboard!', masteryDescription:'Tap or hover any square to inspect speed and mastery. Struggling facts appear more often!', tapFact:'Tap or hover a fact', inspectorHelp:'Mastery %, average time, and fast/slow/wrong counts appear here.', setupDescription:'Choose multiplication tables, scoring thresholds, and keypad preferences.', selectTables:'Select Tables (1 to 12)', targetTimeHelp:'Correct answers at or under this time score 100%. Slower answers count as a hesitation.', minScoreHelp:'Slow correct answers decay linearly from 100% down to this floor at 3× target time.', allowPhoneKeyboardHelp:'OFF by default so mobile virtual keyboards never pop up or shift the layout.', showNumpadHelp:'Large thumb-friendly on-screen keypad. Turn both off for a minimal desktop keyboard view.', showTimerHelp:'Hide if the moving bar causes stress (response time is still tracked quietly).', soundEffectsHelp:'Gentle synthesized Web Audio chimes for fast, slow, and missed answers.', resetProgressHelp:'Clears all saved mastery scores, timing stats, and streaks to start fresh.', resetDescription:'This will erase all mastery scores, streaks, and timing history so you can start completely fresh.', phoneOn:'Phone Keyboard: ON', phoneOff:'Phone Keyboard: OFF', feedbackKeyboard:'Type your answer and tap Done / Check!', feedbackDesktop:'Type your answer on your keyboard and press Enter!', selectSetup:'Select a table in Setup!', openSetup:'Open ⚙️ Setup to pick tables from 1 to 12.', noTablesSelected:'No tables selected', allTablesRange:'All (1–12)', fastAnswer:'Awesome! Fast Answer! ⚡ 100%', slowAnswer:'Correct, but a bit slow!', slowAnswerHelp:'Answered in {time}s (Target: {target}s) — We’ll practice this again soon!', wrongAnswer:'Not this time — keep practicing!', wrongHelp:'You entered {answer}. Tap Next → or press Enter to continue!', heatmapEmpty:'Select at least one table in Setup to view selected rows.', inactive:' (Inactive table)', masteryLabel:'Mastery:', avgTimeLabel:'Avg Time:', countsLabel:'Fast / Slow / Wrong:', noSelectionText:'—', inspectorFact:'{a} × {b} = {product}', tablesRange:'Tables: {tables}' },
+        fr: { appName:'Héros des tables',tagline:'Pratique adaptative par répétition espacée',practice:'🎯 S’entraîner',mastery:'📊 Maîtrise',setup:'⚙️ Réglages',streak:'Série',scoreAvg:'Score moy.',avgTime:'Temps moy.',mastered:'Maîtrisé',check:'Vérifier',next:'Suivant →',newFact:'Nouvelle opération',learning:'En apprentissage',needsPractice:'À revoir',masteredFact:'Maîtrisé',noTables:'Aucune table',tables:'Tables',showingAll:'Affichage : Tout 1–12',showingSelected:'Affichage : Sélection',unseen:'Jamais vu',slowLearning:'Lent / Apprentissage',unselected:'Non sélectionné',masteryMap:'Carte de maîtrise (12 × 12)',practiceSetup:'Configuration',allTables:'Tout (1–12)',trickyTables:'6–9 (Difficile)',clear:'Effacer',targetTime:'Temps cible (score 100 %)',minScore:'Score minimum pour les réponses lentes',allowPhoneKeyboard:'Clavier du téléphone',showNumpad:'Afficher le pavé numérique',showTimer:'Afficher le chronomètre',soundEffects:'Effets sonores',resetProgress:'Réinitialiser toute la progression',resetProgressButton:'Réinitialiser',language:'Langue',languageHelp:'Utilise la langue du navigateur par défaut.',cancel:'Annuler',yesReset:'Oui, réinitialiser',resetTitle:'Réinitialiser toute la progression ?',pageTitle:'Héros des tables — Pratique adaptative des multiplications',mainNavigation:'Navigation principale',sessionStatistics:'Statistiques de la session',numpad:'Pavé numérique intégré',backspace:'Retour arrière',submitAnswer:'Valider la réponse',togglePhoneKeyboard:'Afficher ou masquer le clavier du téléphone',keyboardHint:'Tapez la réponse au clavier puis appuyez sur Entrée',feedbackPromptNumpad:'Touchez les chiffres ou tapez au clavier !',masteryDescription:'Touchez ou survolez un carré pour voir vitesse et maîtrise. Les opérations difficiles apparaissent plus souvent !',tapFact:'Touchez ou survolez une opération',inspectorHelp:'Maîtrise, temps moyen et nombres de réponses rapides/lentes/fausses.',setupDescription:'Choisissez les tables, les seuils de score et les préférences du clavier.',selectTables:'Choisir les tables (1 à 12)',targetTimeHelp:'Une réponse correcte dans ce délai obtient 100 %. Les réponses plus lentes comptent comme hésitations.',minScoreHelp:'Les bonnes réponses lentes décroissent de 100 % jusqu’à ce minimum à 3× le temps cible.',allowPhoneKeyboardHelp:'Désactivé par défaut pour éviter l’ouverture du clavier et les décalages.',showNumpadHelp:'Grand pavé tactile. Désactivez les deux pour une vue clavier minimaliste.',showTimerHelp:'Masquer si la barre mobile crée du stress (le temps reste enregistré).',soundEffectsHelp:'Jolis sons synthétiques pour les réponses rapides, lentes ou fausses.',resetProgressHelp:'Efface les scores, les temps et les séries enregistrés.',resetDescription:'Cela effacera tous les scores de maîtrise, les séries et l’historique des temps.',phoneOn:'Clavier du téléphone : ON',phoneOff:'Clavier du téléphone : OFF',feedbackKeyboard:'Tapez votre réponse puis touchez Terminé / Vérifier !',feedbackDesktop:'Tapez votre réponse au clavier puis appuyez sur Entrée !',selectSetup:'Choisissez une table dans Réglages !',openSetup:'Ouvrez ⚙️ Réglages pour choisir les tables de 1 à 12.',noTablesSelected:'Aucune table sélectionnée',allTablesRange:'Tout (1–12)',fastAnswer:'Bravo ! Réponse rapide ! ⚡ 100 %',slowAnswer:'Correct, mais un peu lent !',slowAnswerHelp:'Réponse en {time} s (cible : {target} s) — nous reviendrons bientôt dessus !',wrongAnswer:'Pas cette fois — continue à t’entraîner !',wrongHelp:'Vous avez entré {answer}. Touchez Suivant → ou appuyez sur Entrée !',heatmapEmpty:'Sélectionnez au moins une table dans Réglages pour afficher les lignes.',inactive:' (Table inactive)',masteryLabel:'Maîtrise :',avgTimeLabel:'Temps moy. :',countsLabel:'Rapide / Lent / Faux :',inspectorFact:'{a} × {b} = {product}',tablesRange:'Tables : {tables}' },
+        de: { appName:'Einmaleins-Held',tagline:'Smartes Üben mit zeitlich abgestuften Wiederholungen',practice:'🎯 Üben',mastery:'📊 Fortschritt',setup:'⚙️ Einstellungen',streak:'Serie',scoreAvg:'Ø Punkte',avgTime:'Ø Zeit',mastered:'Gemeistert',check:'Prüfen',next:'Weiter →',newFact:'Neue Aufgabe',learning:'Wird gelernt',needsPractice:'Braucht Übung',masteredFact:'Gemeistert',noTables:'Keine Reihen',tables:'Reihen',showingAll:'Anzeige: Alle 1–12',showingSelected:'Anzeige: Auswahl',unseen:'Ungesehen',slowLearning:'Langsam / Lernen',unselected:'Nicht gewählt',masteryMap:'Fortschrittskarte (12 × 12)',practiceSetup:'Übung einrichten',allTables:'Alle (1–12)',trickyTables:'6–9 (Knifflig)',clear:'Leeren',targetTime:'Zielzeit (100 % Punkte)',minScore:'Mindestpunkte bei langsamen Antworten',allowPhoneKeyboard:'Telefon-Tastatur erlauben',showNumpad:'Zifferntastatur anzeigen',showTimer:'Zeitleiste anzeigen',soundEffects:'Klangeffekte',resetProgress:'Gesamten Fortschritt zurücksetzen',resetProgressButton:'Fortschritt zurücksetzen',language:'Sprache',languageHelp:'Verwendet standardmäßig die Browsersprache.',cancel:'Abbrechen',yesReset:'Ja, zurücksetzen',resetTitle:'Gesamten Fortschritt zurücksetzen?',pageTitle:'Einmaleins-Held — Adaptives Multiplikationstraining',mainNavigation:'Hauptnavigation',sessionStatistics:'Sitzungsstatistik',numpad:'Eingebaute Zifferntastatur',backspace:'Rücktaste',submitAnswer:'Antwort senden',togglePhoneKeyboard:'Telefon-Tastatur umschalten',keyboardHint:'Antwort eingeben und Enter drücken',feedbackPromptNumpad:'Ziffern antippen oder Tastatur benutzen!',masteryDescription:'Auf ein Feld tippen oder zeigen, um Tempo und Fortschritt zu sehen. Schwierige Aufgaben kommen öfter!',tapFact:'Aufgabe antippen oder darüber zeigen',inspectorHelp:'Fortschritt, Durchschnittszeit und schnelle/langsame/falsche Antworten.',setupDescription:'Reihen, Punktegrenzen und Tastatur-Einstellungen wählen.',selectTables:'Reihen auswählen (1 bis 12)',targetTimeHelp:'Richtige Antworten bis zu dieser Zeit erhalten 100 %. Langsamere zählen als Zögern.',minScoreHelp:'Langsame richtige Antworten sinken linear von 100 % auf diesen Wert bei 3× Zielzeit.',allowPhoneKeyboardHelp:'Standardmäßig AUS, damit kein Bildschirmtastatur-Popup Layoutverschiebungen verursacht.',showNumpadHelp:'Große Zifferntastatur. Beide ausschalten für eine minimalistische Ansicht.',showTimerHelp:'Ausblenden, wenn die Bewegung belastet (Zeit wird weiter still erfasst).',soundEffectsHelp:'Sanfte Web-Audio-Töne für schnelle, langsame und falsche Antworten.',resetProgressHelp:'Löscht gespeicherte Fortschritte, Zeiten und Serien.',resetDescription:'Dadurch werden alle Fortschritte, Serien und Zeitangaben gelöscht.',phoneOn:'Telefon-Tastatur: EIN',phoneOff:'Telefon-Tastatur: AUS',feedbackKeyboard:'Antwort eingeben und Fertig / Prüfen tippen!',feedbackDesktop:'Antwort eingeben und Enter drücken!',selectSetup:'Wähle eine Reihe unter Einstellungen!',openSetup:'Öffne ⚙️ Einstellungen und wähle Reihen von 1 bis 12.',noTablesSelected:'Keine Reihen ausgewählt',allTablesRange:'Alle (1–12)',fastAnswer:'Super! Schnelle Antwort! ⚡ 100 %',slowAnswer:'Richtig, aber etwas langsam!',slowAnswerHelp:'In {time}s beantwortet (Ziel: {target}s) — wir üben das bald wieder!',wrongAnswer:'Diesmal nicht — weiter üben!',wrongHelp:'Du hast {answer} eingegeben. Weiter → oder Enter drücken!',heatmapEmpty:'Wähle mindestens eine Reihe unter Einstellungen.',inactive:' (Reihe nicht gewählt)',masteryLabel:'Fortschritt:',avgTimeLabel:'Ø Zeit:',countsLabel:'Schnell / Langsam / Falsch:',inspectorFact:'{a} × {b} = {product}',tablesRange:'Reihen: {tables}' },
+        es: { appName:'Héroe de las tablas',tagline:'Práctica inteligente con repetición espaciada',practice:'🎯 Practicar',mastery:'📊 Dominio',setup:'⚙️ Ajustes',streak:'Racha',scoreAvg:'Punt. prom.',avgTime:'Tiempo prom.',mastered:'Dominado',check:'Comprobar',next:'Siguiente →',newFact:'Operación nueva',learning:'Aprendiendo',needsPractice:'Necesita práctica',masteredFact:'Dominado',noTables:'Sin tablas',tables:'Tablas',showingAll:'Mostrando: Todas 1–12',showingSelected:'Mostrando: Seleccionadas',unseen:'Sin practicar',slowLearning:'Lento / Aprendiendo',unselected:'Sin seleccionar',masteryMap:'Mapa de dominio (12 × 12)',practiceSetup:'Configuración',allTables:'Todas (1–12)',trickyTables:'6–9 (Difíciles)',clear:'Borrar',targetTime:'Tiempo objetivo (100 %)',minScore:'Puntuación mínima para respuestas lentas',allowPhoneKeyboard:'Permitir teclado del teléfono',showNumpad:'Mostrar teclado numérico',showTimer:'Mostrar barra de tiempo',soundEffects:'Efectos de sonido',resetProgress:'Restablecer todo el progreso',resetProgressButton:'Restablecer progreso',language:'Idioma',languageHelp:'Usa el idioma del navegador de forma predeterminada.',cancel:'Cancelar',yesReset:'Sí, restablecer',resetTitle:'¿Restablecer todo el progreso?',pageTitle:'Héroe de las tablas — Práctica adaptable de multiplicación',mainNavigation:'Navegación principal',sessionStatistics:'Estadísticas de la sesión',numpad:'Teclado numérico integrado',backspace:'Retroceso',submitAnswer:'Enviar respuesta',togglePhoneKeyboard:'Alternar teclado virtual del teléfono',keyboardHint:'Escribe la respuesta y pulsa Intro',feedbackPromptNumpad:'¡Pulsa los números o escribe con el teclado!',masteryDescription:'Toca o pasa el cursor sobre un cuadro para ver velocidad y dominio. ¡Las operaciones difíciles aparecen más!',tapFact:'Toca o pasa el cursor sobre una operación',inspectorHelp:'Porcentaje de dominio, tiempo medio y respuestas rápidas/lentas/incorrectas.',setupDescription:'Elige tablas, umbrales de puntuación y preferencias del teclado.',selectTables:'Seleccionar tablas (1 a 12)',targetTimeHelp:'Las respuestas correctas dentro de este tiempo obtienen 100 %. Las más lentas cuentan como dudas.',minScoreHelp:'Las respuestas lentas bajan linealmente de 100 % hasta este mínimo a 3× el tiempo objetivo.',allowPhoneKeyboardHelp:'Desactivado por defecto para evitar que aparezca el teclado virtual.',showNumpadHelp:'Teclado táctil grande. Desactiva ambos para una vista mínima.',showTimerHelp:'Ocúltala si la barra móvil causa estrés (el tiempo sigue registrándose).',soundEffectsHelp:'Sutiles tonos Web Audio para respuestas rápidas, lentas y fallidas.',resetProgressHelp:'Borra las puntuaciones, tiempos y rachas guardados.',resetDescription:'Esto borrará todas las puntuaciones de dominio, rachas e historial de tiempos.',phoneOn:'Teclado del teléfono: ON',phoneOff:'Teclado del teléfono: OFF',feedbackKeyboard:'¡Escribe la respuesta y pulsa Listo / Comprobar!',feedbackDesktop:'¡Escribe la respuesta y pulsa Intro!',selectSetup:'¡Selecciona una tabla en Ajustes!',openSetup:'Abre ⚙️ Ajustes y elige tablas del 1 al 12.',noTablesSelected:'No hay tablas seleccionadas',allTablesRange:'Todas (1–12)',fastAnswer:'¡Excelente! ¡Respuesta rápida! ⚡ 100 %',slowAnswer:'¡Correcto, pero un poco lento!',slowAnswerHelp:'Respondido en {time}s (Objetivo: {target}s) — ¡Lo practicaremos pronto!',wrongAnswer:'¡Esta vez no — sigue practicando!',wrongHelp:'Ingresaste {answer}. Pulsa Siguiente → o Intro para continuar.',heatmapEmpty:'Selecciona al menos una tabla en Ajustes.',inactive:' (Tabla no seleccionada)',masteryLabel:'Dominio:',avgTimeLabel:'Tiempo prom.:',countsLabel:'Rápidas / Lentas / Incorrectas:',inspectorFact:'{a} × {b} = {product}',tablesRange:'Tablas: {tables}' },
 
-        zh: { appName:'九九英雄',tagline:'智能间隔重复练习',practice:'🎯 练习',mastery:'📊 熟练度',setup:'⚙️ 设置',streak:'连胜',scoreAvg:'平均分',avgTime:'平均时间',mastered:'已掌握',check:'检查',next:'下一题 →',newFact:'新题',learning:'学习中',needsPractice:'需要练习',masteredFact:'已掌握',noTables:'未选择乘数表',tables:'乘数表',showingAll:'显示：全部 1–12',showingSelected:'显示：已选择',unseen:'未练习',slowLearning:'慢速 / 学习中',unselected:'未选择',masteryMap:'熟练度地图（12 × 12）',practiceSetup:'练习设置',allTables:'全部（1–12）',trickyTables:'6–9（较难）',clear:'清除',targetTime:'目标时间（100%）',minScore:'慢速答案最低分',allowPhoneKeyboard:'允许手机键盘',showNumpad:'显示内置数字键盘',showTimer:'显示计时条',soundEffects:'音效',resetProgress:'重置全部进度',resetProgressButton:'重置进度',language:'语言',languageHelp:'默认使用浏览器语言。',cancel:'取消',yesReset:'是，重置',resetTitle:'重置全部进度？',pageTitle:'九九英雄 — 自适应乘法练习',phoneOn:'手机键盘：开',phoneOff:'手机键盘：关',feedbackPromptNumpad:'点击下方数字或使用键盘输入！',feedbackKeyboard:'输入答案并点击完成 / 检查！',feedbackDesktop:'在键盘上输入答案并按 Enter！',selectSetup:'请在设置中选择乘数表！',openSetup:'打开 ⚙️ 设置，选择 1 至 12 的乘数表。',noTablesSelected:'未选择乘数表',allTablesRange:'全部（1–12）',fastAnswer:'太棒了！快速回答！⚡ 100%',slowAnswer:'答对了，但有点慢！',slowAnswerHelp:'用时 {time} 秒（目标：{target} 秒）— 稍后会再次练习！',wrongAnswer:'差一点！',wrongHelp:'你输入了 {answer}。点击下一题或按 Enter 继续！',heatmapEmpty:'请在设置中至少选择一个乘数表。',inactive:'（未选择）',masteryLabel:'熟练度：',avgTimeLabel:'平均时间：',countsLabel:'快速 / 慢速 / 错误：',tablesRange:'乘数表：{tables}' },
-        hi: { appName:'टाइम्स टेबल हीरो',tagline:'स्मार्ट स्पेस्ड रिपेटिशन अभ्यास',practice:'🎯 अभ्यास',mastery:'📊 महारत',setup:'⚙️ सेटअप',streak:'लगातार सही',scoreAvg:'औसत अंक',avgTime:'औसत समय',mastered:'महारत हासिल',check:'जाँचें',next:'अगला →',newFact:'नया सवाल',learning:'सीख रहे हैं',needsPractice:'अभ्यास चाहिए',masteredFact:'महारत हासिल',noTables:'कोई टेबल नहीं',tables:'टेबल',showingAll:'दिखाया जा रहा: सभी 1–12',showingSelected:'दिखाया जा रहा: चयनित',unseen:'अभ्यास नहीं हुआ',slowLearning:'धीमा / सीख रहे हैं',unselected:'अचयनित',masteryMap:'महारत नक्शा (12 × 12)',practiceSetup:'अभ्यास सेटअप',allTables:'सभी (1–12)',trickyTables:'6–9 (कठिन)',clear:'साफ़ करें',targetTime:'लक्ष्य समय (100% अंक)',minScore:'धीमे उत्तर का न्यूनतम अंक',allowPhoneKeyboard:'फ़ोन कीबोर्ड अनुमति',showNumpad:'अंतर्निर्मित नंपैड दिखाएं',showTimer:'लाइव टाइमर दिखाएं',soundEffects:'ध्वनि प्रभाव',resetProgress:'सारी प्रगति रीसेट करें',resetProgressButton:'प्रगति रीसेट करें',language:'भाषा',languageHelp:'डिफ़ॉल्ट रूप से ब्राउज़र की भाषा उपयोग करता है।',cancel:'रद्द करें',yesReset:'हाँ, रीसेट करें',resetTitle:'सारी प्रगति रीसेट करें?',pageTitle:'टाइम्स टेबल हीरो — अनुकूल गुणा अभ्यास',phoneOn:'फ़ोन कीबोर्ड: चालू',phoneOff:'फ़ोन कीबोर्ड: बंद',feedbackPromptNumpad:'नीचे के अंक दबाएं या कीबोर्ड से लिखें!',feedbackKeyboard:'उत्तर लिखें और Done / Check दबाएं!',feedbackDesktop:'उत्तर लिखें और Enter दबाएं!',selectSetup:'सेटअप में एक टेबल चुनें!',openSetup:'⚙️ सेटअप खोलकर 1 से 12 तक टेबल चुनें।',noTablesSelected:'कोई टेबल चयनित नहीं',allTablesRange:'सभी (1–12)',fastAnswer:'बहुत बढ़िया! तेज़ उत्तर! ⚡ 100%',slowAnswer:'सही, लेकिन थोड़ा धीमा!',slowAnswerHelp:'{time} सेकंड में जवाब दिया (लक्ष्य: {target} सेकंड) — जल्द फिर अभ्यास होगा!',wrongAnswer:'लगभग सही!',wrongHelp:'आपने {answer} लिखा। अगला या Enter दबाएं!',heatmapEmpty:'सेटअप में कम से कम एक टेबल चुनें।',inactive:' (अचयनित टेबल)',masteryLabel:'महारत:',avgTimeLabel:'औसत समय:',countsLabel:'तेज़ / धीमा / गलत:',tablesRange:'टेबल: {tables}' },
-        ar: { appName:'بطل جدول الضرب',tagline:'تدريب ذكي بتكرار متباعد',practice:'🎯 تمرين',mastery:'📊 الإتقان',setup:'⚙️ الإعدادات',streak:'سلسلة صحيحة',scoreAvg:'متوسط الدرجة',avgTime:'متوسط الوقت',mastered:'مُتقن',check:'تحقق',next:'التالي ←',newFact:'مسألة جديدة',learning:'قيد التعلم',needsPractice:'يحتاج تمرينًا',masteredFact:'مُتقن',noTables:'لا جداول',tables:'الجداول',showingAll:'عرض: الكل 1–12',showingSelected:'عرض: المحدد',unseen:'غير مجرب',slowLearning:'بطيء / قيد التعلم',unselected:'غير محدد',masteryMap:'خريطة الإتقان (12 × 12)',practiceSetup:'إعداد التمرين',allTables:'الكل (1–12)',trickyTables:'6–9 (صعبة)',clear:'مسح',targetTime:'الوقت المستهدف (100٪)',minScore:'أدنى درجة للإجابة البطيئة',allowPhoneKeyboard:'السماح بلوحة هاتف',showNumpad:'إظهار لوحة الأرقام',showTimer:'إظهار شريط الوقت',soundEffects:'المؤثرات الصوتية',resetProgress:'إعادة تعيين كل التقدم',resetProgressButton:'إعادة تعيين التقدم',language:'اللغة',languageHelp:'تُستخدم لغة المتصفح افتراضيًا.',cancel:'إلغاء',yesReset:'نعم، إعادة تعيين',resetTitle:'إعادة تعيين كل التقدم؟',pageTitle:'بطل جدول الضرب — تمرين ضرب متكيف',phoneOn:'لوحة الهاتف: تشغيل',phoneOff:'لوحة الهاتف: إيقاف',feedbackPromptNumpad:'اضغط الأرقام أو اكتب بلوحة المفاتيح!',feedbackKeyboard:'اكتب الإجابة واضغط تم / تحقق!',feedbackDesktop:'اكتب الإجابة واضغط Enter!',selectSetup:'اختر جدولًا من الإعدادات!',openSetup:'افتح ⚙️ الإعدادات واختر الجداول من 1 إلى 12.',noTablesSelected:'لم تُحدّد جداول',allTablesRange:'الكل (1–12)',fastAnswer:'رائع! إجابة سريعة! ⚡ 100٪',slowAnswer:'صحيح، لكن ببطء!',slowAnswerHelp:'أجبت خلال {time} ثوان (الهدف: {target}) — سنعود إليها قريبًا!',wrongAnswer:'قريبًا!',wrongHelp:'أدخلت {answer}. اضغط التالي أو Enter للمتابعة!',heatmapEmpty:'اختر جدولًا واحدًا على الأقل من الإعدادات.',inactive:' (جدول غير محدد)',masteryLabel:'الإتقان:',avgTimeLabel:'متوسط الوقت:',countsLabel:'سريع / بطيء / خطأ:',tablesRange:'الجداول: {tables}' },
-        pt: { appName:'Herói da Tabuada',tagline:'Prática inteligente com repetição espaçada',practice:'🎯 Praticar',mastery:'📊 Domínio',setup:'⚙️ Configuração',streak:'Sequência',scoreAvg:'Média',avgTime:'Tempo médio',mastered:'Dominado',check:'Verificar',next:'Próxima →',newFact:'Novo fato',learning:'Aprendendo',needsPractice:'Precisa praticar',masteredFact:'Dominado',noTables:'Sem tabuadas',tables:'Tabuadas',showingAll:'Mostrando: Todas 1–12',showingSelected:'Mostrando: Selecionadas',unseen:'Não vista',slowLearning:'Lento / Aprendendo',unselected:'Não selecionada',masteryMap:'Mapa de domínio (12 × 12)',practiceSetup:'Configuração de prática',allTables:'Todas (1–12)',trickyTables:'6–9 (Difíceis)',clear:'Limpar',targetTime:'Tempo-alvo (100% de pontuação)',minScore:'Pontuação mínima para respostas lentas',allowPhoneKeyboard:'Permitir teclado do telefone',showNumpad:'Mostrar teclado numérico',showTimer:'Mostrar barra de tempo',soundEffects:'Efeitos sonoros',resetProgress:'Redefinir todo o progresso',resetProgressButton:'Redefinir progresso',language:'Idioma',languageHelp:'Usa o idioma do navegador por padrão.',cancel:'Cancelar',yesReset:'Sim, redefinir',resetTitle:'Redefinir todo o progresso?',pageTitle:'Herói da Tabuada — Prática adaptável de multiplicação',phoneOn:'Teclado do telefone: ON',phoneOff:'Teclado do telefone: OFF',feedbackPromptNumpad:'Toque nos números ou use o teclado!',feedbackKeyboard:'Digite a resposta e toque em Concluir / Verificar!',feedbackDesktop:'Digite a resposta e pressione Enter!',selectSetup:'Selecione uma tabuada em Configuração!',openSetup:'Abra ⚙️ Configuração e escolha as tabuadas de 1 a 12.',noTablesSelected:'Nenhuma tabuada selecionada',allTablesRange:'Todas (1–12)',fastAnswer:'Excelente! Resposta rápida! ⚡ 100%',slowAnswer:'Correto, mas um pouco lento!',slowAnswerHelp:'Respondido em {time}s (alvo: {target}s) — vamos praticar novamente!',wrongAnswer:'Quase!',wrongHelp:'Você digitou {answer}. Toque em Próxima ou pressione Enter!',heatmapEmpty:'Selecione pelo menos uma tabuada em Configuração.',inactive:' (Tabuada não selecionada)',masteryLabel:'Domínio:',avgTimeLabel:'Tempo médio:',countsLabel:'Rápido / Lento / Erro:',tablesRange:'Tabuadas: {tables}' },
-        ru: { appName:'Герой таблицы умножения',tagline:'Умная практика с интервальными повторениями',practice:'🎯 Тренировка',mastery:'📊 Освоение',setup:'⚙️ Настройки',streak:'Серия',scoreAvg:'Средний балл',avgTime:'Среднее время',mastered:'Освоено',check:'Проверить',next:'Далее →',newFact:'Новый пример',learning:'Изучается',needsPractice:'Нужно потренировать',masteredFact:'Освоено',noTables:'Таблицы не выбраны',tables:'Таблицы',showingAll:'Показано: все 1–12',showingSelected:'Показано: выбранные',unseen:'Неизучено',slowLearning:'Медленно / изучается',unselected:'Не выбрано',masteryMap:'Карта освоения (12 × 12)',practiceSetup:'Настройка практики',allTables:'Все (1–12)',trickyTables:'6–9 (сложные)',clear:'Очистить',targetTime:'Целевое время (100%)',minScore:'Минимум баллов за медленный ответ',allowPhoneKeyboard:'Разрешить клавиатуру телефона',showNumpad:'Показать цифровую клавиатуру',showTimer:'Показать шкалу времени',soundEffects:'Звуковые эффекты',resetProgress:'Сбросить весь прогресс',resetProgressButton:'Сбросить прогресс',language:'Язык',languageHelp:'По умолчанию используется язык браузера.',cancel:'Отмена',yesReset:'Да, сбросить',resetTitle:'Сбросить весь прогресс?',pageTitle:'Герой таблицы умножения — адаптивная практика',phoneOn:'Клавиатура телефона: вкл.',phoneOff:'Клавиатура телефона: выкл.',feedbackPromptNumpad:'Нажимайте цифры или печатайте на клавиатуре!',feedbackKeyboard:'Введите ответ и нажмите Готово / Проверить!',feedbackDesktop:'Введите ответ и нажмите Enter!',selectSetup:'Выберите таблицу в настройках!',openSetup:'Откройте ⚙️ Настройки и выберите таблицы с 1 по 12.',noTablesSelected:'Таблицы не выбраны',allTablesRange:'Все (1–12)',fastAnswer:'Отлично! Быстрый ответ! ⚡ 100%',slowAnswer:'Верно, но немного медленно!',slowAnswerHelp:'Ответ за {time} с (цель: {target} с) — скоро потренируем ещё раз!',wrongAnswer:'Почти!',wrongHelp:'Вы ввели {answer}. Нажмите Далее или Enter!',heatmapEmpty:'Выберите хотя бы одну таблицу в настройках.',inactive:' (таблица не выбрана)',masteryLabel:'Освоение:',avgTimeLabel:'Среднее время:',countsLabel:'Быстро / Медленно / Ошибки:',tablesRange:'Таблицы: {tables}' },
-        ja: { appName:'九九ヒーロー',tagline:'スマートな間隔反復練習',practice:'🎯 練習',mastery:'📊 習熟度',setup:'⚙️ 設定',streak:'連続正解',scoreAvg:'平均点',avgTime:'平均時間',mastered:'習得済み',check:'確認',next:'次へ →',newFact:'新しい問題',learning:'学習中',needsPractice:'要練習',masteredFact:'習得済み',noTables:'段が未選択',tables:'段',showingAll:'表示：全て 1–12',showingSelected:'表示：選択中',unseen:'未練習',slowLearning:'遅い／学習中',unselected:'未選択',masteryMap:'習熟度マップ（12 × 12）',practiceSetup:'練習の設定',allTables:'全て（1–12）',trickyTables:'6–9（難しい）',clear:'クリア',targetTime:'目標時間（100%）',minScore:'遅い回答の最低点',allowPhoneKeyboard:'スマホキーボードを許可',showNumpad:'内蔵テンキーを表示',showTimer:'タイマーを表示',soundEffects:'効果音',resetProgress:'進行状況をすべてリセット',resetProgressButton:'進行状況をリセット',language:'言語',languageHelp:'既定ではブラウザの言語を使用します。',cancel:'キャンセル',yesReset:'はい、リセット',resetTitle:'進行状況をすべてリセットしますか？',pageTitle:'九九ヒーロー — 適応型かけ算練習',phoneOn:'スマホキーボード：オン',phoneOff:'スマホキーボード：オフ',feedbackPromptNumpad:'下の数字を押すかキーボードで入力！',feedbackKeyboard:'答えを入力して完了／確認を押してください！',feedbackDesktop:'答えを入力してEnterキーを押してください！',selectSetup:'設定で段を選択してください！',openSetup:'⚙️ 設定を開き、1〜12の段を選択してください。',noTablesSelected:'段が選択されていません',allTablesRange:'全て（1–12）',fastAnswer:'すばらしい！高速回答！⚡ 100%',slowAnswer:'正解、でも少し時間がかかりました！',slowAnswerHelp:'{time}秒で回答（目標：{target}秒）— またすぐ練習します！',wrongAnswer:'惜しい！',wrongHelp:'入力は{answer}でした。次へ／Enterで続行！',heatmapEmpty:'設定で1つ以上の段を選択してください。',inactive:'（未選択）',masteryLabel:'習熟度：',avgTimeLabel:'平均時間：',countsLabel:'高速／低速／誤答：',tablesRange:'段：{tables}' },
-        ko: { appName:'구구단 영웅',tagline:'간격 반복 스마트 연습',practice:'🎯 연습',mastery:'📊 숙련도',setup:'⚙️ 설정',streak:'연속 정답',scoreAvg:'평균 점수',avgTime:'평균 시간',mastered:'마스터',check:'확인',next:'다음 →',newFact:'새 문제',learning:'학습 중',needsPractice:'더 연습 필요',masteredFact:'마스터',noTables:'단 선택 없음',tables:'단',showingAll:'표시: 전체 1–12',showingSelected:'표시: 선택 항목',unseen:'미연습',slowLearning:'느림 / 학습 중',unselected:'선택 안 됨',masteryMap:'숙련도 지도 (12 × 12)',practiceSetup:'연습 설정',allTables:'전체 (1–12)',trickyTables:'6–9 (어려움)',clear:'지우기',targetTime:'목표 시간 (100점)',minScore:'느린 답 최소 점수',allowPhoneKeyboard:'휴대폰 키보드 허용',showNumpad:'내장 숫자 키패드 표시',showTimer:'타이머 막대 표시',soundEffects:'효과음',resetProgress:'모든 진행 기록 초기화',resetProgressButton:'진행 기록 초기화',language:'언어',languageHelp:'기본적으로 브라우저 언어를 사용합니다.',cancel:'취소',yesReset:'예, 초기화',resetTitle:'모든 진행 기록을 초기화할까요?',pageTitle:'구구단 영웅 — 적응형 곱셈 연습',phoneOn:'휴대폰 키보드: 켜짐',phoneOff:'휴대폰 키보드: 꺼짐',feedbackPromptNumpad:'아래 숫자를 누르거나 키보드로 입력하세요!',feedbackKeyboard:'답을 입력하고 완료 / 확인을 누르세요!',feedbackDesktop:'답을 입력하고 Enter를 누르세요!',selectSetup:'설정에서 단을 선택하세요!',openSetup:'⚙️ 설정을 열고 1~12단을 선택하세요.',noTablesSelected:'선택한 단 없음',allTablesRange:'전체 (1–12)',fastAnswer:'훌륭해요! 빠른 정답! ⚡ 100%',slowAnswer:'정답, 하지만 조금 느렸어요!',slowAnswerHelp:'답변 시간 {time}초(목표 {target}초) — 곧 다시 연습합니다!',wrongAnswer:'아쉽네요!',wrongHelp:'입력한 답은 {answer}입니다. 다음 또는 Enter를 누르세요!',heatmapEmpty:'설정에서 단 하나 이상을 선택하세요.',inactive:' (선택되지 않은 단)',masteryLabel:'숙련도:',avgTimeLabel:'평균 시간:',countsLabel:'빠름 / 느림 / 오답:',tablesRange:'단: {tables}' },
-        it: { appName:'Eroe delle tabelline',tagline:'Pratica intelligente con ripetizione dilazionata',practice:'🎯 Allenati',mastery:'📊 Padronanza',setup:'⚙️ Impostazioni',streak:'Serie',scoreAvg:'Media punti',avgTime:'Tempo medio',mastered:'Padroneggiata',check:'Controlla',next:'Avanti →',newFact:'Nuovo quesito',learning:'In apprendimento',needsPractice:'Da ripassare',masteredFact:'Padroneggiata',noTables:'Nessuna tabellina',tables:'Tabelline',showingAll:'Mostra: Tutte 1–12',showingSelected:'Mostra: Selezionate',unseen:'Mai vista',slowLearning:'Lento / In apprendimento',unselected:'Non selezionata',masteryMap:'Mappa della padronanza (12 × 12)',practiceSetup:'Configurazione pratica',allTables:'Tutte (1–12)',trickyTables:'6–9 (Difficili)',clear:'Cancella',targetTime:'Tempo obiettivo (100%)',minScore:'Punteggio minimo per risposte lente',allowPhoneKeyboard:'Consenti tastiera telefono',showNumpad:'Mostra tastierino numerico',showTimer:'Mostra barra tempo',soundEffects:'Effetti sonori',resetProgress:'Reimposta tutti i progressi',resetProgressButton:'Reimposta progressi',language:'Lingua',languageHelp:'Usa la lingua del browser per impostazione predefinita.',cancel:'Annulla',yesReset:'Sì, reimposta',resetTitle:'Reimpostare tutti i progressi?',pageTitle:'Eroe delle tabelline — Pratica adattiva delle moltiplicazioni',phoneOn:'Tastiera telefono: ON',phoneOff:'Tastiera telefono: OFF',feedbackPromptNumpad:'Tocca i numeri o usa la tastiera!',feedbackKeyboard:'Digita la risposta e tocca Fatto / Controlla!',feedbackDesktop:'Digita la risposta e premi Invio!',selectSetup:'Seleziona una tabellina in Impostazioni!',openSetup:'Apri ⚙️ Impostazioni e scegli le tabelline da 1 a 12.',noTablesSelected:'Nessuna tabellina selezionata',allTablesRange:'Tutte (1–12)',fastAnswer:'Fantastico! Risposta veloce! ⚡ 100%',slowAnswer:'Corretto, ma un po’ lento!',slowAnswerHelp:'Risposta in {time}s (Obiettivo: {target}s) — torneremo presto su questa!',wrongAnswer:'Quasi!',wrongHelp:'Hai inserito {answer}. Tocca Avanti o premi Invio!',heatmapEmpty:'Seleziona almeno una tabellina in Impostazioni.',inactive:' (Tabellina non selezionata)',masteryLabel:'Padronanza:',avgTimeLabel:'Tempo medio:',countsLabel:'Veloce / Lento / Sbagliato:',tablesRange:'Tabelline: {tables}' },
-        tr: { appName:'Çarpım Tablosu Kahramanı',tagline:'Akıllı aralıklı tekrar pratiği',practice:'🎯 Alıştır',mastery:'📊 Ustalık',setup:'⚙️ Ayarlar',streak:'Seri',scoreAvg:'Ort. puan',avgTime:'Ort. süre',mastered:'Ustalaşıldı',check:'Kontrol et',next:'Sonraki →',newFact:'Yeni işlem',learning:'Öğreniliyor',needsPractice:'Pratik gerekli',masteredFact:'Ustalaşıldı',noTables:'Tablo seçilmedi',tables:'Tablolar',showingAll:'Gösterilen: Tümü 1–12',showingSelected:'Gösterilen: Seçilenler',unseen:'Görülmedi',slowLearning:'Yavaş / Öğreniliyor',unselected:'Seçilmedi',masteryMap:'Ustalık Haritası (12 × 12)',practiceSetup:'Pratik Ayarları',allTables:'Tümü (1–12)',trickyTables:'6–9 (Zor)',clear:'Temizle',targetTime:'Hedef Süre (100 puan)',minScore:'Yavaş cevaplar için minimum puan',allowPhoneKeyboard:'Telefon klavyesine izin ver',showNumpad:'Sayısal tuş takımını göster',showTimer:'Canlı süre çubuğunu göster',soundEffects:'Ses efektleri',resetProgress:'Tüm ilerlemeyi sıfırla',resetProgressButton:'İlerlemeyi sıfırla',language:'Dil',languageHelp:'Varsayılan olarak tarayıcı dilini kullanır.',cancel:'İptal',yesReset:'Evet, sıfırla',resetTitle:'Tüm ilerleme sıfırlansın mı?',pageTitle:'Çarpım Tablosu Kahramanı — Uyarlanabilir çarpma pratiği',phoneOn:'Telefon klavyesi: AÇIK',phoneOff:'Telefon klavyesi: KAPALI',feedbackPromptNumpad:'Alttaki sayılara dokunun veya klavyede yazın!',feedbackKeyboard:'Cevabı yazıp Bitti / Kontrol Et’e dokunun!',feedbackDesktop:'Cevabı yazıp Enter’a basın!',selectSetup:'Ayarlardan bir tablo seçin!',openSetup:'⚙️ Ayarlar’ı açıp 1’den 12’ye tabloları seçin.',noTablesSelected:'Tablo seçilmedi',allTablesRange:'Tümü (1–12)',fastAnswer:'Harika! Hızlı cevap! ⚡ 100%',slowAnswer:'Doğru ama biraz yavaş!',slowAnswerHelp:'Cevap süresi {time} sn (Hedef: {target} sn) — yakında tekrar pratik yapacağız!',wrongAnswer:'Neredeyse!',wrongHelp:'{answer} girdiniz. Sonraki veya Enter’a basın!',heatmapEmpty:'Ayarlardan en az bir tablo seçin.',inactive:' (Seçilmemiş tablo)',masteryLabel:'Ustalık:',avgTimeLabel:'Ort. süre:',countsLabel:'Hızlı / Yavaş / Yanlış:',tablesRange:'Tablolar: {tables}' },
-        nl: { appName:'Keertafelheld',tagline:'Slim oefenen met gespreide herhaling',practice:'🎯 Oefenen',mastery:'📊 Beheersing',setup:'⚙️ Instellingen',streak:'Reeks',scoreAvg:'Gem. score',avgTime:'Gem. tijd',mastered:'Beheerst',check:'Controleren',next:'Volgende →',newFact:'Nieuwe som',learning:'Aan het leren',needsPractice:'Meer oefenen',masteredFact:'Beheerst',noTables:'Geen tafels',tables:'Tafels',showingAll:'Toont: Alle 1–12',showingSelected:'Toont: Geselecteerd',unseen:'Nog niet gezien',slowLearning:'Langzaam / Lerend',unselected:'Niet geselecteerd',masteryMap:'Beheersingskaart (12 × 12)',practiceSetup:'Oefeninstellingen',allTables:'Alle (1–12)',trickyTables:'6–9 (Moeilijk)',clear:'Wissen',targetTime:'Doeltijd (100% score)',minScore:'Minimumscore voor langzame antwoorden',allowPhoneKeyboard:'Telefoortoonbord toestaan',showNumpad:'Numpad tonen',showTimer:'Levende tijdbalk tonen',soundEffects:'Geluidseffecten',resetProgress:'Alle voortgang resetten',resetProgressButton:'Voortgang resetten',language:'Taal',languageHelp:'Gebruikt standaard de taal van je browser.',cancel:'Annuleren',yesReset:'Ja, resetten',resetTitle:'Alle voortgang resetten?',pageTitle:'Keertafelheld — Adaptief vermenigvuldigen oefenen',phoneOn:'Telefoortoetsenbord: aan',phoneOff:'Telefoortoetsenbord: uit',feedbackPromptNumpad:'Tik op de cijfers hieronder of typ met je toetsenbord!',feedbackKeyboard:'Typ je antwoord en tik op Gereed / Controleren!',feedbackDesktop:'Typ je antwoord en druk op Enter!',selectSetup:'Selecteer een tafel in Instellingen!',openSetup:'Open ⚙️ Instellingen en kies tafels van 1 tot 12.',noTablesSelected:'Geen tafels geselecteerd',allTablesRange:'Alle (1–12)',fastAnswer:'Geweldig! Snel antwoord! ⚡ 100%',slowAnswer:'Juist, maar iets te langzaam!',slowAnswerHelp:'Beantwoord in {time}s (Doel: {target}s) — we oefenen dit snel opnieuw!',wrongAnswer:'Bijna!',wrongHelp:'Je antwoord was {answer}. Tik op Volgende of druk op Enter!',heatmapEmpty:'Selecteer minstens één tafel in Instellingen.',inactive:' (Niet geselecteerde tafel)',masteryLabel:'Beheersing:',avgTimeLabel:'Gem. tijd:',countsLabel:'Snel / Langzaam / Fout:',tablesRange:'Tafels: {tables}' },
+        zh: { appName:'九九英雄',tagline:'智能间隔重复练习',practice:'🎯 练习',mastery:'📊 熟练度',setup:'⚙️ 设置',streak:'连胜',scoreAvg:'平均分',avgTime:'平均时间',mastered:'已掌握',check:'检查',next:'下一题 →',newFact:'新题',learning:'学习中',needsPractice:'需要练习',masteredFact:'已掌握',noTables:'未选择乘数表',tables:'乘数表',showingAll:'显示：全部 1–12',showingSelected:'显示：已选择',unseen:'未练习',slowLearning:'慢速 / 学习中',unselected:'未选择',masteryMap:'熟练度地图（12 × 12）',practiceSetup:'练习设置',allTables:'全部（1–12）',trickyTables:'6–9（较难）',clear:'清除',targetTime:'目标时间（100%）',minScore:'慢速答案最低分',allowPhoneKeyboard:'允许手机键盘',showNumpad:'显示内置数字键盘',showTimer:'显示计时条',soundEffects:'音效',resetProgress:'重置全部进度',resetProgressButton:'重置进度',language:'语言',languageHelp:'默认使用浏览器语言。',cancel:'取消',yesReset:'是，重置',resetTitle:'重置全部进度？',pageTitle:'九九英雄 — 自适应乘法练习',phoneOn:'手机键盘：开',phoneOff:'手机键盘：关',feedbackPromptNumpad:'点击下方数字或使用键盘输入！',feedbackKeyboard:'输入答案并点击完成 / 检查！',feedbackDesktop:'在键盘上输入答案并按 Enter！',selectSetup:'请在设置中选择乘数表！',openSetup:'打开 ⚙️ 设置，选择 1 至 12 的乘数表。',noTablesSelected:'未选择乘数表',allTablesRange:'全部（1–12）',fastAnswer:'太棒了！快速回答！⚡ 100%',slowAnswer:'答对了，但有点慢！',slowAnswerHelp:'用时 {time} 秒（目标：{target} 秒）— 稍后会再次练习！',wrongAnswer:'这次不对——继续加油！',wrongHelp:'你输入了 {answer}。点击下一题或按 Enter 继续！',heatmapEmpty:'请在设置中至少选择一个乘数表。',inactive:'（未选择）',masteryLabel:'熟练度：',avgTimeLabel:'平均时间：',countsLabel:'快速 / 慢速 / 错误：',tablesRange:'乘数表：{tables}' },
+        hi: { appName:'टाइम्स टेबल हीरो',tagline:'स्मार्ट स्पेस्ड रिपेटिशन अभ्यास',practice:'🎯 अभ्यास',mastery:'📊 महारत',setup:'⚙️ सेटअप',streak:'लगातार सही',scoreAvg:'औसत अंक',avgTime:'औसत समय',mastered:'महारत हासिल',check:'जाँचें',next:'अगला →',newFact:'नया सवाल',learning:'सीख रहे हैं',needsPractice:'अभ्यास चाहिए',masteredFact:'महारत हासिल',noTables:'कोई टेबल नहीं',tables:'टेबल',showingAll:'दिखाया जा रहा: सभी 1–12',showingSelected:'दिखाया जा रहा: चयनित',unseen:'अभ्यास नहीं हुआ',slowLearning:'धीमा / सीख रहे हैं',unselected:'अचयनित',masteryMap:'महारत नक्शा (12 × 12)',practiceSetup:'अभ्यास सेटअप',allTables:'सभी (1–12)',trickyTables:'6–9 (कठिन)',clear:'साफ़ करें',targetTime:'लक्ष्य समय (100% अंक)',minScore:'धीमे उत्तर का न्यूनतम अंक',allowPhoneKeyboard:'फ़ोन कीबोर्ड अनुमति',showNumpad:'अंतर्निर्मित नंपैड दिखाएं',showTimer:'लाइव टाइमर दिखाएं',soundEffects:'ध्वनि प्रभाव',resetProgress:'सारी प्रगति रीसेट करें',resetProgressButton:'प्रगति रीसेट करें',language:'भाषा',languageHelp:'डिफ़ॉल्ट रूप से ब्राउज़र की भाषा उपयोग करता है।',cancel:'रद्द करें',yesReset:'हाँ, रीसेट करें',resetTitle:'सारी प्रगति रीसेट करें?',pageTitle:'टाइम्स टेबल हीरो — अनुकूल गुणा अभ्यास',phoneOn:'फ़ोन कीबोर्ड: चालू',phoneOff:'फ़ोन कीबोर्ड: बंद',feedbackPromptNumpad:'नीचे के अंक दबाएं या कीबोर्ड से लिखें!',feedbackKeyboard:'उत्तर लिखें और Done / Check दबाएं!',feedbackDesktop:'उत्तर लिखें और Enter दबाएं!',selectSetup:'सेटअप में एक टेबल चुनें!',openSetup:'⚙️ सेटअप खोलकर 1 से 12 तक टेबल चुनें।',noTablesSelected:'कोई टेबल चयनित नहीं',allTablesRange:'सभी (1–12)',fastAnswer:'बहुत बढ़िया! तेज़ उत्तर! ⚡ 100%',slowAnswer:'सही, लेकिन थोड़ा धीमा!',slowAnswerHelp:'{time} सेकंड में जवाब दिया (लक्ष्य: {target} सेकंड) — जल्द फिर अभ्यास होगा!',wrongAnswer:'इस बार नहीं — अभ्यास जारी रखें!',wrongHelp:'आपने {answer} लिखा। अगला या Enter दबाएं!',heatmapEmpty:'सेटअप में कम से कम एक टेबल चुनें।',inactive:' (अचयनित टेबल)',masteryLabel:'महारत:',avgTimeLabel:'औसत समय:',countsLabel:'तेज़ / धीमा / गलत:',tablesRange:'टेबल: {tables}' },
+        ar: { appName:'بطل جدول الضرب',tagline:'تدريب ذكي بتكرار متباعد',practice:'🎯 تمرين',mastery:'📊 الإتقان',setup:'⚙️ الإعدادات',streak:'سلسلة صحيحة',scoreAvg:'متوسط الدرجة',avgTime:'متوسط الوقت',mastered:'مُتقن',check:'تحقق',next:'التالي ←',newFact:'مسألة جديدة',learning:'قيد التعلم',needsPractice:'يحتاج تمرينًا',masteredFact:'مُتقن',noTables:'لا جداول',tables:'الجداول',showingAll:'عرض: الكل 1–12',showingSelected:'عرض: المحدد',unseen:'غير مجرب',slowLearning:'بطيء / قيد التعلم',unselected:'غير محدد',masteryMap:'خريطة الإتقان (12 × 12)',practiceSetup:'إعداد التمرين',allTables:'الكل (1–12)',trickyTables:'6–9 (صعبة)',clear:'مسح',targetTime:'الوقت المستهدف (100٪)',minScore:'أدنى درجة للإجابة البطيئة',allowPhoneKeyboard:'السماح بلوحة هاتف',showNumpad:'إظهار لوحة الأرقام',showTimer:'إظهار شريط الوقت',soundEffects:'المؤثرات الصوتية',resetProgress:'إعادة تعيين كل التقدم',resetProgressButton:'إعادة تعيين التقدم',language:'اللغة',languageHelp:'تُستخدم لغة المتصفح افتراضيًا.',cancel:'إلغاء',yesReset:'نعم، إعادة تعيين',resetTitle:'إعادة تعيين كل التقدم؟',pageTitle:'بطل جدول الضرب — تمرين ضرب متكيف',phoneOn:'لوحة الهاتف: تشغيل',phoneOff:'لوحة الهاتف: إيقاف',feedbackPromptNumpad:'اضغط الأرقام أو اكتب بلوحة المفاتيح!',feedbackKeyboard:'اكتب الإجابة واضغط تم / تحقق!',feedbackDesktop:'اكتب الإجابة واضغط Enter!',selectSetup:'اختر جدولًا من الإعدادات!',openSetup:'افتح ⚙️ الإعدادات واختر الجداول من 1 إلى 12.',noTablesSelected:'لم تُحدّد جداول',allTablesRange:'الكل (1–12)',fastAnswer:'رائع! إجابة سريعة! ⚡ 100٪',slowAnswer:'صحيح، لكن ببطء!',slowAnswerHelp:'أجبت خلال {time} ثوان (الهدف: {target}) — سنعود إليها قريبًا!',wrongAnswer:'لا بأس — تابع التدريب!',wrongHelp:'أدخلت {answer}. اضغط التالي أو Enter للمتابعة!',heatmapEmpty:'اختر جدولًا واحدًا على الأقل من الإعدادات.',inactive:' (جدول غير محدد)',masteryLabel:'الإتقان:',avgTimeLabel:'متوسط الوقت:',countsLabel:'سريع / بطيء / خطأ:',tablesRange:'الجداول: {tables}' },
+        pt: { appName:'Herói da Tabuada',tagline:'Prática inteligente com repetição espaçada',practice:'🎯 Praticar',mastery:'📊 Domínio',setup:'⚙️ Configuração',streak:'Sequência',scoreAvg:'Média',avgTime:'Tempo médio',mastered:'Dominado',check:'Verificar',next:'Próxima →',newFact:'Novo fato',learning:'Aprendendo',needsPractice:'Precisa praticar',masteredFact:'Dominado',noTables:'Sem tabuadas',tables:'Tabuadas',showingAll:'Mostrando: Todas 1–12',showingSelected:'Mostrando: Selecionadas',unseen:'Não vista',slowLearning:'Lento / Aprendendo',unselected:'Não selecionada',masteryMap:'Mapa de domínio (12 × 12)',practiceSetup:'Configuração de prática',allTables:'Todas (1–12)',trickyTables:'6–9 (Difíceis)',clear:'Limpar',targetTime:'Tempo-alvo (100% de pontuação)',minScore:'Pontuação mínima para respostas lentas',allowPhoneKeyboard:'Permitir teclado do telefone',showNumpad:'Mostrar teclado numérico',showTimer:'Mostrar barra de tempo',soundEffects:'Efeitos sonoros',resetProgress:'Redefinir todo o progresso',resetProgressButton:'Redefinir progresso',language:'Idioma',languageHelp:'Usa o idioma do navegador por padrão.',cancel:'Cancelar',yesReset:'Sim, redefinir',resetTitle:'Redefinir todo o progresso?',pageTitle:'Herói da Tabuada — Prática adaptável de multiplicação',phoneOn:'Teclado do telefone: ON',phoneOff:'Teclado do telefone: OFF',feedbackPromptNumpad:'Toque nos números ou use o teclado!',feedbackKeyboard:'Digite a resposta e toque em Concluir / Verificar!',feedbackDesktop:'Digite a resposta e pressione Enter!',selectSetup:'Selecione uma tabuada em Configuração!',openSetup:'Abra ⚙️ Configuração e escolha as tabuadas de 1 a 12.',noTablesSelected:'Nenhuma tabuada selecionada',allTablesRange:'Todas (1–12)',fastAnswer:'Excelente! Resposta rápida! ⚡ 100%',slowAnswer:'Correto, mas um pouco lento!',slowAnswerHelp:'Respondido em {time}s (alvo: {target}s) — vamos praticar novamente!',wrongAnswer:'Não desta vez — continue praticando!',wrongHelp:'Você digitou {answer}. Toque em Próxima ou pressione Enter!',heatmapEmpty:'Selecione pelo menos uma tabuada em Configuração.',inactive:' (Tabuada não selecionada)',masteryLabel:'Domínio:',avgTimeLabel:'Tempo médio:',countsLabel:'Rápido / Lento / Erro:',tablesRange:'Tabuadas: {tables}' },
+        ru: { appName:'Герой таблицы умножения',tagline:'Умная практика с интервальными повторениями',practice:'🎯 Тренировка',mastery:'📊 Освоение',setup:'⚙️ Настройки',streak:'Серия',scoreAvg:'Средний балл',avgTime:'Среднее время',mastered:'Освоено',check:'Проверить',next:'Далее →',newFact:'Новый пример',learning:'Изучается',needsPractice:'Нужно потренировать',masteredFact:'Освоено',noTables:'Таблицы не выбраны',tables:'Таблицы',showingAll:'Показано: все 1–12',showingSelected:'Показано: выбранные',unseen:'Неизучено',slowLearning:'Медленно / изучается',unselected:'Не выбрано',masteryMap:'Карта освоения (12 × 12)',practiceSetup:'Настройка практики',allTables:'Все (1–12)',trickyTables:'6–9 (сложные)',clear:'Очистить',targetTime:'Целевое время (100%)',minScore:'Минимум баллов за медленный ответ',allowPhoneKeyboard:'Разрешить клавиатуру телефона',showNumpad:'Показать цифровую клавиатуру',showTimer:'Показать шкалу времени',soundEffects:'Звуковые эффекты',resetProgress:'Сбросить весь прогресс',resetProgressButton:'Сбросить прогресс',language:'Язык',languageHelp:'По умолчанию используется язык браузера.',cancel:'Отмена',yesReset:'Да, сбросить',resetTitle:'Сбросить весь прогресс?',pageTitle:'Герой таблицы умножения — адаптивная практика',phoneOn:'Клавиатура телефона: вкл.',phoneOff:'Клавиатура телефона: выкл.',feedbackPromptNumpad:'Нажимайте цифры или печатайте на клавиатуре!',feedbackKeyboard:'Введите ответ и нажмите Готово / Проверить!',feedbackDesktop:'Введите ответ и нажмите Enter!',selectSetup:'Выберите таблицу в настройках!',openSetup:'Откройте ⚙️ Настройки и выберите таблицы с 1 по 12.',noTablesSelected:'Таблицы не выбраны',allTablesRange:'Все (1–12)',fastAnswer:'Отлично! Быстрый ответ! ⚡ 100%',slowAnswer:'Верно, но немного медленно!',slowAnswerHelp:'Ответ за {time} с (цель: {target} с) — скоро потренируем ещё раз!',wrongAnswer:'В этот раз нет — продолжай тренироваться!',wrongHelp:'Вы ввели {answer}. Нажмите Далее или Enter!',heatmapEmpty:'Выберите хотя бы одну таблицу в настройках.',inactive:' (таблица не выбрана)',masteryLabel:'Освоение:',avgTimeLabel:'Среднее время:',countsLabel:'Быстро / Медленно / Ошибки:',tablesRange:'Таблицы: {tables}' },
+        ja: { appName:'九九ヒーロー',tagline:'スマートな間隔反復練習',practice:'🎯 練習',mastery:'📊 習熟度',setup:'⚙️ 設定',streak:'連続正解',scoreAvg:'平均点',avgTime:'平均時間',mastered:'習得済み',check:'確認',next:'次へ →',newFact:'新しい問題',learning:'学習中',needsPractice:'要練習',masteredFact:'習得済み',noTables:'段が未選択',tables:'段',showingAll:'表示：全て 1–12',showingSelected:'表示：選択中',unseen:'未練習',slowLearning:'遅い／学習中',unselected:'未選択',masteryMap:'習熟度マップ（12 × 12）',practiceSetup:'練習の設定',allTables:'全て（1–12）',trickyTables:'6–9（難しい）',clear:'クリア',targetTime:'目標時間（100%）',minScore:'遅い回答の最低点',allowPhoneKeyboard:'スマホキーボードを許可',showNumpad:'内蔵テンキーを表示',showTimer:'タイマーを表示',soundEffects:'効果音',resetProgress:'進行状況をすべてリセット',resetProgressButton:'進行状況をリセット',language:'言語',languageHelp:'既定ではブラウザの言語を使用します。',cancel:'キャンセル',yesReset:'はい、リセット',resetTitle:'進行状況をすべてリセットしますか？',pageTitle:'九九ヒーロー — 適応型かけ算練習',phoneOn:'スマホキーボード：オン',phoneOff:'スマホキーボード：オフ',feedbackPromptNumpad:'下の数字を押すかキーボードで入力！',feedbackKeyboard:'答えを入力して完了／確認を押してください！',feedbackDesktop:'答えを入力してEnterキーを押してください！',selectSetup:'設定で段を選択してください！',openSetup:'⚙️ 設定を開き、1〜12の段を選択してください。',noTablesSelected:'段が選択されていません',allTablesRange:'全て（1–12）',fastAnswer:'すばらしい！高速回答！⚡ 100%',slowAnswer:'正解、でも少し時間がかかりました！',slowAnswerHelp:'{time}秒で回答（目標：{target}秒）— またすぐ練習します！',wrongAnswer:'今回はちがうよ — 練習を続けよう！',wrongHelp:'入力は{answer}でした。次へ／Enterで続行！',heatmapEmpty:'設定で1つ以上の段を選択してください。',inactive:'（未選択）',masteryLabel:'習熟度：',avgTimeLabel:'平均時間：',countsLabel:'高速／低速／誤答：',tablesRange:'段：{tables}' },
+        ko: { appName:'구구단 영웅',tagline:'간격 반복 스마트 연습',practice:'🎯 연습',mastery:'📊 숙련도',setup:'⚙️ 설정',streak:'연속 정답',scoreAvg:'평균 점수',avgTime:'평균 시간',mastered:'마스터',check:'확인',next:'다음 →',newFact:'새 문제',learning:'학습 중',needsPractice:'더 연습 필요',masteredFact:'마스터',noTables:'단 선택 없음',tables:'단',showingAll:'표시: 전체 1–12',showingSelected:'표시: 선택 항목',unseen:'미연습',slowLearning:'느림 / 학습 중',unselected:'선택 안 됨',masteryMap:'숙련도 지도 (12 × 12)',practiceSetup:'연습 설정',allTables:'전체 (1–12)',trickyTables:'6–9 (어려움)',clear:'지우기',targetTime:'목표 시간 (100점)',minScore:'느린 답 최소 점수',allowPhoneKeyboard:'휴대폰 키보드 허용',showNumpad:'내장 숫자 키패드 표시',showTimer:'타이머 막대 표시',soundEffects:'효과음',resetProgress:'모든 진행 기록 초기화',resetProgressButton:'진행 기록 초기화',language:'언어',languageHelp:'기본적으로 브라우저 언어를 사용합니다.',cancel:'취소',yesReset:'예, 초기화',resetTitle:'모든 진행 기록을 초기화할까요?',pageTitle:'구구단 영웅 — 적응형 곱셈 연습',phoneOn:'휴대폰 키보드: 켜짐',phoneOff:'휴대폰 키보드: 꺼짐',feedbackPromptNumpad:'아래 숫자를 누르거나 키보드로 입력하세요!',feedbackKeyboard:'답을 입력하고 완료 / 확인을 누르세요!',feedbackDesktop:'답을 입력하고 Enter를 누르세요!',selectSetup:'설정에서 단을 선택하세요!',openSetup:'⚙️ 설정을 열고 1~12단을 선택하세요.',noTablesSelected:'선택한 단 없음',allTablesRange:'전체 (1–12)',fastAnswer:'훌륭해요! 빠른 정답! ⚡ 100%',slowAnswer:'정답, 하지만 조금 느렸어요!',slowAnswerHelp:'답변 시간 {time}초(목표 {target}초) — 곧 다시 연습합니다!',wrongAnswer:'이번엔 아니에요 — 계속 연습해요!',wrongHelp:'입력한 답은 {answer}입니다. 다음 또는 Enter를 누르세요!',heatmapEmpty:'설정에서 단 하나 이상을 선택하세요.',inactive:' (선택되지 않은 단)',masteryLabel:'숙련도:',avgTimeLabel:'평균 시간:',countsLabel:'빠름 / 느림 / 오답:',tablesRange:'단: {tables}' },
+        it: { appName:'Eroe delle tabelline',tagline:'Pratica intelligente con ripetizione dilazionata',practice:'🎯 Allenati',mastery:'📊 Padronanza',setup:'⚙️ Impostazioni',streak:'Serie',scoreAvg:'Media punti',avgTime:'Tempo medio',mastered:'Padroneggiata',check:'Controlla',next:'Avanti →',newFact:'Nuovo quesito',learning:'In apprendimento',needsPractice:'Da ripassare',masteredFact:'Padroneggiata',noTables:'Nessuna tabellina',tables:'Tabelline',showingAll:'Mostra: Tutte 1–12',showingSelected:'Mostra: Selezionate',unseen:'Mai vista',slowLearning:'Lento / In apprendimento',unselected:'Non selezionata',masteryMap:'Mappa della padronanza (12 × 12)',practiceSetup:'Configurazione pratica',allTables:'Tutte (1–12)',trickyTables:'6–9 (Difficili)',clear:'Cancella',targetTime:'Tempo obiettivo (100%)',minScore:'Punteggio minimo per risposte lente',allowPhoneKeyboard:'Consenti tastiera telefono',showNumpad:'Mostra tastierino numerico',showTimer:'Mostra barra tempo',soundEffects:'Effetti sonori',resetProgress:'Reimposta tutti i progressi',resetProgressButton:'Reimposta progressi',language:'Lingua',languageHelp:'Usa la lingua del browser per impostazione predefinita.',cancel:'Annulla',yesReset:'Sì, reimposta',resetTitle:'Reimpostare tutti i progressi?',pageTitle:'Eroe delle tabelline — Pratica adattiva delle moltiplicazioni',phoneOn:'Tastiera telefono: ON',phoneOff:'Tastiera telefono: OFF',feedbackPromptNumpad:'Tocca i numeri o usa la tastiera!',feedbackKeyboard:'Digita la risposta e tocca Fatto / Controlla!',feedbackDesktop:'Digita la risposta e premi Invio!',selectSetup:'Seleziona una tabellina in Impostazioni!',openSetup:'Apri ⚙️ Impostazioni e scegli le tabelline da 1 a 12.',noTablesSelected:'Nessuna tabellina selezionata',allTablesRange:'Tutte (1–12)',fastAnswer:'Fantastico! Risposta veloce! ⚡ 100%',slowAnswer:'Corretto, ma un po’ lento!',slowAnswerHelp:'Risposta in {time}s (Obiettivo: {target}s) — torneremo presto su questa!',wrongAnswer:'Non questa volta — continua ad allenarti!',wrongHelp:'Hai inserito {answer}. Tocca Avanti o premi Invio!',heatmapEmpty:'Seleziona almeno una tabellina in Impostazioni.',inactive:' (Tabellina non selezionata)',masteryLabel:'Padronanza:',avgTimeLabel:'Tempo medio:',countsLabel:'Veloce / Lento / Sbagliato:',tablesRange:'Tabelline: {tables}' },
+        tr: { appName:'Çarpım Tablosu Kahramanı',tagline:'Akıllı aralıklı tekrar pratiği',practice:'🎯 Alıştır',mastery:'📊 Ustalık',setup:'⚙️ Ayarlar',streak:'Seri',scoreAvg:'Ort. puan',avgTime:'Ort. süre',mastered:'Ustalaşıldı',check:'Kontrol et',next:'Sonraki →',newFact:'Yeni işlem',learning:'Öğreniliyor',needsPractice:'Pratik gerekli',masteredFact:'Ustalaşıldı',noTables:'Tablo seçilmedi',tables:'Tablolar',showingAll:'Gösterilen: Tümü 1–12',showingSelected:'Gösterilen: Seçilenler',unseen:'Görülmedi',slowLearning:'Yavaş / Öğreniliyor',unselected:'Seçilmedi',masteryMap:'Ustalık Haritası (12 × 12)',practiceSetup:'Pratik Ayarları',allTables:'Tümü (1–12)',trickyTables:'6–9 (Zor)',clear:'Temizle',targetTime:'Hedef Süre (100 puan)',minScore:'Yavaş cevaplar için minimum puan',allowPhoneKeyboard:'Telefon klavyesine izin ver',showNumpad:'Sayısal tuş takımını göster',showTimer:'Canlı süre çubuğunu göster',soundEffects:'Ses efektleri',resetProgress:'Tüm ilerlemeyi sıfırla',resetProgressButton:'İlerlemeyi sıfırla',language:'Dil',languageHelp:'Varsayılan olarak tarayıcı dilini kullanır.',cancel:'İptal',yesReset:'Evet, sıfırla',resetTitle:'Tüm ilerleme sıfırlansın mı?',pageTitle:'Çarpım Tablosu Kahramanı — Uyarlanabilir çarpma pratiği',phoneOn:'Telefon klavyesi: AÇIK',phoneOff:'Telefon klavyesi: KAPALI',feedbackPromptNumpad:'Alttaki sayılara dokunun veya klavyede yazın!',feedbackKeyboard:'Cevabı yazıp Bitti / Kontrol Et’e dokunun!',feedbackDesktop:'Cevabı yazıp Enter’a basın!',selectSetup:'Ayarlardan bir tablo seçin!',openSetup:'⚙️ Ayarlar’ı açıp 1’den 12’ye tabloları seçin.',noTablesSelected:'Tablo seçilmedi',allTablesRange:'Tümü (1–12)',fastAnswer:'Harika! Hızlı cevap! ⚡ 100%',slowAnswer:'Doğru ama biraz yavaş!',slowAnswerHelp:'Cevap süresi {time} sn (Hedef: {target} sn) — yakında tekrar pratik yapacağız!',wrongAnswer:'Bu sefer değil — pratik yapmaya devam!',wrongHelp:'{answer} girdiniz. Sonraki veya Enter’a basın!',heatmapEmpty:'Ayarlardan en az bir tablo seçin.',inactive:' (Seçilmemiş tablo)',masteryLabel:'Ustalık:',avgTimeLabel:'Ort. süre:',countsLabel:'Hızlı / Yavaş / Yanlış:',tablesRange:'Tablolar: {tables}' },
+        nl: { appName:'Keertafelheld',tagline:'Slim oefenen met gespreide herhaling',practice:'🎯 Oefenen',mastery:'📊 Beheersing',setup:'⚙️ Instellingen',streak:'Reeks',scoreAvg:'Gem. score',avgTime:'Gem. tijd',mastered:'Beheerst',check:'Controleren',next:'Volgende →',newFact:'Nieuwe som',learning:'Aan het leren',needsPractice:'Meer oefenen',masteredFact:'Beheerst',noTables:'Geen tafels',tables:'Tafels',showingAll:'Toont: Alle 1–12',showingSelected:'Toont: Geselecteerd',unseen:'Nog niet gezien',slowLearning:'Langzaam / Lerend',unselected:'Niet geselecteerd',masteryMap:'Beheersingskaart (12 × 12)',practiceSetup:'Oefeninstellingen',allTables:'Alle (1–12)',trickyTables:'6–9 (Moeilijk)',clear:'Wissen',targetTime:'Doeltijd (100% score)',minScore:'Minimumscore voor langzame antwoorden',allowPhoneKeyboard:'Telefoortoonbord toestaan',showNumpad:'Numpad tonen',showTimer:'Levende tijdbalk tonen',soundEffects:'Geluidseffecten',resetProgress:'Alle voortgang resetten',resetProgressButton:'Voortgang resetten',language:'Taal',languageHelp:'Gebruikt standaard de taal van je browser.',cancel:'Annuleren',yesReset:'Ja, resetten',resetTitle:'Alle voortgang resetten?',pageTitle:'Keertafelheld — Adaptief vermenigvuldigen oefenen',phoneOn:'Telefoortoetsenbord: aan',phoneOff:'Telefoortoetsenbord: uit',feedbackPromptNumpad:'Tik op de cijfers hieronder of typ met je toetsenbord!',feedbackKeyboard:'Typ je antwoord en tik op Gereed / Controleren!',feedbackDesktop:'Typ je antwoord en druk op Enter!',selectSetup:'Selecteer een tafel in Instellingen!',openSetup:'Open ⚙️ Instellingen en kies tafels van 1 tot 12.',noTablesSelected:'Geen tafels geselecteerd',allTablesRange:'Alle (1–12)',fastAnswer:'Geweldig! Snel antwoord! ⚡ 100%',slowAnswer:'Juist, maar iets te langzaam!',slowAnswerHelp:'Beantwoord in {time}s (Doel: {target}s) — we oefenen dit snel opnieuw!',wrongAnswer:'Deze keer niet — blijf oefenen!',wrongHelp:'Je antwoord was {answer}. Tik op Volgende of druk op Enter!',heatmapEmpty:'Selecteer minstens één tafel in Instellingen.',inactive:' (Niet geselecteerde tafel)',masteryLabel:'Beheersing:',avgTimeLabel:'Gem. tijd:',countsLabel:'Snel / Langzaam / Fout:',tablesRange:'Tafels: {tables}' },
       };
 
       const missingTranslations = {
@@ -1375,33 +1760,108 @@
         Object.assign(LOCALES[locale], translations);
       }
 
+      // Fixed-length round strings (merged the same way as missingTranslations)
+      const roundTranslations = {
+        en: { roundLength:'Round Length', roundLengthHelp:'Number of questions in one round. Every round ends automatically with a summary.', roundProgress:'Question {current} / {total}', roundComplete:'Round Complete! 🎉', roundScore:'Score', roundAccuracy:'Accuracy', roundMissed:'Missed', missedFacts:'Missed Facts', noMissed:'Perfect round — you missed nothing!', retryMissed:'Practice Missed ({count})', newRound:'New Round' },
+        fr: { roundLength:'Longueur de la série', roundLengthHelp:'Nombre de questions par série. Chaque série se termine automatiquement avec un résumé.', roundProgress:'Question {current} / {total}', roundComplete:'Série terminée ! 🎉', roundScore:'Score', roundAccuracy:'Précision', roundMissed:'Erreurs', missedFacts:'Opérations ratées', noMissed:'Série parfaite — aucune erreur !', retryMissed:'S’entraîner sur les erreurs ({count})', newRound:'Nouvelle série' },
+        de: { roundLength:'Rundenlänge', roundLengthHelp:'Wie viele Aufgaben eine Runde hat. Jede Runde endet automatisch mit einer Zusammenfassung.', roundProgress:'Aufgabe {current} / {total}', roundComplete:'Runde geschafft! 🎉', roundScore:'Punkte', roundAccuracy:'Genauigkeit', roundMissed:'Fehler', missedFacts:'Falsche Aufgaben', noMissed:'Perfekte Runde — keine Fehler!', retryMissed:'Fehler üben ({count})', newRound:'Neue Runde' },
+        es: { roundLength:'Longitud de la ronda', roundLengthHelp:'Cuántas preguntas tiene cada ronda. Cada ronda termina automáticamente con un resumen.', roundProgress:'Pregunta {current} / {total}', roundComplete:'¡Ronda completada! 🎉', roundScore:'Puntuación', roundAccuracy:'Precisión', roundMissed:'Fallos', missedFacts:'Operaciones falladas', noMissed:'¡Ronda perfecta — sin fallos!', retryMissed:'Practicar los fallos ({count})', newRound:'Nueva ronda' },
+        zh: { roundLength:'每轮题数', roundLengthHelp:'每轮包含多少道题。每轮结束后会自动显示总结。', roundProgress:'第 {current} / {total} 题', roundComplete:'本轮完成！🎉', roundScore:'得分', roundAccuracy:'正确率', roundMissed:'错题', missedFacts:'错题列表', noMissed:'完美一轮 —— 一题没错！', retryMissed:'练习错题（{count}）', newRound:'新一轮' },
+        hi: { roundLength:'राउंड की लंबाई', roundLengthHelp:'एक राउंड में कितने सवाल होंगे। हर राउंड अपने आप सारांश के साथ समाप्त होता है।', roundProgress:'सवाल {current} / {total}', roundComplete:'राउंड पूरा हुआ! 🎉', roundScore:'अंक', roundAccuracy:'सटीकता', roundMissed:'गलत', missedFacts:'गलत सवाल', noMissed:'शानदार राउंड — कोई गलती नहीं!', retryMissed:'गलतियों का अभ्यास ({count})', newRound:'नया राउंड' },
+        ar: { roundLength:'طول الجولة', roundLengthHelp:'عدد المسائل في كل جولة. تنتهي كل جولة تلقائيًا مع ملخص.', roundProgress:'المسألة {current} / {total}', roundComplete:'اكتملت الجولة! 🎉', roundScore:'الدرجة', roundAccuracy:'الدقة', roundMissed:'الأخطاء', missedFacts:'المسائل الخاطئة', noMissed:'جولة مثالية — بلا أخطاء!', retryMissed:'تدريب الأخطاء ({count})', newRound:'جولة جديدة' },
+        pt: { roundLength:'Tamanho da rodada', roundLengthHelp:'Quantas questões tem cada rodada. Toda rodada termina automaticamente com um resumo.', roundProgress:'Questão {current} / {total}', roundComplete:'Rodada concluída! 🎉', roundScore:'Pontuação', roundAccuracy:'Precisão', roundMissed:'Erros', missedFacts:'Contas erradas', noMissed:'Rodada perfeita — nenhum erro!', retryMissed:'Praticar os erros ({count})', newRound:'Nova rodada' },
+        ru: { roundLength:'Длина раунда', roundLengthHelp:'Сколько примеров в одном раунде. Каждый раунд заканчивается автоматически с итогами.', roundProgress:'Пример {current} / {total}', roundComplete:'Раунд завершён! 🎉', roundScore:'Баллы', roundAccuracy:'Точность', roundMissed:'Ошибки', missedFacts:'Пропущенные примеры', noMissed:'Идеальный раунд — без ошибок!', retryMissed:'Потренировать ошибки ({count})', newRound:'Новый раунд' },
+        ja: { roundLength:'ラウンドの問題数', roundLengthHelp:'1ラウンドの問題数です。ラウンドは自動的に終了して結果を表示します。', roundProgress:'問題 {current} / {total}', roundComplete:'ラウンド完了！🎉', roundScore:'スコア', roundAccuracy:'正答率', roundMissed:'まちがい', missedFacts:'まちがえた問題', noMissed:'パーフェクト！まちがいなし！', retryMissed:'まちがえた問題を練習（{count}）', newRound:'新しいラウンド' },
+        ko: { roundLength:'라운드 길이', roundLengthHelp:'한 라운드의 문제 수입니다. 라운드가 끝나면 자동으로 요약이 표시됩니다.', roundProgress:'문제 {current} / {total}', roundComplete:'라운드 완료! 🎉', roundScore:'점수', roundAccuracy:'정확도', roundMissed:'틀린 문제', missedFacts:'틀린 문제 목록', noMissed:'완벽한 라운드 — 틀린 문제 없음!', retryMissed:'틀린 문제 연습 ({count})', newRound:'새 라운드' },
+        it: { roundLength:'Lunghezza del turno', roundLengthHelp:'Quante domande ha ogni turno. Ogni turno si conclude automaticamente con un riepilogo.', roundProgress:'Domanda {current} / {total}', roundComplete:'Turno completato! 🎉', roundScore:'Punteggio', roundAccuracy:'Precisione', roundMissed:'Errori', missedFacts:'Quesiti sbagliati', noMissed:'Turno perfetto — nessun errore!', retryMissed:'Esercitati sugli errori ({count})', newRound:'Nuovo turno' },
+        tr: { roundLength:'Tur uzunluğu', roundLengthHelp:'Her turda kaç soru olduğu. Her tur otomatik olarak özetle biter.', roundProgress:'Soru {current} / {total}', roundComplete:'Tur tamamlandı! 🎉', roundScore:'Puan', roundAccuracy:'Doğruluk', roundMissed:'Yanlışlar', missedFacts:'Yanlış işlemler', noMissed:'Kusursuz tur — hiç hata yok!', retryMissed:'Hataları çalış ({count})', newRound:'Yeni tur' },
+        nl: { roundLength:'Rondelengte', roundLengthHelp:'Hoeveel sommen één ronde heeft. Elke ronde eindigt automatisch met een overzicht.', roundProgress:'Som {current} / {total}', roundComplete:'Ronde klaar! 🎉', roundScore:'Score', roundAccuracy:'Nauwkeurigheid', roundMissed:'Fouten', missedFacts:'Foute sommen', noMissed:'Perfecte ronde — geen fouten!', retryMissed:'Fouten oefenen ({count})', newRound:'Nieuwe ronde' }
+      };
+      for (const [locale, translations] of Object.entries(roundTranslations)) {
+        if (LOCALES[locale]) Object.assign(LOCALES[locale], translations);
+      }
+
+      // Strategy-hint strings (merged the same way as the blocks above)
+      const hintTranslations = {
+        en: { hint9:'9s trick: {n} × 10 = {ten}, then take away {n} → {answer}', hint5:'5s are half of 10s: {n} × 10 = {ten}, half of that is {answer}', hint2:'Doubles: {n} + {n} = {answer}', hint10:'Tens are easy — just add a zero → {answer}', hint11:'11s repeat the digit → {answer}', hint4:'Double twice: {n} + {n} = {two}, then {two} + {two} = {answer}', hint3:'Double plus one more: {n} + {n} = {two}, then {two} + {n} = {answer}', hint78:'Neighboring trick: 5, 6, 7, 8 → 56!', hint6:'{n} × 6 is {n} × 5 ({five}) plus one more {n} → {answer}', hint8:'{n} × 8 is {n} × 10 ({ten}) take away {n} × 2 ({two}) → {answer}', hint7:'{n} × 7 is {n} × 5 ({five}) plus {n} × 2 ({two}) → {answer}', hintArray:'Array: {rows} rows of {cols} = {answer}', hintSkip:'Count by {n}s: {skip}', showHints:'Show Strategy Hints', showHintsHelp:'When an answer is wrong, show a friendly strategy tip and skip-count to build understanding.' },
+        fr: { hint9:'L’astuce du 9 : {n} × 10 = {ten}, puis retire {n} → {answer}', hint5:'Les 5, c’est la moitié des 10 : {n} × 10 = {ten}, la moitié donne {answer}', hint2:'Les doubles : {n} + {n} = {answer}', hint10:'Les 10, c’est facile — on ajoute un zéro → {answer}', hint11:'Les 11 répètent le chiffre → {answer}', hint4:'Double deux fois : {n} + {n} = {two}, puis {two} + {two} = {answer}', hint3:'Double plus un : {n} + {n} = {two}, puis {two} + {n} = {answer}', hint78:'Astuce des voisins : 5, 6, 7, 8 → 56 !', hint6:'{n} × 6, c’est {n} × 5 ({five}) plus un {n} de plus → {answer}', hint8:'{n} × 8, c’est {n} × 10 ({ten}) moins {n} × 2 ({two}) → {answer}', hint7:'{n} × 7, c’est {n} × 5 ({five}) plus {n} × 2 ({two}) → {answer}', hintArray:'Tableau : {rows} rangées de {cols} = {answer}', hintSkip:'Compte par {n} : {skip}', showHints:'Afficher les indices de stratégie', showHintsHelp:'En cas de mauvaise réponse, affiche un conseil et un dénombrement pour mieux comprendre.' },
+        de: { hint9:'9er-Trick: {n} × 10 = {ten}, dann {n} abziehen → {answer}', hint5:'5er sind die Hälfte von 10ern: {n} × 10 = {ten}, die Hälfte davon ist {answer}', hint2:'Doppelt: {n} + {n} = {answer}', hint10:'10er sind einfach — einfach eine Null anhängen → {answer}', hint11:'11er wiederholen die Ziffer → {answer}', hint4:'Zweimal verdoppeln: {n} + {n} = {two}, dann {two} + {two} = {answer}', hint3:'Doppelt plus noch eins: {n} + {n} = {two}, dann {two} + {n} = {answer}', hint78:'Nachbar-Trick: 5, 6, 7, 8 → 56!', hint6:'{n} × 6 ist {n} × 5 ({five}) plus noch ein {n} → {answer}', hint8:'{n} × 8 ist {n} × 10 ({ten}) minus {n} × 2 ({two}) → {answer}', hint7:'{n} × 7 ist {n} × 5 ({five}) plus {n} × 2 ({two}) → {answer}', hintArray:'Rechteck: {rows} Reihen zu {cols} = {answer}', hintSkip:'Zähle in {n}er-Schritten: {skip}', showHints:'Strategie-Tipps anzeigen', showHintsHelp:'Bei einer falschen Antwort erscheinen ein freundlicher Tipp und eine Zählhilfe zum Verstehen.' },
+        es: { hint9:'Truco del 9: {n} × 10 = {ten}, y luego restas {n} → {answer}', hint5:'Los 5 son la mitad de los 10: {n} × 10 = {ten}, la mitad es {answer}', hint2:'Dobles: {n} + {n} = {answer}', hint10:'Los 10 son fáciles — solo añade un cero → {answer}', hint11:'Los 11 repiten la cifra → {answer}', hint4:'Dobla dos veces: {n} + {n} = {two}, luego {two} + {two} = {answer}', hint3:'Doble más uno: {n} + {n} = {two}, luego {two} + {n} = {answer}', hint78:'Truco de los vecinos: 5, 6, 7, 8 → 56!', hint6:'{n} × 6 es {n} × 5 ({five}) más un {n} → {answer}', hint8:'{n} × 8 es {n} × 10 ({ten}) menos {n} × 2 ({two}) → {answer}', hint7:'{n} × 7 es {n} × 5 ({five}) más {n} × 2 ({two}) → {answer}', hintArray:'Matriz: {rows} filas de {cols} = {answer}', hintSkip:'Cuenta {n} cada vez: {skip}', showHints:'Mostrar pistas de estrategia', showHintsHelp:'Cuando una respuesta es incorrecta, muestra un consejo y un conteo para entender mejor.' },
+        zh: { hint9:'9 的窍门：{n} × 10 = {ten}，再减去 {n} → {answer}', hint5:'5 是 10 的一半：{n} × 10 = {ten}，一半就是 {answer}', hint2:'加倍：{n} + {n} = {answer}', hint10:'10 很简单 — 末尾加个 0 → {answer}', hint11:'11 就是重复这个数字 → {answer}', hint4:'连续加倍：{n} + {n} = {two}，再 {two} + {two} = {answer}', hint3:'加倍再加一个：{n} + {n} = {two}，再 {two} + {n} = {answer}', hint78:'相邻数窍门：5、6、7、8 → 56！', hint6:'{n} × 6 就是 {n} × 5（{five}）再加一个 {n} → {answer}', hint8:'{n} × 8 就是 {n} × 10（{ten}）减去 {n} × 2（{two}）→ {answer}', hint7:'{n} × 7 就是 {n} × 5（{five}）加 {n} × 2（{two}）→ {answer}', hintArray:'方阵：{rows} 行，每行 {cols} 个 = {answer}', hintSkip:'按 {n} 个数：{skip}', showHints:'显示策略提示', showHintsHelp:'答错时显示友好的策略提示和数数方法，帮助理解。' },
+        hi: { hint9:'9 का तरीका: {n} × 10 = {ten}, फिर {n} घटाएँ → {answer}', hint5:'5, दस का आधा है: {n} × 10 = {ten}, इसका आधा है {answer}', hint2:'दोगुना: {n} + {n} = {answer}', hint10:'दस आसान है — बस एक शून्य जोड़ें → {answer}', hint11:'11 में अंक दोहराते हैं → {answer}', hint4:'दो बार दोगुना: {n} + {n} = {two}, फिर {two} + {two} = {answer}', hint3:'दोगुना और एक और: {n} + {n} = {two}, फिर {two} + {n} = {answer}', hint78:'पड़ोसी तरीका: 5, 6, 7, 8 → 56!', hint6:'{n} × 6 मतलब {n} × 5 ({five}) और एक {n} → {answer}', hint8:'{n} × 8 मतलब {n} × 10 ({ten}) से {n} × 2 ({two}) घटाएँ → {answer}', hint7:'{n} × 7 मतलब {n} × 5 ({five}) और {n} × 2 ({two}) → {answer}', hintArray:'सरणी: {rows} पंक्तियाँ, हर एक में {cols} = {answer}', hintSkip:'{n} की गिनती करें: {skip}', showHints:'रणनीति संकेत दिखाएँ', showHintsHelp:'गलत उत्तर पर एक सरल संकेत और गिनती दिखाई जाती है ताकि समझ बने।' },
+        ar: { hint9:'حيلة الـ 9: {n} × 10 = {ten}، ثم اطرح {n} → {answer}', hint5:'الـ 5 هي نصف الـ 10: {n} × 10 = {ten}، ونصفها هو {answer}', hint2:'الضعف: {n} + {n} = {answer}', hint10:'الـ 10 سهلة — فقط أضف صفراً → {answer}', hint11:'الـ 11 تكرر الرقم → {answer}', hint4:'الضعف مرتين: {n} + {n} = {two}، ثم {two} + {two} = {answer}', hint3:'الضعف زائد واحد: {n} + {n} = {two}، ثم {two} + {n} = {answer}', hint78:'حيلة الأرقام المتجاورة: 5، 6، 7، 8 → 56!', hint6:'{n} × 6 هو {n} × 5 ({five}) زائد {n} واحدة → {answer}', hint8:'{n} × 8 هو {n} × 10 ({ten}) ناقص {n} × 2 ({two}) → {answer}', hint7:'{n} × 7 هو {n} × 5 ({five}) زائد {n} × 2 ({two}) → {answer}', hintArray:'مصفوفة: {rows} صفوفاً لكل منها {cols} = {answer}', hintSkip:'عُد بـ {n}: {skip}', showHints:'إظهار تلميحات الاستراتيجية', showHintsHelp:'عند الإجابة الخاطئة يظهر تلميح ودود وعدّ لمساعدة الفهم.' },
+        pt: { hint9:'Truque do 9: {n} × 10 = {ten}, depois tire {n} → {answer}', hint5:'Os 5 são metade dos 10: {n} × 10 = {ten}, metade disso é {answer}', hint2:'Dobro: {n} + {n} = {answer}', hint10:'Os 10 são fáceis — é só acrescentar um zero → {answer}', hint11:'Os 11 repetem o dígito → {answer}', hint4:'Dobrar duas vezes: {n} + {n} = {two}, depois {two} + {two} = {answer}', hint3:'Dobro mais um: {n} + {n} = {two}, depois {two} + {n} = {answer}', hint78:'Truque dos vizinhos: 5, 6, 7, 8 → 56!', hint6:'{n} × 6 é {n} × 5 ({five}) mais um {n} → {answer}', hint8:'{n} × 8 é {n} × 10 ({ten}) menos {n} × 2 ({two}) → {answer}', hint7:'{n} × 7 é {n} × 5 ({five}) mais {n} × 2 ({two}) → {answer}', hintArray:'Matriz: {rows} linhas de {cols} = {answer}', hintSkip:'Some {n} cada vez: {skip}', showHints:'Mostrar dicas de estratégia', showHintsHelp:'Quando a resposta está errada, mostra uma dica e uma contagem para ajudar a entender.' },
+        ru: { hint9:'Приём с девяткой: {n} × 10 = {ten}, затем вычти {n} → {answer}', hint5:'Пятёрки — это половина десяток: {n} × 10 = {ten}, половина — это {answer}', hint2:'Удвоение: {n} + {n} = {answer}', hint10:'Десятки просты — просто допиши ноль → {answer}', hint11:'В одиннадцатках цифра повторяется → {answer}', hint4:'Удвой дважды: {n} + {n} = {two}, затем {two} + {two} = {answer}', hint3:'Удвой и прибавь ещё: {n} + {n} = {two}, затем {two} + {n} = {answer}', hint78:'Приём с соседями: 5, 6, 7, 8 → 56!', hint6:'{n} × 6 — это {n} × 5 ({five}) плюс ещё один {n} → {answer}', hint8:'{n} × 8 — это {n} × 10 ({ten}) минус {n} × 2 ({two}) → {answer}', hint7:'{n} × 7 — это {n} × 5 ({five}) плюс {n} × 2 ({two}) → {answer}', hintArray:'Прямоугольник: {rows} рядов по {cols} = {answer}', hintSkip:'Считай по {n}: {skip}', showHints:'Показывать подсказки', showHintsHelp:'При неверном ответе показывается дружеская подсказка и счёт для понимания.' },
+        ja: { hint9:'9のコツ：{n} × 10 = {ten}、そこから {n} を引く → {answer}', hint5:'5は10の半分：{n} × 10 = {ten}、その半分が {answer}', hint2:'たし算で倍に：{n} + {n} = {answer}', hint10:'10はかんたん — 0をつけるだけ → {answer}', hint11:'11は数字をくり返す → {answer}', hint4:'2回倍にする：{n} + {n} = {two}、次に {two} + {two} = {answer}', hint3:'倍にもう1つ：{n} + {n} = {two}、次に {two} + {n} = {answer}', hint78:'となり合う数のコツ：5、6、7、8 → 56！', hint6:'{n} × 6 は {n} × 5（{five}）にもう {n} を足す → {answer}', hint8:'{n} × 8 は {n} × 10（{ten}）から {n} × 2（{two}）を引く → {answer}', hint7:'{n} × 7 は {n} × 5（{five}）に {n} × 2（{two}）を足す → {answer}', hintArray:'長方形：{rows} 行、1 行に {cols} 個 = {answer}', hintSkip:'{n} ずつ数えよう：{skip}', showHints:'作戦のヒントを表示', showHintsHelp:'まちがえたときは、やさしいヒントと数え方を表示して理解を助けます。' },
+        ko: { hint9:'9의 요령: {n} × 10 = {ten}에서 {n}을 빼요 → {answer}', hint5:'5는 10의 절반: {n} × 10 = {ten}, 그 절반이 {answer}', hint2:'두 배로: {n} + {n} = {answer}', hint10:'10은 쉬워요 — 0을 더하면 돼요 → {answer}', hint11:'11은 숫자를 반복해요 → {answer}', hint4:'두 번 두 배로: {n} + {n} = {two}, 다음 {two} + {two} = {answer}', hint3:'두 배에 하나 더: {n} + {n} = {two}, 다음 {two} + {n} = {answer}', hint78:'이웃 숫자 요령: 5, 6, 7, 8 → 56!', hint6:'{n} × 6은 {n} × 5({five})에 {n} 하나 더 → {answer}', hint8:'{n} × 8은 {n} × 10({ten})에서 {n} × 2({two})를 빼요 → {answer}', hint7:'{n} × 7은 {n} × 5({five})에 {n} × 2({two})를 더해요 → {answer}', hintArray:'줄 보기: {rows}줄, 각 {cols}개 = {answer}', hintSkip:'{n}씩 세어 봐요: {skip}', showHints:'전략 힌트 표시', showHintsHelp:'틀린 답에는 이해를 돕는 친절한 힌트와 세어 보기 방법을 보여 줍니다.' },
+        it: { hint9:'Trucco del 9: {n} × 10 = {ten}, poi togli {n} → {answer}', hint5:'I 5 sono la metà dei 10: {n} × 10 = {ten}, la metà è {answer}', hint2:'Doppi: {n} + {n} = {answer}', hint10:'I 10 sono facili — basta aggiungere uno zero → {answer}', hint11:'Gli 11 ripetono la cifra → {answer}', hint4:'Raddoppia due volte: {n} + {n} = {two}, poi {two} + {two} = {answer}', hint3:'Doppio più uno: {n} + {n} = {two}, poi {two} + {n} = {answer}', hint78:'Trucco dei vicini: 5, 6, 7, 8 → 56!', hint6:'{n} × 6 è {n} × 5 ({five}) più un altro {n} → {answer}', hint8:'{n} × 8 è {n} × 10 ({ten}) meno {n} × 2 ({two}) → {answer}', hint7:'{n} × 7 è {n} × 5 ({five}) più {n} × 2 ({two}) → {answer}', hintArray:'Tabella: {rows} file da {cols} = {answer}', hintSkip:'Conta a salti di {n}: {skip}', showHints:'Mostra suggerimenti di strategia', showHintsHelp:'Quando una risposta è sbagliata, mostra un consiglio e un conteggio per capire meglio.' },
+        tr: { hint9:'9 hilesi: {n} × 10 = {ten}, sonra {n} çıkar → {answer}', hint5:'5, 10’un yarısıdır: {n} × 10 = {ten}, yarısı da {answer}', hint2:'İki katı: {n} + {n} = {answer}', hint10:'10 kolaydır — sonuna bir sıfır ekle → {answer}', hint11:'11 rakamı tekrarlar → {answer}', hint4:'İki kez iki katına çıkar: {n} + {n} = {two}, sonra {two} + {two} = {answer}', hint3:'İki katı bir fazla: {n} + {n} = {two}, sonra {two} + {n} = {answer}', hint78:'Komşu sayı hilesi: 5, 6, 7, 8 → 56!', hint6:'{n} × 6, {n} × 5 ({five}) artı bir {n} demek → {answer}', hint8:'{n} × 8, {n} × 10 ({ten}) eksi {n} × 2 ({two}) demek → {answer}', hint7:'{n} × 7, {n} × 5 ({five}) artı {n} × 2 ({two}) demek → {answer}', hintArray:'Dizi: {rows} sıra, her biri {cols} = {answer}', hintSkip:'{n}’şer say: {skip}', showHints:'Strateji ipuçlarını göster', showHintsHelp:'Yanlış cevapta, anlamaya yardımcı dostça bir ipucu ve sayma yöntemi gösterilir.' },
+        nl: { hint9:'Trucje van de 9: {n} × 10 = {ten}, trek daar {n} van af → {answer}', hint5:'5en zijn de helft van 10en: {n} × 10 = {ten}, de helft daarvan is {answer}', hint2:'Dubbelen: {n} + {n} = {answer}', hint10:'10en zijn makkelijk — zet er een nul achter → {answer}', hint11:'11en herhalen het cijfer → {answer}', hint4:'Twee keer verdubbelen: {n} + {n} = {two}, daarna {two} + {two} = {answer}', hint3:'Dubbelen plus één: {n} + {n} = {two}, daarna {two} + {n} = {answer}', hint78:'Buurtrucje: 5, 6, 7, 8 → 56!', hint6:'{n} × 6 is {n} × 5 ({five}) plus nog een {n} → {answer}', hint8:'{n} × 8 is {n} × 10 ({ten}) min {n} × 2 ({two}) → {answer}', hint7:'{n} × 7 is {n} × 5 ({five}) plus {n} × 2 ({two}) → {answer}', hintArray:'Rechthoek: {rows} rijen van {cols} = {answer}', hintSkip:'Tel met {n}: {skip}', showHints:'Strategietips tonen', showHintsHelp:'Bij een fout antwoord verschijnt een vriendelijke tip en een telhulp om het te begrijpen.' }
+      };
+      for (const [locale, translations] of Object.entries(hintTranslations)) {
+        if (LOCALES[locale]) Object.assign(LOCALES[locale], translations);
+      }
+
+      // Warm-up / cool-down / encouragement strings (merged the same way)
+      const flowTranslations = {
+        en: { roundLastOne:'Last question — finish strong! 💪', praiseFirst:'Great start! Every round makes your facts stronger. 🌟', praiseUp:'You improved on your last round: {accuracy}% accuracy, up from {prevAccuracy}%! 🚀', praiseSame:'Steady work — {accuracy}% again. Consistency builds mastery! ⭐', praiseDown:'Last time you reached {prevAccuracy}% — every round trains your brain. Keep going! 💪', autoNextRound:'Auto-Start Next Round', autoNextRoundHelp:'After a round, a short countdown starts the next one. Choose “Stay here” to keep reviewing.', roundCountdown:'Next round in {seconds}s…', stayHere:'Stay here', reviewDone:'Missed Facts Reviewed! 💪', reviewAllFixed:'You got them all — they will come back soon to keep them strong.', reviewStillMissed:'{count} still needs practice — it will come back soon.', backToPractice:'Back to Practice' },
+        fr: { roundLastOne:'Dernière question — finis en beauté ! 💪', praiseFirst:'Super début ! Chaque série te rend plus fort. 🌟', praiseUp:'Tu t’es amélioré : {accuracy}% de réussite, contre {prevAccuracy}% ! 🚀', praiseSame:'Régulier — {accuracy}% encore. La régularité fait la maîtrise ! ⭐', praiseDown:'La dernière fois tu avais {prevAccuracy}% — chaque série entraîne ton cerveau. Continue ! 💪', autoNextRound:'Démarrer la série suivante', autoNextRoundHelp:'Après une série, un court compte à rebours lance la suivante. Choisissez « Rester ici » pour continuer à relire.', roundCountdown:'Série suivante dans {seconds} s…', stayHere:'Rester ici', reviewDone:'Erreurs revues ! 💪', reviewAllFixed:'Tu les as toutes réussies — elles reviendront bientôt pour rester solides.', reviewStillMissed:'{count} a encore besoin de pratique — ça reviendra bientôt.', backToPractice:'Retour à l’entraînement' },
+        de: { roundLastOne:'Letzte Aufgabe — stark zu Ende bringen! 💪', praiseFirst:'Super Start! Jede Runde macht dich stärker. 🌟', praiseUp:'Du bist besser als in der letzten Runde: {accuracy}% richtig, vorher {prevAccuracy}%! 🚀', praiseSame:'Stetig — wieder {accuracy}%. Übung macht den Meister! ⭐', praiseDown:'Beim letzten Mal hattest du {prevAccuracy}% — jede Runde trainiert dein Gehirn. Weiter so! 💪', autoNextRound:'Nächste Runde starten', autoNextRoundHelp:'Nach einer Runde startet ein kurzer Countdown die nächste. Wähle „Hier bleiben“, um weiter zu schauen.', roundCountdown:'Nächste Runde in {seconds} s…', stayHere:'Hier bleiben', reviewDone:'Fehler wiederholt! 💪', reviewAllFixed:'Du hast alle geschafft — sie kommen bald wieder, damit sie sitzen.', reviewStillMissed:'{count} braucht noch Übung — kommt bald wieder.', backToPractice:'Zurück zum Üben' },
+        es: { roundLastOne:'¡Última pregunta — termina con fuerza! 💪', praiseFirst:'¡Gran comienzo! Cada ronda te hace más fuerte. 🌟', praiseUp:'¡Mejoraste respecto a la ronda anterior: {accuracy}% de aciertos, antes {prevAccuracy}%! 🚀', praiseSame:'Constante — {accuracy}% otra vez. ¡La constancia da dominio! ⭐', praiseDown:'La vez pasada llegaste a {prevAccuracy}% — cada ronda entrena tu cerebro. ¡Sigue así! 💪', autoNextRound:'Iniciar la siguiente ronda', autoNextRoundHelp:'Tras una ronda, una cuenta atrás breve inicia la siguiente. Elige «Quedarme aquí» para seguir revisando.', roundCountdown:'Siguiente ronda en {seconds} s…', stayHere:'Quedarme aquí', reviewDone:'¡Errores revisados! 💪', reviewAllFixed:'Los acertaste todos — volverán pronto para mantenerlos fuertes.', reviewStillMissed:'{count} todavía necesita práctica — volverá pronto.', backToPractice:'Volver a practicar' },
+        zh: { roundLastOne:'最后一题 — 好好收尾！💪', praiseFirst:'开头很棒！每一轮都让你更熟练。🌟', praiseUp:'比上一轮进步了：正确率 {accuracy}%，上一轮是 {prevAccuracy}%！🚀', praiseSame:'很稳定 — 又是 {accuracy}%。坚持就是熟练！⭐', praiseDown:'上一次你达到了 {prevAccuracy}% — 每一轮都在锻炼你的大脑。继续加油！💪', autoNextRound:'自动开始下一轮', autoNextRoundHelp:'一轮结束后，短暂倒计时会自动开始下一轮。选择“留在这里”可继续查看。', roundCountdown:'下一轮将在 {seconds} 秒后开始…', stayHere:'留在这里', reviewDone:'错题已复习！💪', reviewAllFixed:'你全都答对了 — 它们很快会再次出现以巩固记忆。', reviewStillMissed:'还有 {count} 道需要练习 — 它很快会再次出现。', backToPractice:'返回练习' },
+        hi: { roundLastOne:'आख़िरी सवाल — शानदार समापन! 💪', praiseFirst:'शानदार शुरुआत! हर राउंड आपको बेहतर बनाता है। 🌟', praiseUp:'पिछले राउंड से सुधार: {accuracy}% सही, पहले {prevAccuracy}%! 🚀', praiseSame:'शानदार निरंतरता — फिर से {accuracy}%। अभ्यास ही महारत है! ⭐', praiseDown:'पिछली बार आप {prevAccuracy}% तक पहुँचे — हर राउंड दिमाग़ का अभ्यास है। लगे रहो! 💪', autoNextRound:'अगला राउंड अपने आप शुरू करें', autoNextRoundHelp:'राउंड के बाद एक छोटी उलटी गिनती अगला राउंड शुरू करती है। समीक्षा जारी रखने के लिए “यहीं रुकें” चुनें।', roundCountdown:'अगला राउंड {seconds} सेकंड में…', stayHere:'यहीं रुकें', reviewDone:'गलतियाँ दोहरा लीं! 💪', reviewAllFixed:'आपने सभी कर लीं — ये जल्द फिर आएँगी ताकि पक्की रहें।', reviewStillMissed:'{count} का अभ्यास अभी बाकी है — यह जल्द फिर आएगा।', backToPractice:'अभ्यास पर वापस' },
+        ar: { roundLastOne:'السؤال الأخير — أنهِ بقوة! 💪', praiseFirst:'بداية رائعة! كل جولة تجعلك أقوى. 🌟', praiseUp:'تحسنت عن الجولة السابقة: دقة {accuracy}% مقابل {prevAccuracy}%! 🚀', praiseSame:'ثبات رائع — {accuracy}% مرة أخرى. الاستمرار يصنع الإتقان! ⭐', praiseDown:'في المرة السابقة وصلت إلى {prevAccuracy}% — كل جولة تدرّب عقلك. استمر! 💪', autoNextRound:'بدء الجولة التالية تلقائيًا', autoNextRoundHelp:'بعد كل جولة، يبدأ العد التنازلي القصير الجولة التالية. اختر «البقاء هنا» لمواصلة المراجعة.', roundCountdown:'الجولة التالية خلال {seconds} ث…', stayHere:'البقاء هنا', reviewDone:'تمت مراجعة الأخطاء! 💪', reviewAllFixed:'أجبت عنها جميعًا — ستعود قريبًا لتبقى راسخة.', reviewStillMissed:'ما زال {count} بحاجة إلى تدريب — سيعود قريبًا.', backToPractice:'العودة إلى التدريب' },
+        pt: { roundLastOne:'Última pergunta — termine com força! 💪', praiseFirst:'Ótimo começo! Cada rodada te deixa mais forte. 🌟', praiseUp:'Você melhorou em relação à rodada anterior: {accuracy}% de acertos, antes {prevAccuracy}%! 🚀', praiseSame:'Constância — {accuracy}% de novo. Prática leva à maestria! ⭐', praiseDown:'Da última vez você chegou a {prevAccuracy}% — cada rodada treina seu cérebro. Continue! 💪', autoNextRound:'Iniciar a próxima rodada', autoNextRoundHelp:'Após uma rodada, uma contagem regressiva curta inicia a próxima. Escolha «Ficar aqui» para continuar revisando.', roundCountdown:'Próxima rodada em {seconds} s…', stayHere:'Ficar aqui', reviewDone:'Erros revisados! 💪', reviewAllFixed:'Você acertou todos — eles voltam em breve para manter a força.', reviewStillMissed:'{count} ainda precisa de prática — volta em breve.', backToPractice:'Voltar a praticar' },
+        ru: { roundLastOne:'Последний пример — закончим красиво! 💪', praiseFirst:'Отличное начало! Каждый раунд делает тебя сильнее. 🌟', praiseUp:'Ты стал лучше, чем в прошлом раунде: {accuracy}% точности против {prevAccuracy}%! 🚀', praiseSame:'Стабильно — снова {accuracy}%. Регулярность — путь к мастерству! ⭐', praiseDown:'В прошлый раз у тебя было {prevAccuracy}% — каждый раунд тренирует мозг. Продолжай! 💪', autoNextRound:'Запускать следующий раунд', autoNextRoundHelp:'После раунда короткий отсчёт запускает следующий. Выбери «Остаться здесь», чтобы продолжить просмотр.', roundCountdown:'Следующий раунд через {seconds} с…', stayHere:'Остаться здесь', reviewDone:'Ошибки повторены! 💪', reviewAllFixed:'Ты справился со всеми — скоро они вернутся, чтобы закрепиться.', reviewStillMissed:'Ещё {count} требует практики — скоро вернётся.', backToPractice:'Вернуться к практике' },
+        ja: { roundLastOne:'さいごの問題 — しっかり仕上げよう！💪', praiseFirst:'すばらしいスタート！ラウンドを重ねるほど強くなる。🌟', praiseUp:'まえのラウンドよりよくなりました：正答率 {accuracy}%（まえは {prevAccuracy}%）！🚀', praiseSame:'安定しています — また {accuracy}%。続けることが習熟につながる！⭐', praiseDown:'まえは {prevAccuracy}% でした — ラウンドごとに脳が鍛えられます。つづけよう！💪', autoNextRound:'次のラウンドを自動で開始', autoNextRoundHelp:'ラウンドのあと、短いカウントダウンで次のラウンドが始まります。「ここにとどまる」を選ぶと結果を続けて見られます。', roundCountdown:'次のラウンドまで {seconds} 秒…', stayHere:'ここにとどまる', reviewDone:'まちがえた問題を復習したよ！💪', reviewAllFixed:'全部できたね — またすぐ出てきて、さらに定着するよ。', reviewStillMissed:'あと {count} 問は練習が必要 — またすぐ出てくるよ。', backToPractice:'練習にもどる' },
+        ko: { roundLastOne:'마지막 문제 — 힘차게 마무리! 💪', praiseFirst:'멋진 시작이에요! 라운드마다 더 강해져요. 🌟', praiseUp:'지난 라운드보다 발전했어요: 정확도 {accuracy}%, 지난번 {prevAccuracy}%! 🚀', praiseSame:'꾸준해요 — 다시 {accuracy}%. 꾸준함이 숙달을 만들어요! ⭐', praiseDown:'지난번엔 {prevAccuracy}%였어요 — 라운드마다 뇌가 단련돼요. 계속 해봐요! 💪', autoNextRound:'다음 라운드 자동 시작', autoNextRoundHelp:'라운드가 끝나면 짧은 카운트다운 후 다음 라운드가 시작됩니다. “여기에 머무르기”를 선택하면 결과를 계속 볼 수 있어요.', roundCountdown:'{seconds}초 후 다음 라운드…', stayHere:'여기에 머무르기', reviewDone:'틀린 문제를 복습했어요! 💪', reviewAllFixed:'모두 맞혔어요 — 곧 다시 나와서 더 단단해질 거예요.', reviewStillMissed:'{count}문제는 더 연습이 필요해요 — 곧 다시 나올 거예요.', backToPractice:'연습으로 돌아가기' },
+        it: { roundLastOne:'Ultima domanda — chiudi alla grande! 💪', praiseFirst:'Ottimo inizio! Ogni turno ti rende più forte. 🌟', praiseUp:'Hai migliorato rispetto al turno scorso: {accuracy}% di precisione, prima {prevAccuracy}%! 🚀', praiseSame:'Costanza — {accuracy}% ancora. La costanza porta alla padronanza! ⭐', praiseDown:'La volta scorsa hai raggiunto {prevAccuracy}% — ogni turno allena il cervello. Continua! 💪', autoNextRound:'Avvia il turno successivo', autoNextRoundHelp:'Dopo un turno, un breve conto alla rovescia avvia il successivo. Scegli «Resta qui» per continuare a rivedere.', roundCountdown:'Prossimo turno tra {seconds} s…', stayHere:'Resta qui', reviewDone:'Errori rivisti! 💪', reviewAllFixed:'Li hai fatti tutti — torneranno presto per restare forti.', reviewStillMissed:'{count} ha ancora bisogno di esercizio — tornerà presto.', backToPractice:'Torna agli esercizi' },
+       
+
+        tr: { roundLastOne:'Son soru — güçlü bitir! 💪', praiseFirst:'Harika bir başlangıç! Her tur seni güçlendiriyor. 🌟', praiseUp:'Bir önceki tura göre geliştin: doğruluk {accuracy}%, önce {prevAccuracy}%! 🚀', praiseSame:'İstikrar — yine {accuracy}%. Düzenli çalışma ustalık getirir! ⭐', praiseDown:'Son seferde {prevAccuracy}%’e ulaştın — her tur beynini çalıştırıyor. Devam! 💪', autoNextRound:'Sonraki turu otomatik başlat', autoNextRoundHelp:'Bir turdan sonra kısa bir geri sayım sonrakini başlatır. İncelemeye devam etmek için «Burada kal»ı seçin.', roundCountdown:'Sonraki tur {seconds} sn sonra…', stayHere:'Burada kal', reviewDone:'Hatalar gözden geçirildi! 💪', reviewAllFixed:'Hepsini doğru yaptın — pekişmeleri için yakında geri gelecekler.', reviewStillMissed:'{count} tanesi hâlâ pratik istiyor — yakında gelecek.', backToPractice:'Pratiğe dön' },
+        nl: { roundLastOne:'Laatste som — sterk afsluiten! 💪', praiseFirst:'Geweldige start! Elke ronde maakt je sterker. 🌟', praiseUp:'Je bent beter dan de vorige ronde: {accuracy}% goed, eerder {prevAccuracy}%! 🚀', praiseSame:'Stabiel — weer {accuracy}%. Oefening baart kunst! ⭐', praiseDown:'Vorige keer haalde je {prevAccuracy}% — elke ronde traint je brein. Ga door! 💪', autoNextRound:'Volgende ronde starten', autoNextRoundHelp:'Na een ronde start een korte aftelling de volgende. Kies «Hier blijven» om verder te kijken.', roundCountdown:'Volgende ronde over {seconds} s…', stayHere:'Hier blijven', reviewDone:'Fouten herhaald! 💪', reviewAllFixed:'Je had ze allemaal goed — ze komen snel terug om ze stevig te houden.', reviewStillMissed:'{count} heeft nog oefening nodig — komt snel terug.', backToPractice:'Terug naar oefenen' }
+      };
+      for (const [locale, translations] of Object.entries(flowTranslations)) {
+        if (LOCALES[locale]) Object.assign(LOCALES[locale], translations);
+      }
+
+      // Completeness: keys defined in most locales but missing in a few
+      const extraTranslations = {
+        fr: { noSelectionText:'—' },
+        de: { noSelectionText:'—' },
+        es: { noSelectionText:'—' }
+      };
+      for (const [locale, translations] of Object.entries(extraTranslations)) {
+        if (LOCALES[locale]) Object.assign(LOCALES[locale], translations);
+      }
+
+      // End-of-round sign-off strings (spaced practice + "you're done for this time")
+      const nudgeTranslations = {
+        en: { practiceDone:'You are done for this time, come back!', keepPracticing:'Keep practicing', practiceSet:'Rounds per Sitting', practiceSetHelp:'How many rounds make one sitting before the app celebrates “you’re done for this time”. The count resets after a long break.' },
+        fr: { practiceDone:'C’est fini pour cette fois, reviens !', keepPracticing:'Continuer à pratiquer', practiceSet:'Séries par séance', practiceSetHelp:'Combien de séries forment une séance avant que l’app dise « c’est fini pour cette fois ». Le compte se réinitialise après une longue pause.' },
+        de: { practiceDone:'Für heute bist du fertig, komm wieder!', keepPracticing:'Weiter üben', practiceSet:'Runden pro Sitzung', practiceSetHelp:'Wie viele Runden eine Sitzung haben, bevor die App „Für heute bist du fertig“ feiert. Die Zählung setzt sich nach einer langen Pause zurück.' },
+        es: { practiceDone:'¡Ya terminaste por esta vez, vuelve!', keepPracticing:'Seguir practicando', practiceSet:'Rondas por sesión', practiceSetHelp:'Cuántas rondas forman una sesión antes de que la app celebre «ya terminaste por esta vez». La cuenta se reinicia tras una pausa larga.' },
+        zh: { practiceDone:'这次完成啦，欢迎下次再来！', keepPracticing:'继续练习', practiceSet:'每轮休息前的轮数', practiceSetHelp:'完成多少轮后，应用会庆祝“这次完成啦”。长时间休息后计数会重置。' },
+        hi: { practiceDone:'इस बार के लिए बस, फिर आएँ!', keepPracticing:'अभ्यास जारी रखें', practiceSet:'प्रति सत्र राउंड', practiceSetHelp:'कितने राउंड के बाद ऐप “इस बार के लिए बस” मनाए। लंबे विराम के बाद गिनती रीसेट हो जाती है।' },
+        ar: { practiceDone:'انتهيت لهذه المرة، عُد قريبًا!', keepPracticing:'متابعة التدريب', practiceSet:'جولات لكل جلسة', practiceSetHelp:'كم جولة تشكل جلسة قبل أن يحتفل التطبيق بـ «انتهيت لهذه المرة». يُعاد العد بعد استراحة طويلة.' },
+        pt: { practiceDone:'Terminou por esta vez, volte!', keepPracticing:'Continuar praticando', practiceSet:'Rodadas por sessão', practiceSetHelp:'Quantas rodadas formam uma sessão antes de o app celebrar «terminou por esta vez». A contagem reinicia após uma pausa longa.' },
+        ru: { practiceDone:'На этот раз всё, возвращайся!', keepPracticing:'Продолжить практику', practiceSet:'Раундов за занятие', practiceSetHelp:'Сколько раундов составляют занятие, прежде чем приложение отметит «на этот раз всё». Счётчик сбрасывается после долгого перерыва.' },
+        ja: { practiceDone:'今回はこれで終わり、また来てね！', keepPracticing:'練習をつづける', practiceSet:'1回の練習のラウンド数', practiceSetHelp:'このラウンド数を終えるとアプリが「今回はこれで終わり」とお祝いします。長い休憩のあとカウントはリセットされます。' },
+        ko: { practiceDone:'이번에는 끝! 다시 와요!', keepPracticing:'계속 연습하기', practiceSet:'한 번에 라운드 수', practiceSetHelp:'이 라운드 수를 마치면 앱이 “이번에는 끝”이라고 축하해요. 오래 쉬면 횟수는 초기화돼요.' },
+        it: { practiceDone:'Per ora hai finito, torna!', keepPracticing:'Continua a esercitarti', practiceSet:'Turni per sessione', practiceSetHelp:'Quanti turni formano una sessione prima che l’app festeggi «per ora hai finito». Il conteggio si azzera dopo una lunga pausa.' },
+        tr: { practiceDone:'Bu seferlik bitti, tekrar gel!', keepPracticing:'Pratiğe devam et', practiceSet:'Oturum başına tur', practiceSetHelp:'Bu kadar turdan sonra uygulama «bu seferlik bitti» diye kutlar. Uzun bir aradan sonra sayaç sıfırlanır.' },
+        nl: { practiceDone:'Je bent klaar voor deze keer, kom terug!', keepPracticing:'Verder oefenen', practiceSet:'Rondes per sessie', practiceSetHelp:'Hoeveel rondes één sessie vormen voordat de app «je bent klaar voor deze keer» viert. De telling reset na een lange pauze.' }
+      };
+      for (const [locale, translations] of Object.entries(nudgeTranslations)) {
+        if (LOCALES[locale]) Object.assign(LOCALES[locale], translations);
+      }
+
       /**
        * Creates a clean default state structure.
-       * Phone keyboard is strictly OFF by default; Built-in Numpad is ON by default.
+       * (State shape and defaults live in tth-core.js and are unit-tested.)
        */
       function createDefaultState() {
-        return {
-          version: 2,
-          stepCount: 0,
-          settings: {
-            locale: detectBrowserLocale(),
-            selectedTables: [2, 3, 4, 5, 6, 7, 8, 9],
-            targetTime: 5,
-            minSlowScore: 50,
-            allowPhoneKeyboard: false,
-            showNumpad: true,
-            showTimerBar: true,
-            soundEnabled: true,
-            heatmapSelectedOnly: false
-          },
-          facts: {}, // "a_b" -> { mastery, weight, attempts, fastHits, slowHits, misses, totalTime, avgTimeMs, lastSeenStep, interval, dueStep }
-          session: {
-            streak: 0,
-            answered: 0,
-            totalScore: 0,
-            totalTime: 0
-          },
-        };
+        return core.createDefaultState(detectBrowserLocale());
       }
 
         let activeLocale = 'en';
@@ -1428,11 +1888,7 @@
         }
 
         function normalizeDigits(value) {
-          return String(value).replace(/[٠-٩۰-۹०-९]/g, digit => {
-            const code = digit.codePointAt(0);
-            const zero = code >= 0x0966 ? 0x0966 : code >= 0x06f0 ? 0x06f0 : 0x0660;
-            return String(code - zero);
-          });
+          return core.normalizeDigits(value);
         }
 
         function applyTranslations() {
@@ -1460,94 +1916,17 @@
 
       /**
        * Loads persisted state from localStorage with graceful migration from older versions.
+       * (Migration and validation live in tth-core.js and are unit-tested.)
        */
       function loadState() {
-        const base = createDefaultState();
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return base;
-          const parsed = JSON.parse(raw);
-
-          if (parsed && typeof parsed === 'object') {
-            base.stepCount = typeof parsed.stepCount === 'number' ? parsed.stepCount : 0;
-
-            if (parsed.settings && typeof parsed.settings === 'object') {
-              const s = parsed.settings;
-              if (typeof s.locale === 'string' && LOCALES[s.locale]) {
-                base.settings.locale = s.locale;
-              }
-              if (Array.isArray(s.selectedTables)) {
-                base.settings.selectedTables = s.selectedTables
-                  .map(Number)
-                  .filter(n => Number.isInteger(n) && n >= 1 && n <= 12);
-              }
-              if (typeof s.targetTime === 'number') {
-                base.settings.targetTime = Math.min(15, Math.max(2, Math.round(s.targetTime)));
-              }
-              if (typeof s.minSlowScore === 'number') {
-                base.settings.minSlowScore = Math.min(95, Math.max(10, Math.round(s.minSlowScore)));
-              }
-              if (typeof s.showTimerBar === 'boolean') base.settings.showTimerBar = s.showTimerBar;
-              if (typeof s.soundEnabled === 'boolean') base.settings.soundEnabled = s.soundEnabled;
-              if (typeof s.heatmapSelectedOnly === 'boolean') base.settings.heatmapSelectedOnly = s.heatmapSelectedOnly;
-
-              // Graceful migration: if upgrading from v1 without allowPhoneKeyboard, enforce safe default (OFF + Numpad ON)
-              if (typeof s.allowPhoneKeyboard === 'boolean') {
-                base.settings.allowPhoneKeyboard = s.allowPhoneKeyboard;
-                if (typeof s.showNumpad === 'boolean') {
-                  base.settings.showNumpad = s.showNumpad;
-                }
-              } else {
-                base.settings.allowPhoneKeyboard = false;
-                base.settings.showNumpad = true;
-              }
-            }
-
-            if (parsed.facts && typeof parsed.facts === 'object') {
-              for (const [key, f] of Object.entries(parsed.facts)) {
-                if (!f || typeof f !== 'object') continue;
-                const attempts = Number(f.attempts) || 0;
-                const totalTime = Number(f.totalTime) || 0;
-                base.facts[key] = {
-                  mastery: Math.min(100, Math.max(0, Number(f.mastery) || 0)),
-                  weight: Math.max(1, Number(f.weight) || 10),
-                  attempts,
-                  fastHits: Number(f.fastHits) || 0,
-                  slowHits: Number(f.slowHits) || 0,
-                  misses: Number(f.misses) || 0,
-                  totalTime,
-                  avgTimeMs: typeof f.avgTimeMs === 'number'
-                    ? f.avgTimeMs
-                    : (attempts > 0 ? Math.round((totalTime / attempts) * 1000) : 0),
-                  lastSeenStep: typeof f.lastSeenStep === 'number' ? f.lastSeenStep : -1,
-                  interval: typeof f.interval === 'number' ? f.interval : 0,
-                  dueStep: typeof f.dueStep === 'number' ? f.dueStep : 0
-                };
-              }
-            }
-
-            if (parsed.session && typeof parsed.session === 'object') {
-              base.session.streak = Number(parsed.session.streak) || 0;
-              base.session.answered = Number(parsed.session.answered) || 0;
-              base.session.totalScore = Number(parsed.session.totalScore) || 0;
-              base.session.totalTime = Number(parsed.session.totalTime) || 0;
-            }
-          }
-        } catch (err) {
-          // Ignore corrupted storage and fall back to fresh state
-        }
-        return base;
+        return core.loadState(localStorage, detectBrowserLocale(), Object.keys(LOCALES));
       }
 
       /**
        * Persists state to localStorage safely.
        */
       function saveState() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (err) {
-          // Ignore private browsing quota errors
-        }
+        core.saveState(localStorage, state);
       }
 
       // Runtime State
@@ -1595,6 +1974,33 @@
       const numpad = document.getElementById('numpad');
       const numpadSubmitKey = document.getElementById('numpad-submit-key');
 
+      const practiceCard = document.getElementById('practice-card');
+      const roundProgressText = document.getElementById('round-progress-text');
+      const roundProgressCount = document.getElementById('round-progress-count');
+      const roundProgressTrack = document.getElementById('round-progress-track');
+      const roundProgressFill = document.getElementById('round-progress-fill');
+      const roundSummary = document.getElementById('round-summary');
+      const summaryPraise = document.getElementById('summary-praise');
+      const summaryTrophy = document.getElementById('summary-trophy');
+      const summaryTitle = document.getElementById('summary-title');
+      const summarySub = document.getElementById('summary-sub');
+      const summaryStats = document.getElementById('summary-stats');
+      const summaryMissedBlock = document.getElementById('summary-missed-block');
+      const summaryDone = document.getElementById('summary-done');
+      const roundCountdownRow = document.getElementById('summary-countdown');
+      const roundCountdownText = document.getElementById('summary-countdown-text');
+      const roundCountdownFill = document.getElementById('summary-countdown-fill');
+      const btnStayHere = document.getElementById('btn-stay-here');
+      const summaryScore = document.getElementById('summary-score');
+      const summaryAccuracy = document.getElementById('summary-accuracy');
+      const summaryAccuracySub = document.getElementById('summary-accuracy-sub');
+      const summaryMissed = document.getElementById('summary-missed');
+      const summaryMissedList = document.getElementById('summary-missed-list');
+      const btnRetryMissed = document.getElementById('btn-retry-missed');
+      const btnNewRound = document.getElementById('btn-new-round');
+      const roundLengthBtns = document.getElementById('round-length-btns');
+      const practiceSetBtns = document.getElementById('practice-set-btns');
+
       const heatmapTable = document.getElementById('heatmap-table');
       const cellInspector = document.getElementById('cell-inspector');
       const btnHeatmapFilter = document.getElementById('btn-heatmap-filter');
@@ -1608,6 +2014,8 @@
       const toggleNumpad = document.getElementById('toggle-numpad');
       const toggleTimerBar = document.getElementById('toggle-timer-bar');
       const toggleSound = document.getElementById('toggle-sound');
+      const toggleShowHints = document.getElementById('toggle-show-hints');
+      const toggleAutoNextRound = document.getElementById('toggle-auto-next-round');
       const languageSelect = document.getElementById('language-select');
 
       const resetModal = document.getElementById('reset-modal');
@@ -1651,6 +2059,12 @@
             // Soft low double tone (encouraging, non-harsh)
             playTone(260.0, 0.0, 0.16, 'triangle', 0.12);
             playTone(207.65, 0.11, 0.24, 'triangle', 0.12);
+          } else if (type === 'complete') {
+            // Bright rising celebration for finishing a round
+            playTone(523.25, 0.0, 0.16, 'triangle', 0.13);
+            playTone(659.25, 0.12, 0.16, 'triangle', 0.13);
+            playTone(783.99, 0.24, 0.16, 'triangle', 0.13);
+            playTone(1046.5, 0.36, 0.34, 'sine', 0.15);
           }
         } catch (err) {
           // Silently ignore audio errors
@@ -1658,100 +2072,23 @@
       }
 
       /* =========================================================
-         SPACED REPETITION ENGINE (ANKI-STYLE SCHEDULER)
+         SPACED REPETITION ENGINE & STRATEGY HINTS
+         (pure logic lives in tth-core.js and is unit-tested)
          ========================================================= */
-      function getFactKey(a, b) {
-        return `${a}_${b}`;
-      }
+      const getFactKey = core.getFactKey;
+      const getStrategyHint = core.getStrategyHint;
+      const getSkipCount = core.getSkipCount;
 
       function getFact(a, b) {
-        const key = getFactKey(a, b);
-        if (!state.facts[key]) {
-          state.facts[key] = {
-            mastery: 0,
-            weight: 10,
-            attempts: 0,
-            fastHits: 0,
-            slowHits: 0,
-            misses: 0,
-            totalTime: 0,
-            avgTimeMs: 0,
-            lastSeenStep: -1,
-            interval: 0,
-            dueStep: 0
-          };
-        }
-        return state.facts[key];
+        return core.getFact(state, a, b);
       }
 
       function getActivePool() {
-        const pool = [];
-        const tables = [...state.settings.selectedTables].sort((x, y) => x - y);
-        for (const a of tables) {
-          for (let b = 1; b <= 12; b++) {
-            pool.push({ a, b, key: getFactKey(a, b) });
-          }
-        }
-        return pool;
+        return core.getActivePool(state);
       }
 
-      /**
-       * Selects the next multiplication fact using Anki-style due-step scheduling
-       * combined with mastery-weighted priority sampling.
-       */
       function pickNextCard() {
-        const pool = getActivePool();
-        if (pool.length === 0) return null;
-        if (pool.length === 1) return pool[0];
-
-        const candidates = pool.filter(item => item.key !== lastCardKey);
-        const step = state.stepCount;
-        let totalPriority = 0;
-
-        const weighted = candidates.map(item => {
-          const f = getFact(item.a, item.b);
-          const stepsSinceSeen = f.lastSeenStep < 0 ? 10 : Math.max(0, step - f.lastSeenStep);
-          let priority = f.weight;
-
-          if (f.attempts === 0) {
-            // Unseen facts: steady introduction without drowning out missed cards
-            priority = 11;
-          } else {
-            // Due-card boost (Anki-style)
-            if (step >= f.dueStep) {
-              const overdue = Math.min(20, step - f.dueStep);
-              priority = Math.max(priority, 10) + overdue * 2.5;
-              // Extra boost for missed or low-mastery due facts
-              if (f.mastery < 40) priority += 22;
-              else if (f.mastery < 75) priority += 8;
-            } else {
-              // Not due yet: heavily suppress mastered facts so they rarely interrupt learning
-              if (f.mastery >= 80) {
-                priority = 0.25;
-              } else if (f.mastery >= 50) {
-                priority = Math.max(0.8, priority * 0.2);
-              } else {
-                priority = Math.max(2, priority * 0.45);
-              }
-            }
-
-            // Gentle recency cooldown for recently seen cards (unless very weak & due)
-            if (stepsSinceSeen <= 1 && f.mastery >= 40) {
-              priority *= 0.25;
-            }
-          }
-
-          priority = Math.max(0.1, priority);
-          totalPriority += priority;
-          return { item, priority };
-        });
-
-        let r = Math.random() * totalPriority;
-        for (const entry of weighted) {
-          r -= entry.priority;
-          if (r <= 0) return entry.item;
-        }
-        return weighted[weighted.length - 1].item;
+        return core.pickNextCard(state, lastCardKey, Math.random);
       }
 
       /* =========================================================
@@ -1945,6 +2282,14 @@
         awaitingNext = false;
         isPausedFeedback = false;
 
+        updateRoundProgress();
+
+        // Fixed-length rounds: a round ends automatically after the chosen number of questions
+        if (isRoundComplete()) {
+          showRoundSummary();
+          return;
+        }
+
         currentCard = pickNextCard();
         setCurrentAnswer('');
         setSubmitButtonsState(false);
@@ -2048,106 +2393,259 @@
         if (Number.isNaN(userAnswer)) return;
 
         cancelAnimationFrame(timerRafId);
-        const elapsedMs = Math.max(100, Math.round(performance.now() - cardStartTime));
-        const elapsedSec = elapsedMs / 1000;
-        const correctAnswer = currentCard.a * currentCard.b;
-        const fact = getFact(currentCard.a, currentCard.b);
-        const target = state.settings.targetTime;
-
-        state.stepCount += 1;
-        fact.attempts += 1;
-        fact.totalTime += elapsedSec;
-        fact.avgTimeMs = Math.round((fact.totalTime / fact.attempts) * 1000);
-        fact.lastSeenStep = state.stepCount;
-
-        state.session.answered += 1;
-        state.session.totalTime += elapsedSec;
+        // Scoring, mastery and round bookkeeping live in tth-core.js (unit-tested)
+        const result = core.recordAnswer(state, currentCard, userAnswer, performance.now() - cardStartTime, state.settings);
+        const correctAnswer = result.correctAnswer;
 
         if (answerInputEl) {
           answerInputEl.classList.add('paused');
         }
 
-        if (userAnswer === correctAnswer) {
+        if (result.kind === 'fast') {
           isPausedFeedback = true;
-          if (elapsedSec <= target) {
-            // 100% FAST SUCCESS
-            const score = 100;
-            fact.fastHits += 1;
-            fact.mastery = Math.min(100, fact.mastery + 28);
-            fact.weight = Math.max(1, fact.weight * 0.45);
-            // Expand Anki interval on fast mastery
-            fact.interval = fact.interval <= 0 ? 4 : Math.min(60, Math.round(fact.interval * 2.1 + 2));
-            fact.dueStep = state.stepCount + fact.interval;
-
-            state.session.streak += 1;
-            state.session.totalScore += score;
-
-            playSound('fast');
-            feedbackBanner.className = 'feedback-banner fast';
-            feedbackBanner.innerHTML = `
-              <div>${t('fastAnswer')}</div>
-              <div class="feedback-sub">${currentCard.a} × ${currentCard.b} = ${correctAnswer} • ${elapsedSec.toFixed(1)}s</div>
-            `;
-            autoAdvanceTimer = setTimeout(startNextCard, 950);
-          } else {
-            // SEMI-FAIL (CORRECT BUT SLOW)
-            // Linearly decay from 100% at targetTime down to minSlowScore% at 3 * targetTime
-            const minScore = state.settings.minSlowScore;
-            const decayRatio = Math.min(1, (elapsedSec - target) / (target * 2));
-            const rawScore = 100 - decayRatio * (100 - minScore);
-            const score = Math.max(minScore, Math.min(99, Math.round(rawScore)));
-
-            fact.slowHits += 1;
-            const ratioAboveMin = (score - minScore) / Math.max(1, 100 - minScore);
-            const partialGain = Math.max(2, Math.round(2 + ratioAboveMin * 12));
-            if (fact.mastery < 65) {
-              fact.mastery = Math.min(65, fact.mastery + partialGain);
-            } else {
-              fact.mastery = Math.max(55, fact.mastery - Math.round((1 - score / 100) * 14));
-            }
-            fact.weight = Math.min(26, Math.max(9, fact.weight * 1.18));
-            // Keep interval short so slow facts return soon for fluency
-            fact.interval = Math.max(2, Math.min(5, Math.round(2 + ratioAboveMin * 3)));
-            fact.dueStep = state.stepCount + fact.interval;
-
-            state.session.streak += 1;
-            state.session.totalScore += score;
-
-            playSound('slow');
-            feedbackBanner.className = 'feedback-banner slow';
-            feedbackBanner.innerHTML = `
-              <div>${t('slowAnswer')} ⏱️ ${score}%</div>
-              <div class="feedback-sub">${t('slowAnswerHelp', { time: elapsedSec.toFixed(1), target })}</div>
-            `;
-            autoAdvanceTimer = setTimeout(startNextCard, 1550);
-          }
+          playSound('fast');
+          feedbackBanner.className = 'feedback-banner fast';
+          feedbackBanner.innerHTML = `
+            <div>${t('fastAnswer')}</div>
+            <div class="feedback-sub">${currentCard.a} × ${currentCard.b} = ${correctAnswer} • ${result.elapsedSec.toFixed(1)}s</div>
+          `;
+          autoAdvanceTimer = setTimeout(startNextCard, 950);
+        } else if (result.kind === 'slow') {
+          isPausedFeedback = true;
+          playSound('slow');
+          feedbackBanner.className = 'feedback-banner slow';
+          feedbackBanner.innerHTML = `
+            <div>${t('slowAnswer')} ⏱️ ${result.score}%</div>
+            <div class="feedback-sub">${t('slowAnswerHelp', { time: result.elapsedSec.toFixed(1), target: state.settings.targetTime })}</div>
+          `;
+          autoAdvanceTimer = setTimeout(startNextCard, 1550);
         } else {
-          // INCORRECT (0%)
-          fact.misses += 1;
-          fact.mastery = Math.max(0, fact.mastery - 30);
-          fact.weight = Math.min(45, Math.max(20, fact.weight * 1.8 + 10));
-          fact.interval = 2;
-          fact.dueStep = state.stepCount + 2;
-          state.session.streak = 0;
-
           playSound('wrong');
           awaitingNext = true;
           setSubmitButtonsState(true);
+
+          // Low-stakes strategy hint + skip count to build understanding
+          const hint = getStrategyHint(currentCard.a, currentCard.b);
+          const hintHtml = state.settings.showHints
+            ? `
+            <div class="feedback-hint">💡 ${t(hint.key, hint.vars)}</div>
+            <div class="feedback-skip">${t('hintSkip', {
+              n: Math.min(currentCard.a, currentCard.b),
+              skip: getSkipCount(currentCard.a, currentCard.b)
+            })}</div>`
+            : '';
 
           feedbackBanner.className = 'feedback-banner wrong';
           feedbackBanner.innerHTML = `
             <div>${t('wrongAnswer')} ${currentCard.a} × ${currentCard.b} = ${correctAnswer}</div>
             <div class="feedback-sub">${t('wrongHelp', { answer: userAnswer })}</div>
+            ${hintHtml}
           `;
         }
 
         updateAnswerDisplayUI();
+        updateRoundProgress();
         saveState();
         updateHUD();
 
         if (state.settings.allowPhoneKeyboard) {
           focusPhoneInput();
         }
+      }
+
+      /* =========================================================
+         FIXED-LENGTH ROUNDS: PROGRESS, SUMMARY & RETRY
+         ========================================================= */
+      function isRoundComplete() {
+        return core.isRoundComplete(state);
+      }
+
+      function updateRoundProgress() {
+        const p = core.roundProgress(state);
+        // Cheer the closing card so the round visibly ends on a success
+        const label = p.isClosing ? t('roundLastOne') : t('roundProgress', { current: p.current, total: p.total });
+
+        roundProgressText.textContent = label;
+        roundProgressCount.textContent = `${p.pct}%`;
+        roundProgressFill.style.width = `${p.pct}%`;
+        roundProgressTrack.setAttribute('aria-valuemin', '0');
+        roundProgressTrack.setAttribute('aria-valuemax', String(p.total));
+        roundProgressTrack.setAttribute('aria-valuenow', String(p.answered));
+        roundProgressTrack.setAttribute('aria-label', label);
+      }
+
+      // How long the summary waits before auto-starting the next round
+      const ROUND_COUNTDOWN_SECONDS = 8;
+      let roundCountdownTimer = null;
+
+      function clearRoundCountdown() {
+        if (roundCountdownTimer) {
+          clearInterval(roundCountdownTimer);
+          roundCountdownTimer = null;
+        }
+        roundCountdownRow.classList.add('hidden');
+      }
+
+      /** Counts down to the next round; "Stay here" cancels it. */
+      function startRoundCountdown() {
+        clearRoundCountdown();
+        if (!state.settings.autoNextRound) return;
+        if (!views.practice.classList.contains('active')) return;
+
+        roundCountdownRow.classList.remove('hidden');
+        let remaining = ROUND_COUNTDOWN_SECONDS;
+        const paint = () => {
+          roundCountdownText.textContent = t('roundCountdown', { seconds: remaining });
+          roundCountdownFill.style.width = `${((ROUND_COUNTDOWN_SECONDS - remaining) / ROUND_COUNTDOWN_SECONDS) * 100}%`;
+        };
+        paint();
+
+        roundCountdownTimer = setInterval(() => {
+          remaining -= 1;
+          if (remaining <= 0) {
+            clearRoundCountdown();
+            startNewRound();
+            return;
+          }
+          paint();
+        }, 1000);
+      }
+
+      /** True while a "practice missed" round is running (or just finished). */
+      function isReviewRound() {
+        return Array.isArray(state.round.queue);
+      }
+
+      /**
+       * Swaps the practice card for the end-of-round summary screen.
+       */
+      function showRoundSummary() {
+        const alreadyShowing = !roundSummary.classList.contains('hidden');
+        clearTimeout(autoAdvanceTimer);
+        cancelAnimationFrame(timerRafId);
+        awaitingNext = false;
+        isPausedFeedback = false;
+        currentCard = null;
+        lastCardKey = null;
+        setCurrentAnswer('');
+        setSubmitButtonsState(false);
+
+        if (!alreadyShowing) {
+          // A review round is a short detour, not a full round: skip the usual
+          // celebration and never make it the comparison baseline for praise
+          if (!isReviewRound()) {
+            core.touchPractice(state, Date.now());
+            // After a full practice set, drop the timer and celebrate "I'm done"
+            if (core.isPracticeDone(state) && !state.practice.doneShown) {
+              state.round.done = true;
+              state.practice.doneShown = true;
+            }
+            const stats = core.roundSummaryStats(state);
+            state.round.praise = core.buildPraise(state.lastRound, stats.accuracy);
+            state.lastRound = { accuracy: stats.accuracy, score: stats.avgScore };
+            playSound('complete');
+            if (state.round.done) {
+              clearRoundCountdown();
+            } else {
+              startRoundCountdown();
+            }
+          } else {
+            state.round.praise = null;
+            clearRoundCountdown();
+          }
+        }
+
+        practiceCard.classList.add('hidden');
+        roundSummary.classList.remove('hidden');
+        renderRoundSummary();
+        saveState();
+
+        if (document.activeElement && typeof document.activeElement.blur === 'function') {
+          document.activeElement.blur();
+        }
+        if (window.scrollY > 0) window.scrollTo(0, 0);
+      }
+
+      function renderRoundSummary() {
+        const round = state.round;
+        const stats = core.roundSummaryStats(state);
+
+        if (isReviewRound()) {
+          // Lighter ending for the missed-facts review: no usual round celebration
+          summaryTrophy.textContent = '💪';
+          summaryTitle.textContent = t('reviewDone');
+          summarySub.classList.remove('hidden');
+          summarySub.textContent = round.missed.length === 0
+            ? t('reviewAllFixed')
+            : t('reviewStillMissed', { count: round.missed.length });
+          summaryStats.classList.add('hidden');
+          summaryMissedBlock.classList.add('hidden');
+          summaryPraise.classList.add('hidden');
+          summaryDone.classList.add('hidden');
+          btnRetryMissed.classList.add('hidden');
+          btnNewRound.textContent = t('backToPractice');
+          return;
+        }
+
+        summaryTrophy.textContent = '🏆';
+        summaryTitle.textContent = t('roundComplete');
+        summarySub.classList.add('hidden');
+        summaryStats.classList.remove('hidden');
+        summaryMissedBlock.classList.remove('hidden');
+        if (round.done) {
+          // The "I'm done" moment: no timer, celebrate and let them opt in
+          summaryDone.classList.remove('hidden');
+          btnNewRound.textContent = t('keepPracticing');
+        } else {
+          summaryDone.classList.add('hidden');
+          btnNewRound.textContent = t('newRound');
+        }
+
+        summaryScore.textContent = `${stats.avgScore}%`;
+        summaryAccuracy.textContent = `${stats.accuracy}%`;
+        summaryAccuracySub.textContent = `${stats.correct} / ${stats.answered}`;
+        summaryMissed.textContent = String(stats.missedCount);
+
+        if (round.praise && round.praise.key) {
+          summaryPraise.textContent = t(round.praise.key, round.praise.vars);
+          summaryPraise.classList.remove('hidden');
+        } else {
+          summaryPraise.textContent = '';
+          summaryPraise.classList.add('hidden');
+        }
+
+        summaryMissedList.innerHTML = '';
+        if (round.missed.length === 0) {
+          const note = document.createElement('div');
+          note.className = 'summary-missed-empty';
+          note.textContent = t('noMissed');
+          summaryMissedList.appendChild(note);
+          btnRetryMissed.classList.add('hidden');
+        } else {
+          btnRetryMissed.classList.remove('hidden');
+          btnRetryMissed.textContent = t('retryMissed', { count: round.missed.length });
+          for (const item of round.missed) {
+            const chip = document.createElement('div');
+            chip.className = 'missed-chip';
+            chip.textContent = `${item.a} × ${item.b} = ${item.a * item.b}`;
+            summaryMissedList.appendChild(chip);
+          }
+        }
+      }
+
+      /**
+       * Starts a fresh fixed-length round. Pass missed facts to replay only those questions.
+       * (Round construction lives in tth-core.js and is unit-tested.)
+       */
+      function startNewRound(retryFacts = null) {
+        clearRoundCountdown();
+        core.startRound(state, retryFacts);
+        lastCardKey = null;
+
+        roundSummary.classList.add('hidden');
+        practiceCard.classList.remove('hidden');
+        saveState();
+        startNextCard();
       }
 
       /* =========================================================
@@ -2295,6 +2793,15 @@
         toggleNumpad.checked = state.settings.showNumpad;
         toggleTimerBar.checked = state.settings.showTimerBar;
         toggleSound.checked = state.settings.soundEnabled;
+        toggleShowHints.checked = state.settings.showHints;
+        toggleAutoNextRound.checked = state.settings.autoNextRound;
+
+        roundLengthBtns.querySelectorAll('.round-len-btn').forEach(btn => {
+          btn.classList.toggle('selected', Number(btn.dataset.round) === state.settings.roundLength);
+        });
+        practiceSetBtns.querySelectorAll('.practice-set-btn').forEach(btn => {
+          btn.classList.toggle('selected', Number(btn.dataset.sessions) === state.settings.sessionsPerSitting);
+        });
       }
 
       /**
@@ -2328,6 +2835,9 @@
           Object.entries(views).forEach(([key, el]) => {
             el.classList.toggle('active', key === targetView);
           });
+
+          // Never auto-start a round while the learner is on another view
+          clearRoundCountdown();
 
           // Blur tab button so pressing Enter in Practice never re-clicks the tab
           if (!state.settings.allowPhoneKeyboard && typeof btn.blur === 'function') {
@@ -2533,6 +3043,62 @@
         saveState();
       });
 
+      toggleShowHints.addEventListener('change', () => {
+        state.settings.showHints = toggleShowHints.checked;
+        saveState();
+      });
+
+      btnStayHere.addEventListener('click', () => {
+        if (typeof btnStayHere.blur === 'function') btnStayHere.blur();
+        clearRoundCountdown();
+      });
+
+      toggleAutoNextRound.addEventListener('change', () => {
+        state.settings.autoNextRound = toggleAutoNextRound.checked;
+        saveState();
+        if (!toggleAutoNextRound.checked) clearRoundCountdown();
+      });
+
+      // Fixed Round Length Picker (applies to the current round and the next ones)
+      roundLengthBtns.addEventListener('click', (e) => {
+        const btn = e.target.closest('.round-len-btn');
+        if (!btn) return;
+        const length = Number(btn.dataset.round);
+        if (![10, 15, 20, 30].includes(length)) return;
+        if (typeof btn.blur === 'function') btn.blur();
+        state.settings.roundLength = length;
+        // Retry rounds keep their own length (the number of missed facts)
+        if (!state.round.queue) {
+          state.round.total = Math.max(length, state.round.answered);
+        }
+        saveState();
+        renderSettings();
+        updateRoundProgress();
+      });
+
+      // Practice set length: rounds per sitting before the "you're done" moment
+      practiceSetBtns.addEventListener('click', (e) => {
+        const btn = e.target.closest('.practice-set-btn');
+        if (!btn) return;
+        const sessions = Number(btn.dataset.sessions);
+        if (![1, 2, 3, 5, 10].includes(sessions)) return;
+        if (typeof btn.blur === 'function') btn.blur();
+        state.settings.sessionsPerSitting = sessions;
+        saveState();
+        renderSettings();
+      });
+
+      // End-of-Round Summary Actions
+      btnNewRound.addEventListener('click', () => {
+        if (typeof btnNewRound.blur === 'function') btnNewRound.blur();
+        startNewRound();
+      });
+
+      btnRetryMissed.addEventListener('click', () => {
+        if (typeof btnRetryMissed.blur === 'function') btnRetryMissed.blur();
+        startNewRound(state.round.missed);
+      });
+
       languageSelect.addEventListener('change', () => {
         if (!LOCALES[languageSelect.value]) return;
         activeLocale = languageSelect.value;
@@ -2565,7 +3131,7 @@
         resetModal.classList.remove('open');
         updateHUD();
         renderHeatmap();
-        startNextCard();
+        startNewRound();
       });
 
       resetModal.addEventListener('click', (e) => {
@@ -2579,7 +3145,14 @@
       renderSettings();
       syncInputModeUI(false);
       updateHUD();
-      startNextCard();
+      // A fresh sitting starts after a long break (the done state resets itself)
+      core.touchPractice(state, Date.now());
+      if (state.round.total > 0) {
+        // Resume a persisted round (or show its summary if it already finished)
+        startNextCard();
+      } else {
+        startNewRound();
+      }
     })();
   </script>
   <script>
