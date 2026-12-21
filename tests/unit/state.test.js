@@ -60,6 +60,16 @@ test('v1 settings migrate to safe phone-keyboard defaults', () => {
   assert.equal(s.settings.targetTime, 4);
 });
 
+test('the practice set length is configurable with safe defaults', () => {
+  assert.equal(core.createDefaultState('en').settings.sessionsPerSitting, 3);
+
+  const kept = core.loadState(fakeStorage(JSON.stringify({ settings: { sessionsPerSitting: 5 } })), 'en');
+  assert.equal(kept.settings.sessionsPerSitting, 5);
+
+  const rejected = core.loadState(fakeStorage(JSON.stringify({ settings: { sessionsPerSitting: 4 } })), 'en');
+  assert.equal(rejected.settings.sessionsPerSitting, 3); // not one of the picker options
+});
+
 test('auto-starting the next round defaults to on and can be turned off', () => {
   assert.equal(core.createDefaultState('en').settings.autoNextRound, true);
 

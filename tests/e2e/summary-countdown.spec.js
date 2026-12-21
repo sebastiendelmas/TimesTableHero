@@ -165,3 +165,18 @@ test('the done state does not repeat after opting in', async ({ page }) => {
   await expect(page.locator('#summary-countdown')).toBeVisible();
   await expect(page.locator('#btn-new-round')).toContainText('New Round');
 });
+
+test('the practice set length is configurable in Setup', async ({ page }) => {
+  await seedOneQuestionRound(page);
+
+  await page.getByRole('button', { name: /Setup|⚙️/ }).click();
+  await page.locator('.practice-set-btn[data-sessions="1"]').click();
+  await page.getByRole('button', { name: /Practice|🎯/ }).click();
+
+  await finishRoundCorrectly(page);
+
+  // With a set length of one, the done moment arrives after a single round
+  await expect(page.locator('#summary-done')).toBeVisible();
+  await expect(page.locator('#summary-countdown')).toBeHidden();
+  await expect(page.locator('#btn-new-round')).toContainText('Keep practicing');
+});

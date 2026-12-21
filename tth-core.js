@@ -21,7 +21,7 @@
   const REVIEW_DELAY = 3;
   // Warm-up: how many known/easy facts open each round for a confident start
   const WARMUP_COUNT = 3;
-  // "I'm done" practice set: rounds per sitting before the app celebrates you are done
+  // "I'm done" practice set: default rounds per sitting (configurable in Setup)
   const SESSIONS_PER_SITTING = 3;
   // The done state resets when the last visit was longer ago than this (spacing beats cramming)
   const PRACTICE_RESET_MS = 6 * 60 * 60 * 1000;
@@ -44,6 +44,7 @@
         targetTime: 5,
         minSlowScore: 50,
         roundLength: 15,
+        sessionsPerSitting: SESSIONS_PER_SITTING,
         autoNextRound: true,
         showHints: true,
         allowPhoneKeyboard: false,
@@ -118,6 +119,9 @@
           }
           if ([10, 15, 20, 30].includes(Number(s.roundLength))) {
             base.settings.roundLength = Number(s.roundLength);
+          }
+          if ([1, 2, 3, 5, 10].includes(Number(s.sessionsPerSitting))) {
+            base.settings.sessionsPerSitting = Number(s.sessionsPerSitting);
           }
           if (typeof s.autoNextRound === 'boolean') base.settings.autoNextRound = s.autoNextRound;
           if (typeof s.showHints === 'boolean') base.settings.showHints = s.showHints;
@@ -633,7 +637,8 @@
 
   /** True once the learner has finished a full practice set for this sitting. */
   function isPracticeDone(state) {
-    return state.practice.rounds >= SESSIONS_PER_SITTING;
+    const limit = state.settings.sessionsPerSitting || SESSIONS_PER_SITTING;
+    return limit > 0 && state.practice.rounds >= limit;
   }
 
   /**

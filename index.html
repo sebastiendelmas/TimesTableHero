@@ -1203,6 +1203,10 @@
       gap: 8px;
     }
 
+    .practice-set-btns {
+      grid-template-columns: repeat(5, 1fr);
+    }
+
     /* =========================================================
        RESPONSIVE MOBILE LAYOUT (Fits Cleanly Without Scrolling)
        ========================================================= */
@@ -1563,6 +1567,19 @@
           </div>
         </div>
 
+        <!-- Practice Set Length (rounds per sitting before "you're done") -->
+        <div class="settings-group">
+          <div class="setting-label" style="margin-bottom: 6px;" data-i18n="practiceSet">Rounds per Sitting</div>
+          <div class="setting-help" style="margin-bottom: 12px;" data-i18n="practiceSetHelp">How many rounds make one sitting before the app celebrates “you’re done for this time”. The count resets after a long break.</div>
+          <div class="round-len-btns practice-set-btns" id="practice-set-btns">
+            <button type="button" class="table-toggle practice-set-btn" data-sessions="1">1</button>
+            <button type="button" class="table-toggle practice-set-btn" data-sessions="2">2</button>
+            <button type="button" class="table-toggle practice-set-btn" data-sessions="3">3</button>
+            <button type="button" class="table-toggle practice-set-btn" data-sessions="5">5</button>
+            <button type="button" class="table-toggle practice-set-btn" data-sessions="10">10</button>
+          </div>
+        </div>
+
         <!-- Time-Based Scoring Sliders -->
         <div class="settings-group">
           <div class="setting-row">
@@ -1818,20 +1835,20 @@
 
       // End-of-round sign-off strings (spaced practice + "you're done for this time")
       const nudgeTranslations = {
-        en: { practiceDone:'You are done for this time, come back!', keepPracticing:'Keep practicing' },
-        fr: { practiceDone:'C’est fini pour cette fois, reviens !', keepPracticing:'Continuer à pratiquer' },
-        de: { practiceDone:'Für heute bist du fertig, komm wieder!', keepPracticing:'Weiter üben' },
-        es: { practiceDone:'¡Ya terminaste por esta vez, vuelve!', keepPracticing:'Seguir practicando' },
-        zh: { practiceDone:'这次完成啦，欢迎下次再来！', keepPracticing:'继续练习' },
-        hi: { practiceDone:'इस बार के लिए बस, फिर आएँ!', keepPracticing:'अभ्यास जारी रखें' },
-        ar: { practiceDone:'انتهيت لهذه المرة، عُد قريبًا!', keepPracticing:'متابعة التدريب' },
-        pt: { practiceDone:'Terminou por esta vez, volte!', keepPracticing:'Continuar praticando' },
-        ru: { practiceDone:'На этот раз всё, возвращайся!', keepPracticing:'Продолжить практику' },
-        ja: { practiceDone:'今回はこれで終わり、また来てね！', keepPracticing:'練習をつづける' },
-        ko: { practiceDone:'이번에는 끝! 다시 와요!', keepPracticing:'계속 연습하기' },
-        it: { practiceDone:'Per ora hai finito, torna!', keepPracticing:'Continua a esercitarti' },
-        tr: { practiceDone:'Bu seferlik bitti, tekrar gel!', keepPracticing:'Pratiğe devam et' },
-        nl: { spacedNudge:'Kom morgen terug om het fris te houden! 🌟', practiceDone:'Je bent klaar voor deze keer, kom terug!', keepPracticing:'Verder oefenen' }
+        en: { practiceDone:'You are done for this time, come back!', keepPracticing:'Keep practicing', practiceSet:'Rounds per Sitting', practiceSetHelp:'How many rounds make one sitting before the app celebrates “you’re done for this time”. The count resets after a long break.' },
+        fr: { practiceDone:'C’est fini pour cette fois, reviens !', keepPracticing:'Continuer à pratiquer', practiceSet:'Séries par séance', practiceSetHelp:'Combien de séries forment une séance avant que l’app dise « c’est fini pour cette fois ». Le compte se réinitialise après une longue pause.' },
+        de: { practiceDone:'Für heute bist du fertig, komm wieder!', keepPracticing:'Weiter üben', practiceSet:'Runden pro Sitzung', practiceSetHelp:'Wie viele Runden eine Sitzung haben, bevor die App „Für heute bist du fertig“ feiert. Die Zählung setzt sich nach einer langen Pause zurück.' },
+        es: { practiceDone:'¡Ya terminaste por esta vez, vuelve!', keepPracticing:'Seguir practicando', practiceSet:'Rondas por sesión', practiceSetHelp:'Cuántas rondas forman una sesión antes de que la app celebre «ya terminaste por esta vez». La cuenta se reinicia tras una pausa larga.' },
+        zh: { practiceDone:'这次完成啦，欢迎下次再来！', keepPracticing:'继续练习', practiceSet:'每轮休息前的轮数', practiceSetHelp:'完成多少轮后，应用会庆祝“这次完成啦”。长时间休息后计数会重置。' },
+        hi: { practiceDone:'इस बार के लिए बस, फिर आएँ!', keepPracticing:'अभ्यास जारी रखें', practiceSet:'प्रति सत्र राउंड', practiceSetHelp:'कितने राउंड के बाद ऐप “इस बार के लिए बस” मनाए। लंबे विराम के बाद गिनती रीसेट हो जाती है।' },
+        ar: { practiceDone:'انتهيت لهذه المرة، عُد قريبًا!', keepPracticing:'متابعة التدريب', practiceSet:'جولات لكل جلسة', practiceSetHelp:'كم جولة تشكل جلسة قبل أن يحتفل التطبيق بـ «انتهيت لهذه المرة». يُعاد العد بعد استراحة طويلة.' },
+        pt: { practiceDone:'Terminou por esta vez, volte!', keepPracticing:'Continuar praticando', practiceSet:'Rodadas por sessão', practiceSetHelp:'Quantas rodadas formam uma sessão antes de o app celebrar «terminou por esta vez». A contagem reinicia após uma pausa longa.' },
+        ru: { practiceDone:'На этот раз всё, возвращайся!', keepPracticing:'Продолжить практику', practiceSet:'Раундов за занятие', practiceSetHelp:'Сколько раундов составляют занятие, прежде чем приложение отметит «на этот раз всё». Счётчик сбрасывается после долгого перерыва.' },
+        ja: { practiceDone:'今回はこれで終わり、また来てね！', keepPracticing:'練習をつづける', practiceSet:'1回の練習のラウンド数', practiceSetHelp:'このラウンド数を終えるとアプリが「今回はこれで終わり」とお祝いします。長い休憩のあとカウントはリセットされます。' },
+        ko: { practiceDone:'이번에는 끝! 다시 와요!', keepPracticing:'계속 연습하기', practiceSet:'한 번에 라운드 수', practiceSetHelp:'이 라운드 수를 마치면 앱이 “이번에는 끝”이라고 축하해요. 오래 쉬면 횟수는 초기화돼요.' },
+        it: { practiceDone:'Per ora hai finito, torna!', keepPracticing:'Continua a esercitarti', practiceSet:'Turni per sessione', practiceSetHelp:'Quanti turni formano una sessione prima che l’app festeggi «per ora hai finito». Il conteggio si azzera dopo una lunga pausa.' },
+        tr: { practiceDone:'Bu seferlik bitti, tekrar gel!', keepPracticing:'Pratiğe devam et', practiceSet:'Oturum başına tur', practiceSetHelp:'Bu kadar turdan sonra uygulama «bu seferlik bitti» diye kutlar. Uzun bir aradan sonra sayaç sıfırlanır.' },
+        nl: { practiceDone:'Je bent klaar voor deze keer, kom terug!', keepPracticing:'Verder oefenen', practiceSet:'Rondes per sessie', practiceSetHelp:'Hoeveel rondes één sessie vormen voordat de app «je bent klaar voor deze keer» viert. De telling reset na een lange pauze.' }
       };
       for (const [locale, translations] of Object.entries(nudgeTranslations)) {
         if (LOCALES[locale]) Object.assign(LOCALES[locale], translations);
@@ -1980,6 +1997,7 @@
       const btnRetryMissed = document.getElementById('btn-retry-missed');
       const btnNewRound = document.getElementById('btn-new-round');
       const roundLengthBtns = document.getElementById('round-length-btns');
+      const practiceSetBtns = document.getElementById('practice-set-btns');
 
       const heatmapTable = document.getElementById('heatmap-table');
       const cellInspector = document.getElementById('cell-inspector');
@@ -2778,6 +2796,9 @@
         roundLengthBtns.querySelectorAll('.round-len-btn').forEach(btn => {
           btn.classList.toggle('selected', Number(btn.dataset.round) === state.settings.roundLength);
         });
+        practiceSetBtns.querySelectorAll('.practice-set-btn').forEach(btn => {
+          btn.classList.toggle('selected', Number(btn.dataset.sessions) === state.settings.sessionsPerSitting);
+        });
       }
 
       /**
@@ -3050,6 +3071,18 @@
         saveState();
         renderSettings();
         updateRoundProgress();
+      });
+
+      // Practice set length: rounds per sitting before the "you're done" moment
+      practiceSetBtns.addEventListener('click', (e) => {
+        const btn = e.target.closest('.practice-set-btn');
+        if (!btn) return;
+        const sessions = Number(btn.dataset.sessions);
+        if (![1, 2, 3, 5, 10].includes(sessions)) return;
+        if (typeof btn.blur === 'function') btn.blur();
+        state.settings.sessionsPerSitting = sessions;
+        saveState();
+        renderSettings();
       });
 
       // End-of-Round Summary Actions

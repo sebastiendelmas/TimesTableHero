@@ -81,6 +81,19 @@ test('the done state resets after a long break and holds within a sitting', () =
   assert.equal(s.practice.lastPlayedAt, t1);
 });
 
+test('the done moment honours the configured practice set length', () => {
+  const s = core.createDefaultState('en');
+  s.settings.sessionsPerSitting = 1;
+  const rng = () => 0.5;
+
+  core.startRound(s);
+  playRound(s, rng);
+  assert.equal(core.isPracticeDone(s), true); // one round is a full set when set to 1
+
+  s.settings.sessionsPerSitting = 5;
+  assert.equal(core.isPracticeDone(s), false); // needs four more
+});
+
 test('touching practice for the first time never resets anything', () => {
   const s = core.createDefaultState('en');
   s.practice.rounds = 2;
