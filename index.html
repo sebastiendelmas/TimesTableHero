@@ -1114,6 +1114,7 @@
       padding: 12px 14px;
       font-weight: 700;
       text-align: center;
+      margin: 0 auto;
     }
 
     .summary-actions {
@@ -1193,7 +1194,8 @@
     }
 
     .summary-stats.hidden,
-    .summary-missed-block.hidden {
+    .summary-missed-block.hidden,
+    .section-desc.hidden {
       display: none;
     }
 
@@ -1445,7 +1447,7 @@
         <div class="summary-hero">
           <div class="summary-trophy" id="summary-trophy" aria-hidden="true">🏆</div>
           <h2 class="section-title" id="summary-title" data-i18n="roundComplete">Round Complete! 🎉</h2>
-          <p class="section-desc" id="summary-sub" data-i18n="roundCompleteSub">Great work! Here is how you did.</p>
+          <p class="section-desc hidden" id="summary-sub"></p>
           <p class="summary-praise hidden" id="summary-praise"></p>
         </div>
 
@@ -1760,20 +1762,20 @@
 
       // Fixed-length round strings (merged the same way as missingTranslations)
       const roundTranslations = {
-        en: { roundLength:'Round Length', roundLengthHelp:'Number of questions in one round. Every round ends automatically with a summary.', roundProgress:'Question {current} / {total}', roundComplete:'Round Complete! 🎉', roundCompleteSub:'Great work! Here is how you did.', roundScore:'Score', roundAccuracy:'Accuracy', roundMissed:'Missed', missedFacts:'Missed Facts', noMissed:'Perfect round — you missed nothing!', retryMissed:'Practice Missed ({count})', newRound:'New Round' },
-        fr: { roundLength:'Longueur de la série', roundLengthHelp:'Nombre de questions par série. Chaque série se termine automatiquement avec un résumé.', roundProgress:'Question {current} / {total}', roundComplete:'Série terminée ! 🎉', roundCompleteSub:'Bravo ! Voici ton résultat.', roundScore:'Score', roundAccuracy:'Précision', roundMissed:'Erreurs', missedFacts:'Opérations ratées', noMissed:'Série parfaite — aucune erreur !', retryMissed:'S’entraîner sur les erreurs ({count})', newRound:'Nouvelle série' },
-        de: { roundLength:'Rundenlänge', roundLengthHelp:'Wie viele Aufgaben eine Runde hat. Jede Runde endet automatisch mit einer Zusammenfassung.', roundProgress:'Aufgabe {current} / {total}', roundComplete:'Runde geschafft! 🎉', roundCompleteSub:'Super gemacht! So ist dein Ergebnis.', roundScore:'Punkte', roundAccuracy:'Genauigkeit', roundMissed:'Fehler', missedFacts:'Falsche Aufgaben', noMissed:'Perfekte Runde — keine Fehler!', retryMissed:'Fehler üben ({count})', newRound:'Neue Runde' },
-        es: { roundLength:'Longitud de la ronda', roundLengthHelp:'Cuántas preguntas tiene cada ronda. Cada ronda termina automáticamente con un resumen.', roundProgress:'Pregunta {current} / {total}', roundComplete:'¡Ronda completada! 🎉', roundCompleteSub:'¡Buen trabajo! Así te ha ido.', roundScore:'Puntuación', roundAccuracy:'Precisión', roundMissed:'Fallos', missedFacts:'Operaciones falladas', noMissed:'¡Ronda perfecta — sin fallos!', retryMissed:'Practicar los fallos ({count})', newRound:'Nueva ronda' },
-        zh: { roundLength:'每轮题数', roundLengthHelp:'每轮包含多少道题。每轮结束后会自动显示总结。', roundProgress:'第 {current} / {total} 题', roundComplete:'本轮完成！🎉', roundCompleteSub:'做得好！这是你的表现。', roundScore:'得分', roundAccuracy:'正确率', roundMissed:'错题', missedFacts:'错题列表', noMissed:'完美一轮 —— 一题没错！', retryMissed:'练习错题（{count}）', newRound:'新一轮' },
-        hi: { roundLength:'राउंड की लंबाई', roundLengthHelp:'एक राउंड में कितने सवाल होंगे। हर राउंड अपने आप सारांश के साथ समाप्त होता है।', roundProgress:'सवाल {current} / {total}', roundComplete:'राउंड पूरा हुआ! 🎉', roundCompleteSub:'बहुत बढ़िया! आपका परिणाम यहाँ है।', roundScore:'अंक', roundAccuracy:'सटीकता', roundMissed:'गलत', missedFacts:'गलत सवाल', noMissed:'शानदार राउंड — कोई गलती नहीं!', retryMissed:'गलतियों का अभ्यास ({count})', newRound:'नया राउंड' },
-        ar: { roundLength:'طول الجولة', roundLengthHelp:'عدد المسائل في كل جولة. تنتهي كل جولة تلقائيًا مع ملخص.', roundProgress:'المسألة {current} / {total}', roundComplete:'اكتملت الجولة! 🎉', roundCompleteSub:'عمل رائع! هذا هو أداؤك.', roundScore:'الدرجة', roundAccuracy:'الدقة', roundMissed:'الأخطاء', missedFacts:'المسائل الخاطئة', noMissed:'جولة مثالية — بلا أخطاء!', retryMissed:'تدريب الأخطاء ({count})', newRound:'جولة جديدة' },
-        pt: { roundLength:'Tamanho da rodada', roundLengthHelp:'Quantas questões tem cada rodada. Toda rodada termina automaticamente com um resumo.', roundProgress:'Questão {current} / {total}', roundComplete:'Rodada concluída! 🎉', roundCompleteSub:'Ótimo trabalho! Veja como você foi.', roundScore:'Pontuação', roundAccuracy:'Precisão', roundMissed:'Erros', missedFacts:'Contas erradas', noMissed:'Rodada perfeita — nenhum erro!', retryMissed:'Praticar os erros ({count})', newRound:'Nova rodada' },
-        ru: { roundLength:'Длина раунда', roundLengthHelp:'Сколько примеров в одном раунде. Каждый раунд заканчивается автоматически с итогами.', roundProgress:'Пример {current} / {total}', roundComplete:'Раунд завершён! 🎉', roundCompleteSub:'Отличная работа! Вот ваши результаты.', roundScore:'Баллы', roundAccuracy:'Точность', roundMissed:'Ошибки', missedFacts:'Пропущенные примеры', noMissed:'Идеальный раунд — без ошибок!', retryMissed:'Потренировать ошибки ({count})', newRound:'Новый раунд' },
-        ja: { roundLength:'ラウンドの問題数', roundLengthHelp:'1ラウンドの問題数です。ラウンドは自動的に終了して結果を表示します。', roundProgress:'問題 {current} / {total}', roundComplete:'ラウンド完了！🎉', roundCompleteSub:'よくできました！結果はこちらです。', roundScore:'スコア', roundAccuracy:'正答率', roundMissed:'まちがい', missedFacts:'まちがえた問題', noMissed:'パーフェクト！まちがいなし！', retryMissed:'まちがえた問題を練習（{count}）', newRound:'新しいラウンド' },
-        ko: { roundLength:'라운드 길이', roundLengthHelp:'한 라운드의 문제 수입니다. 라운드가 끝나면 자동으로 요약이 표시됩니다.', roundProgress:'문제 {current} / {total}', roundComplete:'라운드 완료! 🎉', roundCompleteSub:'잘했어요! 결과를 확인하세요.', roundScore:'점수', roundAccuracy:'정확도', roundMissed:'틀린 문제', missedFacts:'틀린 문제 목록', noMissed:'완벽한 라운드 — 틀린 문제 없음!', retryMissed:'틀린 문제 연습 ({count})', newRound:'새 라운드' },
-        it: { roundLength:'Lunghezza del turno', roundLengthHelp:'Quante domande ha ogni turno. Ogni turno si conclude automaticamente con un riepilogo.', roundProgress:'Domanda {current} / {total}', roundComplete:'Turno completato! 🎉', roundCompleteSub:'Ottimo lavoro! Ecco come è andata.', roundScore:'Punteggio', roundAccuracy:'Precisione', roundMissed:'Errori', missedFacts:'Quesiti sbagliati', noMissed:'Turno perfetto — nessun errore!', retryMissed:'Esercitati sugli errori ({count})', newRound:'Nuovo turno' },
-        tr: { roundLength:'Tur uzunluğu', roundLengthHelp:'Her turda kaç soru olduğu. Her tur otomatik olarak özetle biter.', roundProgress:'Soru {current} / {total}', roundComplete:'Tur tamamlandı! 🎉', roundCompleteSub:'Harika iş! Sonucunuz burada.', roundScore:'Puan', roundAccuracy:'Doğruluk', roundMissed:'Yanlışlar', missedFacts:'Yanlış işlemler', noMissed:'Kusursuz tur — hiç hata yok!', retryMissed:'Hataları çalış ({count})', newRound:'Yeni tur' },
-        nl: { roundLength:'Rondelengte', roundLengthHelp:'Hoeveel sommen één ronde heeft. Elke ronde eindigt automatisch met een overzicht.', roundProgress:'Som {current} / {total}', roundComplete:'Ronde klaar! 🎉', roundCompleteSub:'Goed gedaan! Dit is je resultaat.', roundScore:'Score', roundAccuracy:'Nauwkeurigheid', roundMissed:'Fouten', missedFacts:'Foute sommen', noMissed:'Perfecte ronde — geen fouten!', retryMissed:'Fouten oefenen ({count})', newRound:'Nieuwe ronde' }
+        en: { roundLength:'Round Length', roundLengthHelp:'Number of questions in one round. Every round ends automatically with a summary.', roundProgress:'Question {current} / {total}', roundComplete:'Round Complete! 🎉', roundScore:'Score', roundAccuracy:'Accuracy', roundMissed:'Missed', missedFacts:'Missed Facts', noMissed:'Perfect round — you missed nothing!', retryMissed:'Practice Missed ({count})', newRound:'New Round' },
+        fr: { roundLength:'Longueur de la série', roundLengthHelp:'Nombre de questions par série. Chaque série se termine automatiquement avec un résumé.', roundProgress:'Question {current} / {total}', roundComplete:'Série terminée ! 🎉', roundScore:'Score', roundAccuracy:'Précision', roundMissed:'Erreurs', missedFacts:'Opérations ratées', noMissed:'Série parfaite — aucune erreur !', retryMissed:'S’entraîner sur les erreurs ({count})', newRound:'Nouvelle série' },
+        de: { roundLength:'Rundenlänge', roundLengthHelp:'Wie viele Aufgaben eine Runde hat. Jede Runde endet automatisch mit einer Zusammenfassung.', roundProgress:'Aufgabe {current} / {total}', roundComplete:'Runde geschafft! 🎉', roundScore:'Punkte', roundAccuracy:'Genauigkeit', roundMissed:'Fehler', missedFacts:'Falsche Aufgaben', noMissed:'Perfekte Runde — keine Fehler!', retryMissed:'Fehler üben ({count})', newRound:'Neue Runde' },
+        es: { roundLength:'Longitud de la ronda', roundLengthHelp:'Cuántas preguntas tiene cada ronda. Cada ronda termina automáticamente con un resumen.', roundProgress:'Pregunta {current} / {total}', roundComplete:'¡Ronda completada! 🎉', roundScore:'Puntuación', roundAccuracy:'Precisión', roundMissed:'Fallos', missedFacts:'Operaciones falladas', noMissed:'¡Ronda perfecta — sin fallos!', retryMissed:'Practicar los fallos ({count})', newRound:'Nueva ronda' },
+        zh: { roundLength:'每轮题数', roundLengthHelp:'每轮包含多少道题。每轮结束后会自动显示总结。', roundProgress:'第 {current} / {total} 题', roundComplete:'本轮完成！🎉', roundScore:'得分', roundAccuracy:'正确率', roundMissed:'错题', missedFacts:'错题列表', noMissed:'完美一轮 —— 一题没错！', retryMissed:'练习错题（{count}）', newRound:'新一轮' },
+        hi: { roundLength:'राउंड की लंबाई', roundLengthHelp:'एक राउंड में कितने सवाल होंगे। हर राउंड अपने आप सारांश के साथ समाप्त होता है।', roundProgress:'सवाल {current} / {total}', roundComplete:'राउंड पूरा हुआ! 🎉', roundScore:'अंक', roundAccuracy:'सटीकता', roundMissed:'गलत', missedFacts:'गलत सवाल', noMissed:'शानदार राउंड — कोई गलती नहीं!', retryMissed:'गलतियों का अभ्यास ({count})', newRound:'नया राउंड' },
+        ar: { roundLength:'طول الجولة', roundLengthHelp:'عدد المسائل في كل جولة. تنتهي كل جولة تلقائيًا مع ملخص.', roundProgress:'المسألة {current} / {total}', roundComplete:'اكتملت الجولة! 🎉', roundScore:'الدرجة', roundAccuracy:'الدقة', roundMissed:'الأخطاء', missedFacts:'المسائل الخاطئة', noMissed:'جولة مثالية — بلا أخطاء!', retryMissed:'تدريب الأخطاء ({count})', newRound:'جولة جديدة' },
+        pt: { roundLength:'Tamanho da rodada', roundLengthHelp:'Quantas questões tem cada rodada. Toda rodada termina automaticamente com um resumo.', roundProgress:'Questão {current} / {total}', roundComplete:'Rodada concluída! 🎉', roundScore:'Pontuação', roundAccuracy:'Precisão', roundMissed:'Erros', missedFacts:'Contas erradas', noMissed:'Rodada perfeita — nenhum erro!', retryMissed:'Praticar os erros ({count})', newRound:'Nova rodada' },
+        ru: { roundLength:'Длина раунда', roundLengthHelp:'Сколько примеров в одном раунде. Каждый раунд заканчивается автоматически с итогами.', roundProgress:'Пример {current} / {total}', roundComplete:'Раунд завершён! 🎉', roundScore:'Баллы', roundAccuracy:'Точность', roundMissed:'Ошибки', missedFacts:'Пропущенные примеры', noMissed:'Идеальный раунд — без ошибок!', retryMissed:'Потренировать ошибки ({count})', newRound:'Новый раунд' },
+        ja: { roundLength:'ラウンドの問題数', roundLengthHelp:'1ラウンドの問題数です。ラウンドは自動的に終了して結果を表示します。', roundProgress:'問題 {current} / {total}', roundComplete:'ラウンド完了！🎉', roundScore:'スコア', roundAccuracy:'正答率', roundMissed:'まちがい', missedFacts:'まちがえた問題', noMissed:'パーフェクト！まちがいなし！', retryMissed:'まちがえた問題を練習（{count}）', newRound:'新しいラウンド' },
+        ko: { roundLength:'라운드 길이', roundLengthHelp:'한 라운드의 문제 수입니다. 라운드가 끝나면 자동으로 요약이 표시됩니다.', roundProgress:'문제 {current} / {total}', roundComplete:'라운드 완료! 🎉', roundScore:'점수', roundAccuracy:'정확도', roundMissed:'틀린 문제', missedFacts:'틀린 문제 목록', noMissed:'완벽한 라운드 — 틀린 문제 없음!', retryMissed:'틀린 문제 연습 ({count})', newRound:'새 라운드' },
+        it: { roundLength:'Lunghezza del turno', roundLengthHelp:'Quante domande ha ogni turno. Ogni turno si conclude automaticamente con un riepilogo.', roundProgress:'Domanda {current} / {total}', roundComplete:'Turno completato! 🎉', roundScore:'Punteggio', roundAccuracy:'Precisione', roundMissed:'Errori', missedFacts:'Quesiti sbagliati', noMissed:'Turno perfetto — nessun errore!', retryMissed:'Esercitati sugli errori ({count})', newRound:'Nuovo turno' },
+        tr: { roundLength:'Tur uzunluğu', roundLengthHelp:'Her turda kaç soru olduğu. Her tur otomatik olarak özetle biter.', roundProgress:'Soru {current} / {total}', roundComplete:'Tur tamamlandı! 🎉', roundScore:'Puan', roundAccuracy:'Doğruluk', roundMissed:'Yanlışlar', missedFacts:'Yanlış işlemler', noMissed:'Kusursuz tur — hiç hata yok!', retryMissed:'Hataları çalış ({count})', newRound:'Yeni tur' },
+        nl: { roundLength:'Rondelengte', roundLengthHelp:'Hoeveel sommen één ronde heeft. Elke ronde eindigt automatisch met een overzicht.', roundProgress:'Som {current} / {total}', roundComplete:'Ronde klaar! 🎉', roundScore:'Score', roundAccuracy:'Nauwkeurigheid', roundMissed:'Fouten', missedFacts:'Foute sommen', noMissed:'Perfecte ronde — geen fouten!', retryMissed:'Fouten oefenen ({count})', newRound:'Nieuwe ronde' }
       };
       for (const [locale, translations] of Object.entries(roundTranslations)) {
         if (LOCALES[locale]) Object.assign(LOCALES[locale], translations);
@@ -2572,6 +2574,7 @@
           // Lighter ending for the missed-facts review: no usual round celebration
           summaryTrophy.textContent = '💪';
           summaryTitle.textContent = t('reviewDone');
+          summarySub.classList.remove('hidden');
           summarySub.textContent = round.missed.length === 0
             ? t('reviewAllFixed')
             : t('reviewStillMissed', { count: round.missed.length });
@@ -2586,7 +2589,7 @@
 
         summaryTrophy.textContent = '🏆';
         summaryTitle.textContent = t('roundComplete');
-        summarySub.textContent = t('roundCompleteSub');
+        summarySub.classList.add('hidden');
         summaryStats.classList.remove('hidden');
         summaryMissedBlock.classList.remove('hidden');
         if (round.done) {
