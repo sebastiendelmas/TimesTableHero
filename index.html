@@ -1163,21 +1163,6 @@
       font-size: 0.82rem;
     }
 
-    /* Spaced-practice sign-off under the summary actions */
-    .summary-nudge {
-      margin-top: 14px;
-      text-align: center;
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      user-select: none;
-      -webkit-user-select: none;
-    }
-
-    .summary-nudge.hidden {
-      display: none;
-    }
-
     /* "You're done for this time" celebration banner */
     .summary-done {
       display: flex;
@@ -1500,9 +1485,6 @@
           <button type="button" class="btn btn-secondary hidden" id="btn-retry-missed">Practice Missed</button>
           <button type="button" class="btn btn-primary" id="btn-new-round" data-i18n="newRound">New Round</button>
         </div>
-
-        <!-- Spaced practice: a little each day beats cramming -->
-        <p class="summary-nudge hidden" id="summary-nudge" data-i18n="spacedNudge">Come back tomorrow to keep it fresh! 🌟</p>
       </div>
     </main>
 
@@ -1836,19 +1818,19 @@
 
       // End-of-round sign-off strings (spaced practice + "you're done for this time")
       const nudgeTranslations = {
-        en: { spacedNudge:'Come back tomorrow to keep it fresh! 🌟', practiceDone:'You are done for this time, come back!', keepPracticing:'Keep practicing' },
-        fr: { spacedNudge:'Reviens demain pour que ça reste frais ! 🌟', practiceDone:'C’est fini pour cette fois, reviens !', keepPracticing:'Continuer à pratiquer' },
-        de: { spacedNudge:'Komm morgen wieder, damit es frisch bleibt! 🌟', practiceDone:'Für heute bist du fertig, komm wieder!', keepPracticing:'Weiter üben' },
-        es: { spacedNudge:'¡Vuelve mañana para mantenerlo fresco! 🌟', practiceDone:'¡Ya terminaste por esta vez, vuelve!', keepPracticing:'Seguir practicando' },
-        zh: { spacedNudge:'明天再来练习，保持记忆新鲜！🌟', practiceDone:'这次完成啦，欢迎下次再来！', keepPracticing:'继续练习' },
-        hi: { spacedNudge:'कल फिर आएँ, याद ताज़ा रहे! 🌟', practiceDone:'इस बार के लिए बस, फिर आएँ!', keepPracticing:'अभ्यास जारी रखें' },
-        ar: { spacedNudge:'عُد غدًا لتبقى الأفكار حاضرة! 🌟', practiceDone:'انتهيت لهذه المرة، عُد قريبًا!', keepPracticing:'متابعة التدريب' },
-        pt: { spacedNudge:'Volte amanhã para manter a memória fresca! 🌟', practiceDone:'Terminou por esta vez, volte!', keepPracticing:'Continuar praticando' },
-        ru: { spacedNudge:'Приходи завтра, чтобы освежить знания! 🌟', practiceDone:'На этот раз всё, возвращайся!', keepPracticing:'Продолжить практику' },
-        ja: { spacedNudge:'明日もまた練習して、定着させよう！🌟', practiceDone:'今回はこれで終わり、また来てね！', keepPracticing:'練習をつづける' },
-        ko: { spacedNudge:'내일 또 연습해서 기억을 지켜요! 🌟', practiceDone:'이번에는 끝! 다시 와요!', keepPracticing:'계속 연습하기' },
-        it: { spacedNudge:'Torna domani per tenere fresca la memoria! 🌟', practiceDone:'Per ora hai finito, torna!', keepPracticing:'Continua a esercitarti' },
-        tr: { spacedNudge:'Yarın tekrar gel, taze kalsın! 🌟', practiceDone:'Bu seferlik bitti, tekrar gel!', keepPracticing:'Pratiğe devam et' },
+        en: { practiceDone:'You are done for this time, come back!', keepPracticing:'Keep practicing' },
+        fr: { practiceDone:'C’est fini pour cette fois, reviens !', keepPracticing:'Continuer à pratiquer' },
+        de: { practiceDone:'Für heute bist du fertig, komm wieder!', keepPracticing:'Weiter üben' },
+        es: { practiceDone:'¡Ya terminaste por esta vez, vuelve!', keepPracticing:'Seguir practicando' },
+        zh: { practiceDone:'这次完成啦，欢迎下次再来！', keepPracticing:'继续练习' },
+        hi: { practiceDone:'इस बार के लिए बस, फिर आएँ!', keepPracticing:'अभ्यास जारी रखें' },
+        ar: { practiceDone:'انتهيت لهذه المرة، عُد قريبًا!', keepPracticing:'متابعة التدريب' },
+        pt: { practiceDone:'Terminou por esta vez, volte!', keepPracticing:'Continuar praticando' },
+        ru: { practiceDone:'На этот раз всё, возвращайся!', keepPracticing:'Продолжить практику' },
+        ja: { practiceDone:'今回はこれで終わり、また来てね！', keepPracticing:'練習をつづける' },
+        ko: { practiceDone:'이번에는 끝! 다시 와요!', keepPracticing:'계속 연습하기' },
+        it: { practiceDone:'Per ora hai finito, torna!', keepPracticing:'Continua a esercitarti' },
+        tr: { practiceDone:'Bu seferlik bitti, tekrar gel!', keepPracticing:'Pratiğe devam et' },
         nl: { spacedNudge:'Kom morgen terug om het fris te houden! 🌟', practiceDone:'Je bent klaar voor deze keer, kom terug!', keepPracticing:'Verder oefenen' }
       };
       for (const [locale, translations] of Object.entries(nudgeTranslations)) {
@@ -1985,7 +1967,6 @@
       const summarySub = document.getElementById('summary-sub');
       const summaryStats = document.getElementById('summary-stats');
       const summaryMissedBlock = document.getElementById('summary-missed-block');
-      const summaryNudge = document.getElementById('summary-nudge');
       const summaryDone = document.getElementById('summary-done');
       const roundCountdownRow = document.getElementById('summary-countdown');
       const roundCountdownText = document.getElementById('summary-countdown-text');
@@ -2579,7 +2560,6 @@
           summaryStats.classList.add('hidden');
           summaryMissedBlock.classList.add('hidden');
           summaryPraise.classList.add('hidden');
-          summaryNudge.classList.add('hidden');
           summaryDone.classList.add('hidden');
           btnRetryMissed.classList.add('hidden');
           btnNewRound.textContent = t('backToPractice');
@@ -2592,13 +2572,11 @@
         summaryStats.classList.remove('hidden');
         summaryMissedBlock.classList.remove('hidden');
         if (round.done) {
-          // The "I'm done" moment: no timer, no extra sign-off
+          // The "I'm done" moment: no timer, celebrate and let them opt in
           summaryDone.classList.remove('hidden');
-          summaryNudge.classList.add('hidden');
           btnNewRound.textContent = t('keepPracticing');
         } else {
           summaryDone.classList.add('hidden');
-          summaryNudge.classList.remove('hidden');
           btnNewRound.textContent = t('newRound');
         }
 
