@@ -60,6 +60,17 @@ test('v1 settings migrate to safe phone-keyboard defaults', () => {
   assert.equal(s.settings.targetTime, 4);
 });
 
+test('auto-starting the next round defaults to on and can be turned off', () => {
+  assert.equal(core.createDefaultState('en').settings.autoNextRound, true);
+
+  const raw = JSON.stringify({ settings: { autoNextRound: false } });
+  const s = core.loadState(fakeStorage(raw), 'en');
+  assert.equal(s.settings.autoNextRound, false);
+
+  const absent = core.loadState(fakeStorage(JSON.stringify({ settings: {} })), 'en');
+  assert.equal(absent.settings.autoNextRound, true);
+});
+
 test('settings values are clamped to safe ranges', () => {
   const raw = JSON.stringify({
     settings: {

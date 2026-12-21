@@ -6,7 +6,7 @@ external services:
 | Layer | What it covers | Runner |
 | --- | --- | --- |
 | `tests/unit/` | Pure game logic: fact selection & spaced-repetition scheduling, answer scoring and mastery updates, persistence/state migration, fixed-length round progress and summary maths, strategy hints | Node's built-in test runner |
-| `tests/e2e/` | Learner journeys in a real browser: a complete practice round (progress → feedback → summary → retry-missed → new round), hint behaviour and its setting, round persistence across reloads, warm-up/closing cards, offline startup via the service worker | Playwright (Chromium) |
+| `tests/e2e/` | Learner journeys in a real browser: a complete practice round (progress → feedback → summary → retry-missed → new round), the end-of-round countdown and the lighter review-round ending, hint behaviour and its setting, round persistence across reloads, warm-up/closing cards, offline startup via the service worker | Playwright (Chromium) |
 
 The app's game logic lives in `tth-core.js`, which is loaded both by
 `index.html` and by the unit tests — so the code under test is exactly the

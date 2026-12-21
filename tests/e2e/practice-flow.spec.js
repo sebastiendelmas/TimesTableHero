@@ -115,9 +115,13 @@ test('a full practice round: progress, feedback, summary and a new round', async
   await expect(page.locator('#practice-card')).toBeVisible();
   await expect(page.locator('#round-progress-count')).toHaveText('0%');
   await answerCorrectly(page);
+
+  // The review round ends with a lighter screen, not the usual celebration
   await expect(page.locator('#round-summary')).toBeVisible();
-  await expect(page.locator('#summary-missed')).toHaveText('0');
+  await expect(page.locator('#summary-title')).toContainText('Reviewed');
+  await expect(page.locator('#summary-stats')).toBeHidden();
   await expect(page.locator('#btn-retry-missed')).toBeHidden();
+  await expect(page.locator('#btn-new-round')).toContainText('Back to Practice');
 
   // A new round starts fresh
   await page.locator('#btn-new-round').click();

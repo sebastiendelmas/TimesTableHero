@@ -40,6 +40,7 @@
         targetTime: 5,
         minSlowScore: 50,
         roundLength: 15,
+        autoNextRound: true,
         showHints: true,
         allowPhoneKeyboard: false,
         showNumpad: true,
@@ -107,6 +108,7 @@
           if ([10, 15, 20, 30].includes(Number(s.roundLength))) {
             base.settings.roundLength = Number(s.roundLength);
           }
+          if (typeof s.autoNextRound === 'boolean') base.settings.autoNextRound = s.autoNextRound;
           if (typeof s.showHints === 'boolean') base.settings.showHints = s.showHints;
           if (typeof s.showTimerBar === 'boolean') base.settings.showTimerBar = s.showTimerBar;
           if (typeof s.soundEnabled === 'boolean') base.settings.soundEnabled = s.soundEnabled;

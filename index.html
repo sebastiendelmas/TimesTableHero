@@ -1131,6 +1131,43 @@
       min-width: 170px;
     }
 
+    /* Countdown to the next round (end-of-round summary) */
+    .summary-countdown {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .summary-countdown.hidden {
+      display: none;
+    }
+
+    .summary-countdown-text {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--primary);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .summary-countdown-track {
+      flex: 1;
+      min-width: 120px;
+      height: 8px;
+    }
+
+    .summary-countdown .btn {
+      padding: 6px 12px;
+      font-size: 0.82rem;
+    }
+
+    .summary-stats.hidden,
+    .summary-missed-block.hidden {
+      display: none;
+    }
+
     .round-len-btns {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -1373,13 +1410,13 @@
       <!-- END-OF-ROUND SUMMARY (shown automatically when a round completes) -->
       <div class="card round-summary hidden" id="round-summary">
         <div class="summary-hero">
-          <div class="summary-trophy" aria-hidden="true">🏆</div>
-          <h2 class="section-title" data-i18n="roundComplete">Round Complete! 🎉</h2>
-          <p class="section-desc" data-i18n="roundCompleteSub">Great work! Here is how you did.</p>
+          <div class="summary-trophy" id="summary-trophy" aria-hidden="true">🏆</div>
+          <h2 class="section-title" id="summary-title" data-i18n="roundComplete">Round Complete! 🎉</h2>
+          <p class="section-desc" id="summary-sub" data-i18n="roundCompleteSub">Great work! Here is how you did.</p>
           <p class="summary-praise hidden" id="summary-praise"></p>
         </div>
 
-        <div class="summary-stats">
+        <div class="summary-stats" id="summary-stats">
           <div class="summary-stat">
             <span class="hud-label" data-i18n="roundScore">Score</span>
             <span class="hud-value" id="summary-score">—</span>
@@ -1395,9 +1432,18 @@
           </div>
         </div>
 
-        <div class="summary-missed-block">
+        <div class="summary-missed-block" id="summary-missed-block">
           <div class="setting-label" data-i18n="missedFacts">Missed Facts</div>
           <div class="summary-missed-list" id="summary-missed-list"></div>
+        </div>
+
+        <!-- Countdown to the next round (cancelled with "Stay here") -->
+        <div class="summary-countdown hidden" id="summary-countdown">
+          <span class="summary-countdown-text" id="summary-countdown-text"></span>
+          <div class="round-progress-track summary-countdown-track" aria-hidden="true">
+            <div class="round-progress-fill" id="summary-countdown-fill"></div>
+          </div>
+          <button type="button" class="btn btn-secondary" id="btn-stay-here" data-i18n="stayHere">Stay here</button>
         </div>
 
         <div class="summary-actions">
@@ -1465,6 +1511,20 @@
             <button type="button" class="table-toggle round-len-btn" data-round="15">15</button>
             <button type="button" class="table-toggle round-len-btn" data-round="20">20</button>
             <button type="button" class="table-toggle round-len-btn" data-round="30">30</button>
+          </div>
+        </div>
+
+        <!-- Auto-Start Next Round -->
+        <div class="settings-group">
+          <div class="setting-row">
+            <div>
+              <div class="setting-label" data-i18n="autoNextRound">Auto-Start Next Round</div>
+              <div class="setting-help" data-i18n="autoNextRoundHelp">After a round, a short countdown starts the next one. Choose “Stay here” to keep reviewing.</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggle-auto-next-round" checked />
+              <span class="slider"></span>
+            </label>
           </div>
         </div>
 
@@ -1690,20 +1750,20 @@
 
       // Warm-up / cool-down / encouragement strings (merged the same way)
       const flowTranslations = {
-        en: { roundLastOne:'Last question — finish strong! 💪', praiseFirst:'Great start! Every round makes your facts stronger. 🌟', praiseUp:'You improved on your last round: {accuracy}% accuracy, up from {prevAccuracy}%! 🚀', praiseSame:'Steady work — {accuracy}% again. Consistency builds mastery! ⭐', praiseDown:'Last time you reached {prevAccuracy}% — every round trains your brain. Keep going! 💪' },
-        fr: { roundLastOne:'Dernière question — finis en beauté ! 💪', praiseFirst:'Super début ! Chaque série te rend plus fort. 🌟', praiseUp:'Tu t’es amélioré : {accuracy}% de réussite, contre {prevAccuracy}% ! 🚀', praiseSame:'Régulier — {accuracy}% encore. La régularité fait la maîtrise ! ⭐', praiseDown:'La dernière fois tu avais {prevAccuracy}% — chaque série entraîne ton cerveau. Continue ! 💪' },
-        de: { roundLastOne:'Letzte Aufgabe — stark zu Ende bringen! 💪', praiseFirst:'Super Start! Jede Runde macht dich stärker. 🌟', praiseUp:'Du bist besser als in der letzten Runde: {accuracy}% richtig, vorher {prevAccuracy}%! 🚀', praiseSame:'Stetig — wieder {accuracy}%. Übung macht den Meister! ⭐', praiseDown:'Beim letzten Mal hattest du {prevAccuracy}% — jede Runde trainiert dein Gehirn. Weiter so! 💪' },
-        es: { roundLastOne:'¡Última pregunta — termina con fuerza! 💪', praiseFirst:'¡Gran comienzo! Cada ronda te hace más fuerte. 🌟', praiseUp:'¡Mejoraste respecto a la ronda anterior: {accuracy}% de aciertos, antes {prevAccuracy}%! 🚀', praiseSame:'Constante — {accuracy}% otra vez. ¡La constancia da dominio! ⭐', praiseDown:'La vez pasada llegaste a {prevAccuracy}% — cada ronda entrena tu cerebro. ¡Sigue así! 💪' },
-        zh: { roundLastOne:'最后一题 — 好好收尾！💪', praiseFirst:'开头很棒！每一轮都让你更熟练。🌟', praiseUp:'比上一轮进步了：正确率 {accuracy}%，上一轮是 {prevAccuracy}%！🚀', praiseSame:'很稳定 — 又是 {accuracy}%。坚持就是熟练！⭐', praiseDown:'上一次你达到了 {prevAccuracy}% — 每一轮都在锻炼你的大脑。继续加油！💪' },
-        hi: { roundLastOne:'आख़िरी सवाल — शानदार समापन! 💪', praiseFirst:'शानदार शुरुआत! हर राउंड आपको बेहतर बनाता है। 🌟', praiseUp:'पिछले राउंड से सुधार: {accuracy}% सही, पहले {prevAccuracy}%! 🚀', praiseSame:'शानदार निरंतरता — फिर से {accuracy}%। अभ्यास ही महारत है! ⭐', praiseDown:'पिछली बार आप {prevAccuracy}% तक पहुँचे — हर राउंड दिमाग़ का अभ्यास है। लगे रहो! 💪' },
-        ar: { roundLastOne:'السؤال الأخير — أنهِ بقوة! 💪', praiseFirst:'بداية رائعة! كل جولة تجعلك أقوى. 🌟', praiseUp:'تحسنت عن الجولة السابقة: دقة {accuracy}% مقابل {prevAccuracy}%! 🚀', praiseSame:'ثبات رائع — {accuracy}% مرة أخرى. الاستمرار يصنع الإتقان! ⭐', praiseDown:'في المرة السابقة وصلت إلى {prevAccuracy}% — كل جولة تدرّب عقلك. استمر! 💪' },
-        pt: { roundLastOne:'Última pergunta — termine com força! 💪', praiseFirst:'Ótimo começo! Cada rodada te deixa mais forte. 🌟', praiseUp:'Você melhorou em relação à rodada anterior: {accuracy}% de acertos, antes {prevAccuracy}%! 🚀', praiseSame:'Constância — {accuracy}% de novo. Prática leva à maestria! ⭐', praiseDown:'Da última vez você chegou a {prevAccuracy}% — cada rodada treina seu cérebro. Continue! 💪' },
-        ru: { roundLastOne:'Последний пример — закончим красиво! 💪', praiseFirst:'Отличное начало! Каждый раунд делает тебя сильнее. 🌟', praiseUp:'Ты стал лучше, чем в прошлом раунде: {accuracy}% точности против {prevAccuracy}%! 🚀', praiseSame:'Стабильно — снова {accuracy}%. Регулярность — путь к мастерству! ⭐', praiseDown:'В прошлый раз у тебя было {prevAccuracy}% — каждый раунд тренирует мозг. Продолжай! 💪' },
-        ja: { roundLastOne:'さいごの問題 — しっかり仕上げよう！💪', praiseFirst:'すばらしいスタート！ラウンドを重ねるほど強くなる。🌟', praiseUp:'まえのラウンドよりよくなりました：正答率 {accuracy}%（まえは {prevAccuracy}%）！🚀', praiseSame:'安定しています — また {accuracy}%。続けることが習熟につながる！⭐', praiseDown:'まえは {prevAccuracy}% でした — ラウンドごとに脳が鍛えられます。つづけよう！💪' },
-        ko: { roundLastOne:'마지막 문제 — 힘차게 마무리! 💪', praiseFirst:'멋진 시작이에요! 라운드마다 더 강해져요. 🌟', praiseUp:'지난 라운드보다 발전했어요: 정확도 {accuracy}%, 지난번 {prevAccuracy}%! 🚀', praiseSame:'꾸준해요 — 다시 {accuracy}%. 꾸준함이 숙달을 만들어요! ⭐', praiseDown:'지난번엔 {prevAccuracy}%였어요 — 라운드마다 뇌가 단련돼요. 계속 해봐요! 💪' },
-        it: { roundLastOne:'Ultima domanda — chiudi alla grande! 💪', praiseFirst:'Ottimo inizio! Ogni turno ti rende più forte. 🌟', praiseUp:'Hai migliorato rispetto al turno scorso: {accuracy}% di precisione, prima {prevAccuracy}%! 🚀', praiseSame:'Costanza — {accuracy}% ancora. La costanza porta alla padronanza! ⭐', praiseDown:'La volta scorsa hai raggiunto {prevAccuracy}% — ogni turno allena il cervello. Continua! 💪' },
-        tr: { roundLastOne:'Son soru — güçlü bitir! 💪', praiseFirst:'Harika bir başlangıç! Her tur seni güçlendiriyor. 🌟', praiseUp:'Bir önceki tura göre geliştin: doğruluk {accuracy}%, önce {prevAccuracy}%! 🚀', praiseSame:'İstikrar — yine {accuracy}%. Düzenli çalışma ustalık getirir! ⭐', praiseDown:'Son seferde {prevAccuracy}%’e ulaştın — her tur beynini çalıştırıyor. Devam! 💪' },
-        nl: { roundLastOne:'Laatste som — sterk afsluiten! 💪', praiseFirst:'Geweldige start! Elke ronde maakt je sterker. 🌟', praiseUp:'Je bent beter dan de vorige ronde: {accuracy}% goed, eerder {prevAccuracy}%! 🚀', praiseSame:'Stabiel — weer {accuracy}%. Oefening baart kunst! ⭐', praiseDown:'Vorige keer haalde je {prevAccuracy}% — elke ronde traint je brein. Ga door! 💪' }
+        en: { roundLastOne:'Last question — finish strong! 💪', praiseFirst:'Great start! Every round makes your facts stronger. 🌟', praiseUp:'You improved on your last round: {accuracy}% accuracy, up from {prevAccuracy}%! 🚀', praiseSame:'Steady work — {accuracy}% again. Consistency builds mastery! ⭐', praiseDown:'Last time you reached {prevAccuracy}% — every round trains your brain. Keep going! 💪', autoNextRound:'Auto-Start Next Round', autoNextRoundHelp:'After a round, a short countdown starts the next one. Choose “Stay here” to keep reviewing.', roundCountdown:'Next round in {seconds}s…', stayHere:'Stay here', reviewDone:'Missed Facts Reviewed! 💪', reviewAllFixed:'You got them all — they will come back soon to keep them strong.', reviewStillMissed:'{count} still needs practice — it will come back soon.', backToPractice:'Back to Practice' },
+        fr: { roundLastOne:'Dernière question — finis en beauté ! 💪', praiseFirst:'Super début ! Chaque série te rend plus fort. 🌟', praiseUp:'Tu t’es amélioré : {accuracy}% de réussite, contre {prevAccuracy}% ! 🚀', praiseSame:'Régulier — {accuracy}% encore. La régularité fait la maîtrise ! ⭐', praiseDown:'La dernière fois tu avais {prevAccuracy}% — chaque série entraîne ton cerveau. Continue ! 💪', autoNextRound:'Démarrer la série suivante', autoNextRoundHelp:'Après une série, un court compte à rebours lance la suivante. Choisissez « Rester ici » pour continuer à relire.', roundCountdown:'Série suivante dans {seconds} s…', stayHere:'Rester ici', reviewDone:'Erreurs revues ! 💪', reviewAllFixed:'Tu les as toutes réussies — elles reviendront bientôt pour rester solides.', reviewStillMissed:'{count} a encore besoin de pratique — ça reviendra bientôt.', backToPractice:'Retour à l’entraînement' },
+        de: { roundLastOne:'Letzte Aufgabe — stark zu Ende bringen! 💪', praiseFirst:'Super Start! Jede Runde macht dich stärker. 🌟', praiseUp:'Du bist besser als in der letzten Runde: {accuracy}% richtig, vorher {prevAccuracy}%! 🚀', praiseSame:'Stetig — wieder {accuracy}%. Übung macht den Meister! ⭐', praiseDown:'Beim letzten Mal hattest du {prevAccuracy}% — jede Runde trainiert dein Gehirn. Weiter so! 💪', autoNextRound:'Nächste Runde starten', autoNextRoundHelp:'Nach einer Runde startet ein kurzer Countdown die nächste. Wähle „Hier bleiben“, um weiter zu schauen.', roundCountdown:'Nächste Runde in {seconds} s…', stayHere:'Hier bleiben', reviewDone:'Fehler wiederholt! 💪', reviewAllFixed:'Du hast alle geschafft — sie kommen bald wieder, damit sie sitzen.', reviewStillMissed:'{count} braucht noch Übung — kommt bald wieder.', backToPractice:'Zurück zum Üben' },
+        es: { roundLastOne:'¡Última pregunta — termina con fuerza! 💪', praiseFirst:'¡Gran comienzo! Cada ronda te hace más fuerte. 🌟', praiseUp:'¡Mejoraste respecto a la ronda anterior: {accuracy}% de aciertos, antes {prevAccuracy}%! 🚀', praiseSame:'Constante — {accuracy}% otra vez. ¡La constancia da dominio! ⭐', praiseDown:'La vez pasada llegaste a {prevAccuracy}% — cada ronda entrena tu cerebro. ¡Sigue así! 💪', autoNextRound:'Iniciar la siguiente ronda', autoNextRoundHelp:'Tras una ronda, una cuenta atrás breve inicia la siguiente. Elige «Quedarme aquí» para seguir revisando.', roundCountdown:'Siguiente ronda en {seconds} s…', stayHere:'Quedarme aquí', reviewDone:'¡Errores revisados! 💪', reviewAllFixed:'Los acertaste todos — volverán pronto para mantenerlos fuertes.', reviewStillMissed:'{count} todavía necesita práctica — volverá pronto.', backToPractice:'Volver a practicar' },
+        zh: { roundLastOne:'最后一题 — 好好收尾！💪', praiseFirst:'开头很棒！每一轮都让你更熟练。🌟', praiseUp:'比上一轮进步了：正确率 {accuracy}%，上一轮是 {prevAccuracy}%！🚀', praiseSame:'很稳定 — 又是 {accuracy}%。坚持就是熟练！⭐', praiseDown:'上一次你达到了 {prevAccuracy}% — 每一轮都在锻炼你的大脑。继续加油！💪', autoNextRound:'自动开始下一轮', autoNextRoundHelp:'一轮结束后，短暂倒计时会自动开始下一轮。选择“留在这里”可继续查看。', roundCountdown:'下一轮将在 {seconds} 秒后开始…', stayHere:'留在这里', reviewDone:'错题已复习！💪', reviewAllFixed:'你全都答对了 — 它们很快会再次出现以巩固记忆。', reviewStillMissed:'还有 {count} 道需要练习 — 它很快会再次出现。', backToPractice:'返回练习' },
+        hi: { roundLastOne:'आख़िरी सवाल — शानदार समापन! 💪', praiseFirst:'शानदार शुरुआत! हर राउंड आपको बेहतर बनाता है। 🌟', praiseUp:'पिछले राउंड से सुधार: {accuracy}% सही, पहले {prevAccuracy}%! 🚀', praiseSame:'शानदार निरंतरता — फिर से {accuracy}%। अभ्यास ही महारत है! ⭐', praiseDown:'पिछली बार आप {prevAccuracy}% तक पहुँचे — हर राउंड दिमाग़ का अभ्यास है। लगे रहो! 💪', autoNextRound:'अगला राउंड अपने आप शुरू करें', autoNextRoundHelp:'राउंड के बाद एक छोटी उलटी गिनती अगला राउंड शुरू करती है। समीक्षा जारी रखने के लिए “यहीं रुकें” चुनें।', roundCountdown:'अगला राउंड {seconds} सेकंड में…', stayHere:'यहीं रुकें', reviewDone:'गलतियाँ दोहरा लीं! 💪', reviewAllFixed:'आपने सभी कर लीं — ये जल्द फिर आएँगी ताकि पक्की रहें।', reviewStillMissed:'{count} का अभ्यास अभी बाकी है — यह जल्द फिर आएगा।', backToPractice:'अभ्यास पर वापस' },
+        ar: { roundLastOne:'السؤال الأخير — أنهِ بقوة! 💪', praiseFirst:'بداية رائعة! كل جولة تجعلك أقوى. 🌟', praiseUp:'تحسنت عن الجولة السابقة: دقة {accuracy}% مقابل {prevAccuracy}%! 🚀', praiseSame:'ثبات رائع — {accuracy}% مرة أخرى. الاستمرار يصنع الإتقان! ⭐', praiseDown:'في المرة السابقة وصلت إلى {prevAccuracy}% — كل جولة تدرّب عقلك. استمر! 💪', autoNextRound:'بدء الجولة التالية تلقائيًا', autoNextRoundHelp:'بعد كل جولة، يبدأ العد التنازلي القصير الجولة التالية. اختر «البقاء هنا» لمواصلة المراجعة.', roundCountdown:'الجولة التالية خلال {seconds} ث…', stayHere:'البقاء هنا', reviewDone:'تمت مراجعة الأخطاء! 💪', reviewAllFixed:'أجبت عنها جميعًا — ستعود قريبًا لتبقى راسخة.', reviewStillMissed:'ما زال {count} بحاجة إلى تدريب — سيعود قريبًا.', backToPractice:'العودة إلى التدريب' },
+        pt: { roundLastOne:'Última pergunta — termine com força! 💪', praiseFirst:'Ótimo começo! Cada rodada te deixa mais forte. 🌟', praiseUp:'Você melhorou em relação à rodada anterior: {accuracy}% de acertos, antes {prevAccuracy}%! 🚀', praiseSame:'Constância — {accuracy}% de novo. Prática leva à maestria! ⭐', praiseDown:'Da última vez você chegou a {prevAccuracy}% — cada rodada treina seu cérebro. Continue! 💪', autoNextRound:'Iniciar a próxima rodada', autoNextRoundHelp:'Após uma rodada, uma contagem regressiva curta inicia a próxima. Escolha «Ficar aqui» para continuar revisando.', roundCountdown:'Próxima rodada em {seconds} s…', stayHere:'Ficar aqui', reviewDone:'Erros revisados! 💪', reviewAllFixed:'Você acertou todos — eles voltam em breve para manter a força.', reviewStillMissed:'{count} ainda precisa de prática — volta em breve.', backToPractice:'Voltar a praticar' },
+        ru: { roundLastOne:'Последний пример — закончим красиво! 💪', praiseFirst:'Отличное начало! Каждый раунд делает тебя сильнее. 🌟', praiseUp:'Ты стал лучше, чем в прошлом раунде: {accuracy}% точности против {prevAccuracy}%! 🚀', praiseSame:'Стабильно — снова {accuracy}%. Регулярность — путь к мастерству! ⭐', praiseDown:'В прошлый раз у тебя было {prevAccuracy}% — каждый раунд тренирует мозг. Продолжай! 💪', autoNextRound:'Запускать следующий раунд', autoNextRoundHelp:'После раунда короткий отсчёт запускает следующий. Выбери «Остаться здесь», чтобы продолжить просмотр.', roundCountdown:'Следующий раунд через {seconds} с…', stayHere:'Остаться здесь', reviewDone:'Ошибки повторены! 💪', reviewAllFixed:'Ты справился со всеми — скоро они вернутся, чтобы закрепиться.', reviewStillMissed:'Ещё {count} требует практики — скоро вернётся.', backToPractice:'Вернуться к практике' },
+        ja: { roundLastOne:'さいごの問題 — しっかり仕上げよう！💪', praiseFirst:'すばらしいスタート！ラウンドを重ねるほど強くなる。🌟', praiseUp:'まえのラウンドよりよくなりました：正答率 {accuracy}%（まえは {prevAccuracy}%）！🚀', praiseSame:'安定しています — また {accuracy}%。続けることが習熟につながる！⭐', praiseDown:'まえは {prevAccuracy}% でした — ラウンドごとに脳が鍛えられます。つづけよう！💪', autoNextRound:'次のラウンドを自動で開始', autoNextRoundHelp:'ラウンドのあと、短いカウントダウンで次のラウンドが始まります。「ここにとどまる」を選ぶと結果を続けて見られます。', roundCountdown:'次のラウンドまで {seconds} 秒…', stayHere:'ここにとどまる', reviewDone:'まちがえた問題を復習したよ！💪', reviewAllFixed:'全部できたね — またすぐ出てきて、さらに定着するよ。', reviewStillMissed:'あと {count} 問は練習が必要 — またすぐ出てくるよ。', backToPractice:'練習にもどる' },
+        ko: { roundLastOne:'마지막 문제 — 힘차게 마무리! 💪', praiseFirst:'멋진 시작이에요! 라운드마다 더 강해져요. 🌟', praiseUp:'지난 라운드보다 발전했어요: 정확도 {accuracy}%, 지난번 {prevAccuracy}%! 🚀', praiseSame:'꾸준해요 — 다시 {accuracy}%. 꾸준함이 숙달을 만들어요! ⭐', praiseDown:'지난번엔 {prevAccuracy}%였어요 — 라운드마다 뇌가 단련돼요. 계속 해봐요! 💪', autoNextRound:'다음 라운드 자동 시작', autoNextRoundHelp:'라운드가 끝나면 짧은 카운트다운 후 다음 라운드가 시작됩니다. “여기에 머무르기”를 선택하면 결과를 계속 볼 수 있어요.', roundCountdown:'{seconds}초 후 다음 라운드…', stayHere:'여기에 머무르기', reviewDone:'틀린 문제를 복습했어요! 💪', reviewAllFixed:'모두 맞혔어요 — 곧 다시 나와서 더 단단해질 거예요.', reviewStillMissed:'{count}문제는 더 연습이 필요해요 — 곧 다시 나올 거예요.', backToPractice:'연습으로 돌아가기' },
+        it: { roundLastOne:'Ultima domanda — chiudi alla grande! 💪', praiseFirst:'Ottimo inizio! Ogni turno ti rende più forte. 🌟', praiseUp:'Hai migliorato rispetto al turno scorso: {accuracy}% di precisione, prima {prevAccuracy}%! 🚀', praiseSame:'Costanza — {accuracy}% ancora. La costanza porta alla padronanza! ⭐', praiseDown:'La volta scorsa hai raggiunto {prevAccuracy}% — ogni turno allena il cervello. Continua! 💪', autoNextRound:'Avvia il turno successivo', autoNextRoundHelp:'Dopo un turno, un breve conto alla rovescia avvia il successivo. Scegli «Resta qui» per continuare a rivedere.', roundCountdown:'Prossimo turno tra {seconds} s…', stayHere:'Resta qui', reviewDone:'Errori rivisti! 💪', reviewAllFixed:'Li hai fatti tutti — torneranno presto per restare forti.', reviewStillMissed:'{count} ha ancora bisogno di esercizio — tornerà presto.', backToPractice:'Torna agli esercizi' },
+        tr: { roundLastOne:'Son soru — güçlü bitir! 💪', praiseFirst:'Harika bir başlangıç! Her tur seni güçlendiriyor. 🌟', praiseUp:'Bir önceki tura göre geliştin: doğruluk {accuracy}%, önce {prevAccuracy}%! 🚀', praiseSame:'İstikrar — yine {accuracy}%. Düzenli çalışma ustalık getirir! ⭐', praiseDown:'Son seferde {prevAccuracy}%’e ulaştın — her tur beynini çalıştırıyor. Devam! 💪', autoNextRound:'Sonraki turu otomatik başlat', autoNextRoundHelp:'Bir turdan sonra kısa bir geri sayım sonrakini başlatır. İncelemeye devam etmek için «Burada kal»ı seçin.', roundCountdown:'Sonraki tur {seconds} sn sonra…', stayHere:'Burada kal', reviewDone:'Hatalar gözden geçirildi! 💪', reviewAllFixed:'Hepsini doğru yaptın — pekişmeleri için yakında geri gelecekler.', reviewStillMissed:'{count} tanesi hâlâ pratik istiyor — yakında gelecek.', backToPractice:'Pratiğe dön' },
+        nl: { roundLastOne:'Laatste som — sterk afsluiten! 💪', praiseFirst:'Geweldige start! Elke ronde maakt je sterker. 🌟', praiseUp:'Je bent beter dan de vorige ronde: {accuracy}% goed, eerder {prevAccuracy}%! 🚀', praiseSame:'Stabiel — weer {accuracy}%. Oefening baart kunst! ⭐', praiseDown:'Vorige keer haalde je {prevAccuracy}% — elke ronde traint je brein. Ga door! 💪', autoNextRound:'Volgende ronde starten', autoNextRoundHelp:'Na een ronde start een korte aftelling de volgende. Kies «Hier blijven» om verder te kijken.', roundCountdown:'Volgende ronde over {seconds} s…', stayHere:'Hier blijven', reviewDone:'Fouten herhaald! 💪', reviewAllFixed:'Je had ze allemaal goed — ze komen snel terug om ze stevig te houden.', reviewStillMissed:'{count} heeft nog oefening nodig — komt snel terug.', backToPractice:'Terug naar oefenen' }
       };
       for (const [locale, translations] of Object.entries(flowTranslations)) {
         if (LOCALES[locale]) Object.assign(LOCALES[locale], translations);
@@ -1844,6 +1904,15 @@
       const roundProgressFill = document.getElementById('round-progress-fill');
       const roundSummary = document.getElementById('round-summary');
       const summaryPraise = document.getElementById('summary-praise');
+      const summaryTrophy = document.getElementById('summary-trophy');
+      const summaryTitle = document.getElementById('summary-title');
+      const summarySub = document.getElementById('summary-sub');
+      const summaryStats = document.getElementById('summary-stats');
+      const summaryMissedBlock = document.getElementById('summary-missed-block');
+      const roundCountdownRow = document.getElementById('summary-countdown');
+      const roundCountdownText = document.getElementById('summary-countdown-text');
+      const roundCountdownFill = document.getElementById('summary-countdown-fill');
+      const btnStayHere = document.getElementById('btn-stay-here');
       const summaryScore = document.getElementById('summary-score');
       const summaryAccuracy = document.getElementById('summary-accuracy');
       const summaryAccuracySub = document.getElementById('summary-accuracy-sub');
@@ -1867,6 +1936,7 @@
       const toggleTimerBar = document.getElementById('toggle-timer-bar');
       const toggleSound = document.getElementById('toggle-sound');
       const toggleShowHints = document.getElementById('toggle-show-hints');
+      const toggleAutoNextRound = document.getElementById('toggle-auto-next-round');
       const languageSelect = document.getElementById('language-select');
 
       const resetModal = document.getElementById('reset-modal');
@@ -2325,6 +2395,48 @@
         roundProgressTrack.setAttribute('aria-label', label);
       }
 
+      // How long the summary waits before auto-starting the next round
+      const ROUND_COUNTDOWN_SECONDS = 8;
+      let roundCountdownTimer = null;
+
+      function clearRoundCountdown() {
+        if (roundCountdownTimer) {
+          clearInterval(roundCountdownTimer);
+          roundCountdownTimer = null;
+        }
+        roundCountdownRow.classList.add('hidden');
+      }
+
+      /** Counts down to the next round; "Stay here" cancels it. */
+      function startRoundCountdown() {
+        clearRoundCountdown();
+        if (!state.settings.autoNextRound) return;
+        if (!views.practice.classList.contains('active')) return;
+
+        roundCountdownRow.classList.remove('hidden');
+        let remaining = ROUND_COUNTDOWN_SECONDS;
+        const paint = () => {
+          roundCountdownText.textContent = t('roundCountdown', { seconds: remaining });
+          roundCountdownFill.style.width = `${((ROUND_COUNTDOWN_SECONDS - remaining) / ROUND_COUNTDOWN_SECONDS) * 100}%`;
+        };
+        paint();
+
+        roundCountdownTimer = setInterval(() => {
+          remaining -= 1;
+          if (remaining <= 0) {
+            clearRoundCountdown();
+            startNewRound();
+            return;
+          }
+          paint();
+        }, 1000);
+      }
+
+      /** True while a "practice missed" round is running (or just finished). */
+      function isReviewRound() {
+        return Array.isArray(state.round.queue);
+      }
+
       /**
        * Swaps the practice card for the end-of-round summary screen.
        */
@@ -2340,11 +2452,18 @@
         setSubmitButtonsState(false);
 
         if (!alreadyShowing) {
-          // Encouragement vs. the previous round (captured once per completed round)
-          const stats = core.roundSummaryStats(state);
-          state.round.praise = core.buildPraise(state.lastRound, stats.accuracy);
-          state.lastRound = { accuracy: stats.accuracy, score: stats.avgScore };
-          playSound('complete');
+          // A review round is a short detour, not a full round: skip the usual
+          // celebration and never make it the comparison baseline for praise
+          if (!isReviewRound()) {
+            const stats = core.roundSummaryStats(state);
+            state.round.praise = core.buildPraise(state.lastRound, stats.accuracy);
+            state.lastRound = { accuracy: stats.accuracy, score: stats.avgScore };
+            playSound('complete');
+            startRoundCountdown();
+          } else {
+            state.round.praise = null;
+            clearRoundCountdown();
+          }
         }
 
         practiceCard.classList.add('hidden');
@@ -2361,6 +2480,28 @@
       function renderRoundSummary() {
         const round = state.round;
         const stats = core.roundSummaryStats(state);
+
+        if (isReviewRound()) {
+          // Lighter ending for the missed-facts review: no usual round celebration
+          summaryTrophy.textContent = '💪';
+          summaryTitle.textContent = t('reviewDone');
+          summarySub.textContent = round.missed.length === 0
+            ? t('reviewAllFixed')
+            : t('reviewStillMissed', { count: round.missed.length });
+          summaryStats.classList.add('hidden');
+          summaryMissedBlock.classList.add('hidden');
+          summaryPraise.classList.add('hidden');
+          btnRetryMissed.classList.add('hidden');
+          btnNewRound.textContent = t('backToPractice');
+          return;
+        }
+
+        summaryTrophy.textContent = '🏆';
+        summaryTitle.textContent = t('roundComplete');
+        summarySub.textContent = t('roundCompleteSub');
+        summaryStats.classList.remove('hidden');
+        summaryMissedBlock.classList.remove('hidden');
+        btnNewRound.textContent = t('newRound');
 
         summaryScore.textContent = `${stats.avgScore}%`;
         summaryAccuracy.textContent = `${stats.accuracy}%`;
@@ -2399,6 +2540,7 @@
        * (Round construction lives in tth-core.js and is unit-tested.)
        */
       function startNewRound(retryFacts = null) {
+        clearRoundCountdown();
         core.startRound(state, retryFacts);
         lastCardKey = null;
 
@@ -2554,6 +2696,7 @@
         toggleTimerBar.checked = state.settings.showTimerBar;
         toggleSound.checked = state.settings.soundEnabled;
         toggleShowHints.checked = state.settings.showHints;
+        toggleAutoNextRound.checked = state.settings.autoNextRound;
 
         roundLengthBtns.querySelectorAll('.round-len-btn').forEach(btn => {
           btn.classList.toggle('selected', Number(btn.dataset.round) === state.settings.roundLength);
@@ -2591,6 +2734,9 @@
           Object.entries(views).forEach(([key, el]) => {
             el.classList.toggle('active', key === targetView);
           });
+
+          // Never auto-start a round while the learner is on another view
+          clearRoundCountdown();
 
           // Blur tab button so pressing Enter in Practice never re-clicks the tab
           if (!state.settings.allowPhoneKeyboard && typeof btn.blur === 'function') {
@@ -2799,6 +2945,17 @@
       toggleShowHints.addEventListener('change', () => {
         state.settings.showHints = toggleShowHints.checked;
         saveState();
+      });
+
+      btnStayHere.addEventListener('click', () => {
+        if (typeof btnStayHere.blur === 'function') btnStayHere.blur();
+        clearRoundCountdown();
+      });
+
+      toggleAutoNextRound.addEventListener('change', () => {
+        state.settings.autoNextRound = toggleAutoNextRound.checked;
+        saveState();
+        if (!toggleAutoNextRound.checked) clearRoundCountdown();
       });
 
       // Fixed Round Length Picker (applies to the current round and the next ones)
