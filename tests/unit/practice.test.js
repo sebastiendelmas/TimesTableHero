@@ -12,14 +12,57 @@ const { makeCard } = require('./helpers.js');
 const settings = () => ({ targetTime: 5, minSlowScore: 50 });
 
 /** Plays a whole round through answers so practice-set bookkeeping runs. */
-function playRound(state, rng) {
+function playRound(state, rng = () => 0.5, now = Date.now()) {
   let last = null;
   while (!core.isRoundComplete(state)) {
     const card = core.pickNextCard(state, last, rng);
-    core.recordAnswer(state, card, card.a * card.b, 400, settings());
+    core.recordAnswer(state, card, card.a * card.b, 400, settings(), now);
     last = card.key;
   }
 }
+
+test('a round completed right after a long break starts the new sitting', () => {
+  const s = core.createDefaultState('en');
+  const t0 = 1_700_000_000_000;
+
+  // Sitting one fills the set
+  for (let i = 0; i < 3; i++) {
+    core.startRound(s);
+    playRound(s, () => 0.5, t0 + i * 60_000);
+  }
+  assert.equal(core.isPracticeDone(s), true);
+
+  // The break happens while the app stays open (no visit to reset the set)
+  const t1 = t0 + 8 * 60 * 60 * 1000;
+
+  // The very first round after the break counts as the first of the new sitting
+  core.startRound(s);
+  playRound(s, () => 0.5, t1);
+  assert.equal(s.practice.rounds, 1);
+  assert.equal(s.practice.doneShown, false);
+
+  // ...and the done moment returns after one full fresh set
+  core.startRound(s);
+  playRound(s, () => 0.5, t1 + 60_000);
+  core.startRound(s);
+  playRound(s, () => 0.5, t1 + 120_000);
+  assert.equal(core.isPracticeDone(s), true);
+});
+
+test('the done banner from a previous sitting does not linger after a break', () => {
+  const s = core.createDefaultState('en');
+  const t0 = 1_700_000_000_000;
+
+  s.round.done = true;
+  s.practice.rounds = 3;
+  s.practice.doneShown = true;
+  core.touchPractice(s, t0); // stamps the visit
+
+  core.touchPractice(s, t0 + 8 * 60 * 60 * 1000); // long break
+  assert.equal(s.practice.rounds, 0);
+  assert.equal(s.practice.doneShown, false);
+  assert.equal(s.round.done, false);
+});
 
 test('practice-set state starts empty and is part of the defaults', () => {
   const s = core.createDefaultState('en');

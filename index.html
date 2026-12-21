@@ -2534,7 +2534,6 @@
           // A review round is a short detour, not a full round: skip the usual
           // celebration and never make it the comparison baseline for praise
           if (!isReviewRound()) {
-            core.touchPractice(state, Date.now());
             // After a full practice set, drop the timer and celebrate "I'm done"
             if (core.isPracticeDone(state) && !state.practice.doneShown) {
               state.round.done = true;

@@ -471,7 +471,7 @@
    * the retrieval queue for missed facts. Returns a UI-facing description of
    * the feedback to show. `elapsedMs` is raw response time in milliseconds.
    */
-  function recordAnswer(state, card, userAnswer, elapsedMs, settings) {
+  function recordAnswer(state, card, userAnswer, elapsedMs, settings, now = Date.now()) {
     const key = card.key || getFactKey(card.a, card.b);
     const elapsedSec = Math.max(100, Math.round(elapsedMs)) / 1000;
     const correctAnswer = card.a * card.b;
@@ -565,9 +565,11 @@
       state.round.corrected.push({ a: card.a, b: card.b });
     }
 
-    // A completed normal round counts toward the practice set ("you're done for this time").
-    // Review rounds are short detours and don't count.
+    // Practice-set bookkeeping runs before counting so the very first round
+    // after a long break starts a fresh sitting. Review rounds are short
+    // detours and never count.
     if (!state.round.queue && isRoundComplete(state)) {
+      touchPractice(state, now);
       state.practice.rounds += 1;
     }
 
@@ -630,6 +632,7 @@
     if (p.lastPlayedAt > 0 && now - p.lastPlayedAt > PRACTICE_RESET_MS) {
       p.rounds = 0;
       p.doneShown = false;
+      state.round.done = false; // a done screen from the previous sitting must not linger
     }
     p.lastPlayedAt = now;
     return p;
