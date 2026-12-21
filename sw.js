@@ -1,8 +1,9 @@
 const CACHE_PREFIX = `times-table-hero-${encodeURIComponent(self.registration.scope)}-`;
-const CACHE_NAME = `${CACHE_PREFIX}v2`;
+const CACHE_NAME = `${CACHE_PREFIX}v3`;
 const ASSETS = [
   './',
   './index.html',
+  './tth-core.js',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png'
