@@ -1,5 +1,5 @@
 const CACHE_PREFIX = `times-table-hero-${encodeURIComponent(self.registration.scope)}-`;
-const CACHE_NAME = `${CACHE_PREFIX}v1`;
+const CACHE_NAME = `${CACHE_PREFIX}v2`;
 const ASSETS = [
   './',
   './index.html',
