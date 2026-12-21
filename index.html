@@ -1042,6 +1042,22 @@
       margin-top: 6px;
     }
 
+    .summary-praise {
+      margin-top: 10px;
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #c7d2fe;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .summary-praise.hidden {
+      display: none;
+    }
+
     .summary-stats {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -1360,6 +1376,7 @@
           <div class="summary-trophy" aria-hidden="true">🏆</div>
           <h2 class="section-title" data-i18n="roundComplete">Round Complete! 🎉</h2>
           <p class="section-desc" data-i18n="roundCompleteSub">Great work! Here is how you did.</p>
+          <p class="summary-praise hidden" id="summary-praise"></p>
         </div>
 
         <div class="summary-stats">
@@ -1672,6 +1689,21 @@
         if (LOCALES[locale]) Object.assign(LOCALES[locale], translations);
       }
 
+      // Warm-up / cool-down / encouragement strings (English for now — same
+      // fallback behaviour as the hints block; translations can join later)
+      const flowTranslations = {
+        en: {
+          roundLastOne:'Last question — finish strong! 💪',
+          praiseFirst:'Great start! Every round makes your facts stronger. 🌟',
+          praiseUp:'You improved on your last round: {accuracy}% accuracy, up from {prevAccuracy}%! 🚀',
+          praiseSame:'Steady work — {accuracy}% again. Consistency builds mastery! ⭐',
+          praiseDown:'Last time you reached {prevAccuracy}% — every round trains your brain. Keep going! 💪'
+        }
+      };
+      for (const [locale, translations] of Object.entries(flowTranslations)) {
+        if (LOCALES[locale]) Object.assign(LOCALES[locale], translations);
+      }
+
       /**
        * Creates a clean default state structure.
        * Phone keyboard is strictly OFF by default; Built-in Numpad is ON by default.
@@ -1707,10 +1739,15 @@
             correct: 0,
             totalScore: 0,
             missed: [],      // [{ a, b }] unique missed facts, offered for "practice missed"
-            queue: null      // [{ a, b }] retry queue (null = normal adaptive pick)
+            corrected: [],   // [{ a, b }] missed then answered correctly ("just corrected")
+            queue: null,     // [{ a, b }] retry queue (null = normal adaptive pick)
+            warmup: [],      // [{ a, b }] known/easy facts opening the round
+            praise: null     // { key, vars } encouragement for the summary vs. last round
           },
           // Missed facts waiting to reappear a few cards later (retrieval after feedback)
           reviewQueue: [],
+          // Previous round summary stats, used for the "vs. last round" encouragement
+          lastRound: null,   // { accuracy, score }
         };
       }
 
@@ -1863,6 +1900,25 @@
               if (Array.isArray(r.queue)) {
                 base.round.queue = r.queue.map(toFact).filter(Boolean);
               }
+              if (Array.isArray(r.warmup)) {
+                base.round.warmup = r.warmup.map(toFact).filter(Boolean);
+              }
+              if (Array.isArray(r.corrected)) {
+                base.round.corrected = r.corrected.map(toFact).filter(Boolean);
+              }
+              if (r.praise && typeof r.praise === 'object' && typeof r.praise.key === 'string') {
+                base.round.praise = {
+                  key: r.praise.key,
+                  vars: (r.praise.vars && typeof r.praise.vars === 'object') ? r.praise.vars : {}
+                };
+              }
+            }
+
+            if (parsed.lastRound && typeof parsed.lastRound === 'object') {
+              base.lastRound = {
+                accuracy: Math.min(100, Math.max(0, Number(parsed.lastRound.accuracy) || 0)),
+                score: Math.min(100, Math.max(0, Number(parsed.lastRound.score) || 0))
+              };
             }
 
             if (Array.isArray(parsed.reviewQueue)) {
@@ -1942,6 +1998,7 @@
       const roundProgressTrack = document.getElementById('round-progress-track');
       const roundProgressFill = document.getElementById('round-progress-fill');
       const roundSummary = document.getElementById('round-summary');
+      const summaryPraise = document.getElementById('summary-praise');
       const summaryScore = document.getElementById('summary-score');
       const summaryAccuracy = document.getElementById('summary-accuracy');
       const summaryAccuracySub = document.getElementById('summary-accuracy-sub');
@@ -2025,6 +2082,8 @@
          ========================================================= */
       // A missed fact is re-queued this many cards later (retrieval after feedback)
       const REVIEW_DELAY = 3;
+      // Warm-up: how many known/easy facts open each round for a confident start
+      const WARMUP_COUNT = 3;
 
       function getFactKey(a, b) {
         return `${a}_${b}`;
@@ -2082,6 +2141,21 @@
         // Retry round: serve only the queued missed facts
         if (state.round.queue && state.round.queue.length > 0) {
           return pickFromRetryQueue();
+        }
+
+        // Warm-up: known (or easy) facts open the round with a confident start.
+        // The queue is only consumed when the fact is answered, so re-renders never skip one.
+        if (state.round.warmup && state.round.warmup.length > 0) {
+          const warmItem = state.round.warmup[0];
+          return { a: warmItem.a, b: warmItem.b, key: getFactKey(warmItem.a, warmItem.b) };
+        }
+
+        // Positive cool-down: the closing card is a known or just-corrected fact,
+        // so the round finishes on a success
+        const remaining = state.round.total - state.round.answered;
+        if (remaining === 1) {
+          const closing = pickClosingFact();
+          if (closing) return closing;
         }
 
         // Retrieval after feedback: a missed fact reappears a few cards later
@@ -2612,6 +2686,18 @@
           `;
         }
 
+        // A served warm-up fact is done once answered
+        if (state.round.warmup && state.round.warmup.length > 0) {
+          state.round.warmup = state.round.warmup.filter(item => getFactKey(item.a, item.b) !== currentCard.key);
+        }
+
+        // Track "just corrected" facts (missed earlier this round) for the round closer
+        if (userAnswer === correctAnswer
+          && state.round.missed.some(m => getFactKey(m.a, m.b) === currentCard.key)
+          && !state.round.corrected.some(m => getFactKey(m.a, m.b) === currentCard.key)) {
+          state.round.corrected.push({ a: currentCard.a, b: currentCard.b });
+        }
+
         updateAnswerDisplayUI();
         updateRoundProgress();
         saveState();
@@ -2634,7 +2720,9 @@
         const answered = Math.min(state.round.answered, total);
         const current = Math.min(answered + 1, total);
         const pct = total > 0 ? Math.round((answered / total) * 100) : 0;
-        const label = t('roundProgress', { current, total });
+        // Cheer the closing card so the round visibly ends on a success
+        const isClosing = state.round.total > 0 && answered >= state.round.total - 1;
+        const label = isClosing ? t('roundLastOne') : t('roundProgress', { current, total });
 
         roundProgressText.textContent = label;
         roundProgressCount.textContent = `${pct}%`;
@@ -2659,10 +2747,28 @@
         setCurrentAnswer('');
         setSubmitButtonsState(false);
 
+        if (!alreadyShowing) {
+          // Encouragement vs. the previous round (captured once per completed round)
+          const answered = state.round.answered;
+          const accuracy = answered > 0 ? Math.round((state.round.correct / answered) * 100) : 0;
+          const avgScore = answered > 0 ? Math.round(state.round.totalScore / answered) : 0;
+          const prev = state.lastRound;
+          if (!prev || typeof prev.accuracy !== 'number') {
+            state.round.praise = { key: 'praiseFirst', vars: {} };
+          } else if (accuracy > prev.accuracy) {
+            state.round.praise = { key: 'praiseUp', vars: { accuracy, prevAccuracy: prev.accuracy } };
+          } else if (accuracy === prev.accuracy) {
+            state.round.praise = { key: 'praiseSame', vars: { accuracy } };
+          } else {
+            state.round.praise = { key: 'praiseDown', vars: { accuracy, prevAccuracy: prev.accuracy } };
+          }
+          state.lastRound = { accuracy, score: avgScore };
+          playSound('complete');
+        }
+
         practiceCard.classList.add('hidden');
         roundSummary.classList.remove('hidden');
         renderRoundSummary();
-        if (!alreadyShowing) playSound('complete');
         saveState();
 
         if (document.activeElement && typeof document.activeElement.blur === 'function') {
@@ -2681,6 +2787,14 @@
         summaryAccuracy.textContent = `${accuracy}%`;
         summaryAccuracySub.textContent = `${round.correct} / ${answered}`;
         summaryMissed.textContent = String(round.missed.length);
+
+        if (round.praise && round.praise.key) {
+          summaryPraise.textContent = t(round.praise.key, round.praise.vars);
+          summaryPraise.classList.remove('hidden');
+        } else {
+          summaryPraise.textContent = '';
+          summaryPraise.classList.add('hidden');
+        }
 
         summaryMissedList.innerHTML = '';
         if (round.missed.length === 0) {
@@ -2702,6 +2816,67 @@
       }
 
       /**
+       * Picks warm-up facts for an easy, confident round start:
+       * known facts first, then the gentlest unseen facts for brand-new learners.
+       */
+      function pickWarmupFacts(count) {
+        const pool = getActivePool();
+        const picked = [];
+        const used = new Set();
+        const take = (item) => {
+          if (!item || used.has(item.key) || picked.length >= count) return;
+          used.add(item.key);
+          picked.push({ a: item.a, b: item.b });
+        };
+
+        const known = pool
+          .filter(item => {
+            const f = getFact(item.a, item.b);
+            return f.attempts > 0 && f.mastery >= 80;
+          })
+          .sort((x, y) => (getFact(y.a, y.b).mastery - getFact(x.a, x.b).mastery) || (x.a * x.b - y.a * y.b));
+        known.forEach(take);
+
+        if (picked.length < count) {
+          const easy = pool
+            .filter(item => getFact(item.a, item.b).attempts === 0)
+            .sort((x, y) => x.a * x.b - y.a * y.b);
+          easy.forEach(take);
+        }
+        return picked;
+      }
+
+      /**
+       * Picks the fact that closes the round: a "just corrected" one if any,
+       * otherwise a known fact (with a gentle fallback), so the round ends on a success.
+       */
+      function pickClosingFact() {
+        const pool = getActivePool();
+        if (pool.length === 0) return null;
+
+        const best = (items) => {
+          const ordered = [...items].sort((x, y) => {
+            const fx = getFact(x.a, x.b);
+            const fy = getFact(y.a, y.b);
+            const lastX = getFactKey(x.a, x.b) === lastCardKey ? 1 : 0;
+            const lastY = getFactKey(y.a, y.b) === lastCardKey ? 1 : 0;
+            return (lastX - lastY) || (fy.mastery - fx.mastery) || (x.a * x.b - y.a * y.b);
+          });
+          return ordered[0] || null;
+        };
+
+        const corrected = pool.filter(item =>
+          state.round.corrected.some(m => getFactKey(m.a, m.b) === item.key));
+        const closing = best(corrected)
+          || best(pool.filter(item => {
+            const f = getFact(item.a, item.b);
+            return f.attempts > 0 && f.mastery >= 80;
+          }))
+          || best(pool);
+        return closing ? { a: closing.a, b: closing.b, key: closing.key } : null;
+      }
+
+      /**
        * Starts a fresh fixed-length round. Pass missed facts to replay only those questions.
        */
       function startNewRound(retryFacts = null) {
@@ -2715,7 +2890,11 @@
           correct: 0,
           totalScore: 0,
           missed: [],
-          queue
+          corrected: [],
+          queue,
+          // Warm-up facts open normal rounds with an easy, confident start
+          warmup: queue ? [] : pickWarmupFacts(WARMUP_COUNT),
+          praise: null
         };
         lastCardKey = null;
 
