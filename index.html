@@ -2143,6 +2143,12 @@
           return pickFromRetryQueue();
         }
 
+        // Retrieval after feedback: the countdown ticks on every card, so a missed
+        // fact is re-asked a few cards later no matter where the miss happened
+        for (const item of state.reviewQueue) {
+          item.wait = Math.max(0, item.wait - 1);
+        }
+
         // Warm-up: known (or easy) facts open the round with a confident start.
         // The queue is only consumed when the fact is answered, so re-renders never skip one.
         if (state.round.warmup && state.round.warmup.length > 0) {
@@ -2158,10 +2164,7 @@
           if (closing) return closing;
         }
 
-        // Retrieval after feedback: a missed fact reappears a few cards later
-        for (const item of state.reviewQueue) {
-          item.wait = Math.max(0, item.wait - 1);
-        }
+        // Serve the due review card once its countdown is up
         const reviewIdx = state.reviewQueue.findIndex(item =>
           item.wait <= 0 && getFactKey(item.a, item.b) !== lastCardKey);
         if (reviewIdx >= 0) {
