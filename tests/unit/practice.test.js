@@ -1,0 +1,104 @@
+/*
+ * Unit tests: the "you're done for this time" practice set.
+ * A sitting is a few normal rounds; the done state resets after a long break.
+ */
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const core = require('../../tth-core.js');
+const { makeCard } = require('./helpers.js');
+
+const settings = () => ({ targetTime: 5, minSlowScore: 50 });
+
+/** Plays a whole round through answers so practice-set bookkeeping runs. */
+function playRound(state, rng) {
+  let last = null;
+  while (!core.isRoundComplete(state)) {
+    const card = core.pickNextCard(state, last, rng);
+    core.recordAnswer(state, card, card.a * card.b, 400, settings());
+    last = card.key;
+  }
+}
+
+test('practice-set state starts empty and is part of the defaults', () => {
+  const s = core.createDefaultState('en');
+  assert.deepEqual(s.practice, { rounds: 0, doneShown: false, lastPlayedAt: 0 });
+  assert.equal(s.round.done, false);
+});
+
+test('completed normal rounds count toward the practice set', () => {
+  const s = core.createDefaultState('en');
+  s.settings.roundLength = 2;
+  const rng = () => 0.5;
+
+  core.startRound(s);
+  playRound(s, rng);
+  assert.equal(s.practice.rounds, 1);
+  assert.equal(core.isPracticeDone(s), false);
+
+  core.startRound(s);
+  playRound(s, rng);
+  assert.equal(s.practice.rounds, 2);
+
+  core.startRound(s);
+  playRound(s, rng);
+  assert.equal(s.practice.rounds, 3);
+  assert.equal(core.isPracticeDone(s), true); // the "I'm done" moment
+});
+
+test('review rounds are detours and do not count toward the set', () => {
+  const s = core.createDefaultState('en');
+  const rng = () => 0.5;
+
+  core.startRound(s, [makeCard(4, 6), makeCard(2, 3)]);
+  playRound(s, rng);
+
+  assert.equal(s.practice.rounds, 0);
+  assert.equal(core.isPracticeDone(s), false);
+});
+
+test('the done state resets after a long break and holds within a sitting', () => {
+  const s = core.createDefaultState('en');
+  const t0 = 1_700_000_000_000;
+
+  core.touchPractice(s, t0);
+  assert.equal(s.practice.lastPlayedAt, t0);
+  assert.equal(s.practice.rounds, 0);
+
+  // Same sitting (5h later): progress is kept
+  s.practice.rounds = 3;
+  s.practice.doneShown = true;
+  core.touchPractice(s, t0 + 5 * 60 * 60 * 1000);
+  assert.equal(s.practice.rounds, 3);
+  assert.equal(s.practice.doneShown, true);
+
+  // A long gap since the last visit (7h after the previous one): a fresh set
+  const t1 = t0 + 12 * 60 * 60 * 1000;
+  core.touchPractice(s, t1);
+  assert.equal(s.practice.rounds, 0);
+  assert.equal(s.practice.doneShown, false);
+  assert.equal(s.practice.lastPlayedAt, t1);
+});
+
+test('touching practice for the first time never resets anything', () => {
+  const s = core.createDefaultState('en');
+  s.practice.rounds = 2;
+  core.touchPractice(s, 123456789);
+  assert.equal(s.practice.rounds, 2);
+});
+
+test('practice-set state survives a save/load round trip', () => {
+  const storage = new Map();
+  const fakeStorage = {
+    getItem: (k) => (storage.has(k) ? storage.get(k) : null),
+    setItem: (k, v) => storage.set(k, String(v))
+  };
+  const s = core.createDefaultState('en');
+  s.practice = { rounds: 3, doneShown: true, lastPlayedAt: 1700000000000 };
+  core.saveState(fakeStorage, s);
+
+  const loaded = core.loadState(fakeStorage, 'en');
+  assert.deepEqual(loaded.practice, { rounds: 3, doneShown: true, lastPlayedAt: 1700000000000 });
+  assert.equal(core.isPracticeDone(loaded), true);
+});

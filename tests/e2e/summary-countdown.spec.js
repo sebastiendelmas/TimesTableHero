@@ -102,3 +102,68 @@ test('a missed-facts review ends with a lighter screen', async ({ page }) => {
   await expect(page.locator('#practice-card')).toBeVisible();
   await expect(page.locator('#round-progress-text')).toContainText('Question');
 });
+
+test('after a practice set the app celebrates "I am done for this time"', async ({ page }) => {
+  // Two rounds already done in this sitting, one short round to finish the set
+  await page.evaluate(() => {
+    const state = JSON.parse(localStorage.getItem('times_table_hero_v1') || '{}');
+    state.settings = { ...(state.settings || {}), roundLength: 10 };
+    state.practice = { rounds: 2, doneShown: false, lastPlayedAt: Date.now() };
+    state.round = {
+      total: 1, answered: 0, correct: 0, totalScore: 0,
+      missed: [], corrected: [], queue: null, warmup: [], praise: null, done: false
+    };
+    delete state.reviewQueue;
+    localStorage.setItem('times_table_hero_v1', JSON.stringify(state));
+    location.reload();
+  });
+  await expect(page.locator('#math-prompt')).toBeVisible();
+
+  await finishRoundCorrectly(page);
+
+  // The done moment: no auto-advance timer, a big celebration and an opt-in button
+  await expect(page.locator('#summary-done')).toBeVisible();
+  await expect(page.locator('#summary-done')).toContainText('done for this time');
+  await expect(page.locator('#summary-countdown')).toBeHidden();
+  await expect(page.locator('#summary-nudge')).toBeHidden();
+  await expect(page.locator('#btn-new-round')).toContainText('Keep practicing');
+
+  // Opting in continues practicing
+  await page.locator('#btn-new-round').click();
+  await expect(page.locator('#practice-card')).toBeVisible();
+  await expect(page.locator('#round-progress-count')).toHaveText('0%');
+});
+
+test('the done state does not repeat after opting in', async ({ page }) => {
+  await page.evaluate(() => {
+    const state = JSON.parse(localStorage.getItem('times_table_hero_v1') || '{}');
+    state.settings = { ...(state.settings || {}), roundLength: 10 };
+    state.practice = { rounds: 2, doneShown: false, lastPlayedAt: Date.now() };
+    state.round = {
+      total: 1, answered: 0, correct: 0, totalScore: 0,
+      missed: [], corrected: [], queue: null, warmup: [], praise: null, done: false
+    };
+    delete state.reviewQueue;
+    localStorage.setItem('times_table_hero_v1', JSON.stringify(state));
+    location.reload();
+  });
+  await expect(page.locator('#math-prompt')).toBeVisible();
+  await finishRoundCorrectly(page);
+  await page.locator('#btn-new-round').click(); // "Keep practicing"
+
+  // Finish the next round quickly (wrong answers, each confirmed with Next)
+  for (let i = 0; i < 10; i++) {
+    await page.keyboard.type('999');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#feedback-banner')).toContainText('999');
+    await page.keyboard.press('Enter');
+    if (await page.locator('#round-summary').isVisible()) break;
+    await expect(page.locator('#math-prompt')).toBeVisible();
+  }
+
+  // Normal summary again: the banner is gone and the countdown is back
+  await expect(page.locator('#round-summary')).toBeVisible();
+  await expect(page.locator('#summary-done')).toBeHidden();
+  await expect(page.locator('#summary-countdown')).toBeVisible();
+  await expect(page.locator('#btn-new-round')).toContainText('New Round');
+});

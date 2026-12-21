@@ -21,6 +21,10 @@
   const REVIEW_DELAY = 3;
   // Warm-up: how many known/easy facts open each round for a confident start
   const WARMUP_COUNT = 3;
+  // "I'm done" practice set: rounds per sitting before the app celebrates you are done
+  const SESSIONS_PER_SITTING = 3;
+  // The done state resets when the last visit was longer ago than this (spacing beats cramming)
+  const PRACTICE_RESET_MS = 6 * 60 * 60 * 1000;
 
   /* =========================================================
      STATE: DEFAULTS, MIGRATION & PERSISTENCE
@@ -65,7 +69,14 @@
         corrected: [],   // [{ a, b }] missed then answered correctly ("just corrected")
         queue: null,     // [{ a, b }] retry queue (null = normal adaptive pick)
         warmup: [],      // [{ a, b }] known/easy facts opening the round
-        praise: null     // { key, vars } encouragement for the summary vs. last round
+        praise: null,    // { key, vars } encouragement for the summary vs. last round
+        done: false      // this round's summary shows the "you're done for this time" banner
+      },
+      // Daily practice set: after a few rounds the app celebrates "I'm done"
+      practice: {
+        rounds: 0,        // normal rounds completed in this sitting (review rounds don't count)
+        doneShown: false, // the done banner has been shown for this sitting
+        lastPlayedAt: 0   // timestamp of the last visit, used to reset the sitting
       },
       // Missed facts waiting to reappear a few cards later (retrieval after feedback)
       reviewQueue: [],
@@ -185,6 +196,16 @@
               vars: (r.praise.vars && typeof r.praise.vars === 'object') ? r.praise.vars : {}
             };
           }
+          if (typeof r.done === 'boolean') base.round.done = r.done;
+        }
+
+        if (parsed.practice && typeof parsed.practice === 'object') {
+          const p = parsed.practice;
+          base.practice = {
+            rounds: Math.max(0, Math.round(Number(p.rounds) || 0)),
+            doneShown: p.doneShown === true,
+            lastPlayedAt: Math.max(0, Math.round(Number(p.lastPlayedAt) || 0))
+          };
         }
 
         if (parsed.lastRound && typeof parsed.lastRound === 'object') {
@@ -540,6 +561,12 @@
       state.round.corrected.push({ a: card.a, b: card.b });
     }
 
+    // A completed normal round counts toward the practice set ("you're done for this time").
+    // Review rounds are short detours and don't count.
+    if (!state.round.queue && isRoundComplete(state)) {
+      state.practice.rounds += 1;
+    }
+
     return result;
   }
 
@@ -578,8 +605,7 @@
   }
 
   /** Encouragement for the summary, comparing against the previous round. */
-  function buildPraise(prevLastRound, accuracy) {
-    if (!prevLastRound || typeof prevLastRound.accuracy !== 'number') {
+  function buildPraise(prevLastRound, accuracy) {    if (!prevLastRound || typeof prevLastRound.accuracy !== 'number') {
       return { key: 'praiseFirst', vars: {} };
     }
     if (accuracy > prevLastRound.accuracy) {
@@ -589,6 +615,25 @@
       return { key: 'praiseSame', vars: { accuracy } };
     }
     return { key: 'praiseDown', vars: { accuracy, prevAccuracy: prevLastRound.accuracy } };
+  }
+
+  /**
+   * Stamps a visit and resets the practice set when the last one was long ago,
+   * so "you're done for this time" only ever covers a single sitting.
+   */
+  function touchPractice(state, now) {
+    const p = state.practice;
+    if (p.lastPlayedAt > 0 && now - p.lastPlayedAt > PRACTICE_RESET_MS) {
+      p.rounds = 0;
+      p.doneShown = false;
+    }
+    p.lastPlayedAt = now;
+    return p;
+  }
+
+  /** True once the learner has finished a full practice set for this sitting. */
+  function isPracticeDone(state) {
+    return state.practice.rounds >= SESSIONS_PER_SITTING;
   }
 
   /**
@@ -610,7 +655,8 @@
       queue,
       // Warm-up facts open normal rounds with an easy, confident start
       warmup: queue ? [] : pickWarmupFacts(state, warmupCount),
-      praise: null
+      praise: null,
+      done: false
     };
     return state.round;
   }
@@ -657,6 +703,8 @@
     STORAGE_KEY,
     REVIEW_DELAY,
     WARMUP_COUNT,
+    SESSIONS_PER_SITTING,
+    PRACTICE_RESET_MS,
     createDefaultState,
     loadState,
     saveState,
@@ -672,6 +720,8 @@
     roundProgress,
     roundSummaryStats,
     buildPraise,
+    touchPractice,
+    isPracticeDone,
     startRound,
     getStrategyHint,
     getSkipCount
