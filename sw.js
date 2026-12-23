@@ -1,20 +1,72 @@
 const CACHE_PREFIX = `times-table-hero-${encodeURIComponent(self.registration.scope)}-`;
-const CACHE_NAME = `${CACHE_PREFIX}v9`;
+const CACHE_NAME = `${CACHE_PREFIX}v12`;
 const ASSETS = [
-  './',
   './index.html',
   './tth-core.js',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png'
 ];
-const ASSET_URLS = new Set(ASSETS.map((asset) => new URL(asset, self.registration.scope).href));
+
+const scopeUrl = new URL(self.registration.scope);
+const indexUrl = new URL('./index.html', self.registration.scope);
+const ASSET_PATHS = new Map(
+  ASSETS.map((asset) => [new URL(asset, self.registration.scope).pathname, asset])
+);
+
+function createFreshResponse(response) {
+  const headers = new Headers(response.headers);
+  headers.set('Cache-Control', 'no-cache, must-revalidate');
+  headers.delete('Expires');
+  const body = (response.status === 204 || response.status === 205) ? null : response.clone().body;
+  return new Response(body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers
+  });
+}
+
+async function fetchFresh(url) {
+  const response = await fetch(new Request(url, { cache: 'no-cache' }));
+  if (!response.ok) {
+    throw new Error(`Failed to fetch ${url}: ${response.status}`);
+  }
+  return createFreshResponse(response);
+}
+
+async function refreshCache() {
+  const cache = await caches.open(CACHE_NAME);
+  await Promise.all(
+    ASSETS.map(async (asset) => {
+      const url = new URL(asset, self.registration.scope).href;
+      const response = await fetchFresh(url);
+      await cache.put(asset, response);
+    })
+  );
+}
+
+function getRequestTarget(request, url) {
+  const isNavigate = request.mode === 'navigate' &&
+    (url.pathname === scopeUrl.pathname || url.pathname === indexUrl.pathname);
+  if (isNavigate) {
+    return {
+      cacheKey: './index.html',
+      createNetworkRequest: (cacheMode) => new Request(request, { cache: cacheMode })
+    };
+  }
+  const asset = ASSET_PATHS.get(url.pathname);
+  if (asset) {
+    return {
+      cacheKey: asset,
+      createNetworkRequest: (cacheMode) => new Request(new URL(asset, self.registration.scope).href, { cache: cacheMode })
+    };
+  }
+  return null;
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(ASSETS))
-      .then(() => self.skipWaiting())
+    refreshCache().then(() => self.skipWaiting())
   );
 });
 
@@ -29,38 +81,59 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+self.addEventListener('message', (event) => {
+  if (!event.data || event.data.type !== 'REFRESH_CACHE') return;
+  event.waitUntil((async () => {
+    let ok = true;
+    try {
+      await refreshCache();
+    } catch (error) {
+      ok = false;
+      console.error('Failed to refresh the offline cache:', error);
+    }
+    if (event.ports && event.ports[0]) {
+      event.ports[0].postMessage({ ok });
+    }
+  })());
+});
+
 self.addEventListener('fetch', (event) => {
   const request = event.request;
+  if (request.method !== 'GET') return;
   const url = new URL(request.url);
-  if (request.method !== 'GET' || url.origin !== self.location.origin ||
-      (!ASSET_URLS.has(url.href) &&
-       !(request.mode === 'navigate' && url.pathname === new URL(self.registration.scope).pathname))) {
-    return;
-  }
+  if (url.origin !== self.location.origin) return;
+
+  const target = getRequestTarget(request, url);
+  if (!target) return;
+
+  const { cacheKey, createNetworkRequest } = target;
+  const cacheMode = request.cache === 'reload' ? 'reload' : 'no-cache';
 
   event.respondWith((async () => {
     let response;
     try {
-      response = await fetch(request);
+      response = await fetch(createNetworkRequest(cacheMode));
     } catch (error) {
       const cache = await caches.open(CACHE_NAME);
-      const cachedResponse = await cache.match(request.mode === 'navigate' ? './index.html' : request);
+      const cachedResponse = await cache.match(cacheKey);
       if (cachedResponse) return cachedResponse;
       throw error;
     }
 
     if (response.ok) {
+      const freshResponse = createFreshResponse(response);
       try {
         const cache = await caches.open(CACHE_NAME);
-        await cache.put(request.mode === 'navigate' ? './index.html' : request, response.clone());
+        await cache.put(cacheKey, freshResponse.clone());
       } catch (error) {
         console.error('Failed to update the offline cache:', error);
       }
-    } else {
-      const cache = await caches.open(CACHE_NAME);
-      const cachedResponse = await cache.match(request.mode === 'navigate' ? './index.html' : request);
-      if (cachedResponse) return cachedResponse;
+      return freshResponse;
     }
+
+    const cache = await caches.open(CACHE_NAME);
+    const cachedResponse = await cache.match(cacheKey);
+    if (cachedResponse) return cachedResponse;
     return response;
   })());
 });

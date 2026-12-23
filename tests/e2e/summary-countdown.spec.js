@@ -43,6 +43,19 @@ async function finishRoundWrongly(page) {
   await expect(page.locator('#round-summary')).toBeVisible({ timeout: 15_000 });
 }
 
+/** Finishes a whole round of ten questions using misses (fast, no auto-advance). */
+async function playWholeRoundWithMisses(page) {
+  for (let i = 0; i < 10; i++) {
+    await page.keyboard.type('999');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#feedback-banner')).toContainText('999');
+    await page.keyboard.press('Enter');
+    if (await page.locator('#round-summary').isVisible()) return;
+    await expect(page.locator('#math-prompt')).toBeVisible();
+  }
+  await expect(page.locator('#round-summary')).toBeVisible();
+}
+
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => window.localStorage.clear());
@@ -107,7 +120,7 @@ test('after a practice set the app celebrates "I am done for this time"', async 
   await page.evaluate(() => {
     const state = JSON.parse(localStorage.getItem('times_table_hero_v1') || '{}');
     state.settings = { ...(state.settings || {}), roundLength: 10 };
-    state.practice = { rounds: 2, doneShown: false, lastPlayedAt: Date.now() };
+    state.practice = { rounds: 2, lastPlayedAt: Date.now() };
     state.round = {
       total: 1, answered: 0, correct: 0, totalScore: 0,
       missed: [], corrected: [], queue: null, warmup: [], praise: null, done: false
@@ -132,11 +145,11 @@ test('after a practice set the app celebrates "I am done for this time"', async 
   await expect(page.locator('#round-progress-count')).toHaveText('0%');
 });
 
-test('the done state does not repeat after opting in', async ({ page }) => {
+test('the done moment keeps appearing after opting in', async ({ page }) => {
   await page.evaluate(() => {
     const state = JSON.parse(localStorage.getItem('times_table_hero_v1') || '{}');
     state.settings = { ...(state.settings || {}), roundLength: 10 };
-    state.practice = { rounds: 2, doneShown: false, lastPlayedAt: Date.now() };
+    state.practice = { rounds: 2, lastPlayedAt: Date.now() };
     state.round = {
       total: 1, answered: 0, correct: 0, totalScore: 0,
       missed: [], corrected: [], queue: null, warmup: [], praise: null, done: false
@@ -147,23 +160,15 @@ test('the done state does not repeat after opting in', async ({ page }) => {
   });
   await expect(page.locator('#math-prompt')).toBeVisible();
   await finishRoundCorrectly(page);
+  await expect(page.locator('#summary-done')).toBeVisible();
   await page.locator('#btn-new-round').click(); // "Keep practicing"
 
-  // Finish the next round quickly (wrong answers, each confirmed with Next)
-  for (let i = 0; i < 10; i++) {
-    await page.keyboard.type('999');
-    await page.keyboard.press('Enter');
-    await expect(page.locator('#feedback-banner')).toContainText('999');
-    await page.keyboard.press('Enter');
-    if (await page.locator('#round-summary').isVisible()) break;
-    await expect(page.locator('#math-prompt')).toBeVisible();
-  }
-
-  // Normal summary again: the banner is gone and the countdown is back
+  // The next round ends with the same celebration - until the sitting resets
+  await playWholeRoundWithMisses(page);
   await expect(page.locator('#round-summary')).toBeVisible();
-  await expect(page.locator('#summary-done')).toBeHidden();
-  await expect(page.locator('#summary-countdown')).toBeVisible();
-  await expect(page.locator('#btn-new-round')).toContainText('New Round');
+  await expect(page.locator('#summary-done')).toBeVisible();
+  await expect(page.locator('#summary-countdown')).toBeHidden();
+  await expect(page.locator('#btn-new-round')).toContainText('Keep practicing');
 });
 
 test('the practice set length is configurable in Setup', async ({ page }) => {
@@ -179,4 +184,33 @@ test('the practice set length is configurable in Setup', async ({ page }) => {
   await expect(page.locator('#summary-done')).toBeVisible();
   await expect(page.locator('#summary-countdown')).toBeHidden();
   await expect(page.locator('#btn-new-round')).toContainText('Keep practicing');
+});
+
+test('after a long break the done moment re-arms within one set', async ({ page }) => {
+  // Sitting one: one short round finishes the set and the done moment fires
+  await page.evaluate(() => {
+    localStorage.setItem('times_table_hero_v1', JSON.stringify({
+      settings: { roundLength: 10, sessionsPerSitting: 3 },
+      practice: { rounds: 2, lastPlayedAt: Date.now() },
+      round: { total: 1, answered: 0, correct: 0, totalScore: 0, missed: [], corrected: [], queue: null, warmup: [], praise: null, done: false },
+      lastRound: { accuracy: 50, score: 50 }
+    }));
+    location.reload();
+  });
+  await page.waitForTimeout(600);
+  await finishRoundCorrectly(page);
+  await expect(page.locator('#summary-done')).toBeVisible();
+  await page.locator('#btn-new-round').click(); // "Keep practicing"
+
+  // Eight hours pass while the app stays open (no reload to reset the set)
+  await page.clock.install();
+  await page.clock.fastForward(8 * 60 * 60 * 1000);
+
+  // Three fresh rounds later the done moment returns - not one round later
+  await playWholeRoundWithMisses(page);
+  await page.locator('#btn-new-round').click();
+  await playWholeRoundWithMisses(page);
+  await page.locator('#btn-new-round').click();
+  await playWholeRoundWithMisses(page);
+  await expect(page.locator('#summary-done')).toBeVisible();
 });

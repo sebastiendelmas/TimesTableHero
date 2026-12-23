@@ -24,7 +24,7 @@
   // "I'm done" practice set: default rounds per sitting (configurable in Setup)
   const SESSIONS_PER_SITTING = 3;
   // The done state resets when the last visit was longer ago than this (spacing beats cramming)
-  const PRACTICE_RESET_MS = 6 * 60 * 60 * 1000;
+  const PRACTICE_RESET_MS = 8 * 60 * 60 * 1000;
 
   /* =========================================================
      STATE: DEFAULTS, MIGRATION & PERSISTENCE
@@ -76,7 +76,6 @@
       // Daily practice set: after a few rounds the app celebrates "I'm done"
       practice: {
         rounds: 0,        // normal rounds completed in this sitting (review rounds don't count)
-        doneShown: false, // the done banner has been shown for this sitting
         lastPlayedAt: 0   // timestamp of the last visit, used to reset the sitting
       },
       // Missed facts waiting to reappear a few cards later (retrieval after feedback)
@@ -207,7 +206,6 @@
           const p = parsed.practice;
           base.practice = {
             rounds: Math.max(0, Math.round(Number(p.rounds) || 0)),
-            doneShown: p.doneShown === true,
             lastPlayedAt: Math.max(0, Math.round(Number(p.lastPlayedAt) || 0))
           };
         }
@@ -471,7 +469,7 @@
    * the retrieval queue for missed facts. Returns a UI-facing description of
    * the feedback to show. `elapsedMs` is raw response time in milliseconds.
    */
-  function recordAnswer(state, card, userAnswer, elapsedMs, settings) {
+  function recordAnswer(state, card, userAnswer, elapsedMs, settings, now = Date.now()) {
     const key = card.key || getFactKey(card.a, card.b);
     const elapsedSec = Math.max(100, Math.round(elapsedMs)) / 1000;
     const correctAnswer = card.a * card.b;
@@ -565,9 +563,11 @@
       state.round.corrected.push({ a: card.a, b: card.b });
     }
 
-    // A completed normal round counts toward the practice set ("you're done for this time").
-    // Review rounds are short detours and don't count.
+    // Practice-set bookkeeping runs before counting so the very first round
+    // after a long break starts a fresh sitting. Review rounds are short
+    // detours and never count.
     if (!state.round.queue && isRoundComplete(state)) {
+      touchPractice(state, now);
       state.practice.rounds += 1;
     }
 
@@ -629,7 +629,7 @@
     const p = state.practice;
     if (p.lastPlayedAt > 0 && now - p.lastPlayedAt > PRACTICE_RESET_MS) {
       p.rounds = 0;
-      p.doneShown = false;
+      state.round.done = false; // a done screen from the previous sitting must not linger
     }
     p.lastPlayedAt = now;
     return p;

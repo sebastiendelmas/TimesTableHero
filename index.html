@@ -2534,12 +2534,9 @@
           // A review round is a short detour, not a full round: skip the usual
           // celebration and never make it the comparison baseline for praise
           if (!isReviewRound()) {
-            core.touchPractice(state, Date.now());
-            // After a full practice set, drop the timer and celebrate "I'm done"
-            if (core.isPracticeDone(state) && !state.practice.doneShown) {
-              state.round.done = true;
-              state.practice.doneShown = true;
-            }
+            // After a full practice set, drop the timer and celebrate "I'm done" —
+            // and keep celebrating it at every round end until the sitting resets
+            state.round.done = core.isPracticeDone(state);
             const stats = core.roundSummaryStats(state);
             state.round.praise = core.buildPraise(state.lastRound, stats.accuracy);
             state.lastRound = { accuracy: stats.accuracy, score: stats.avgScore };
@@ -3156,13 +3153,146 @@
     })();
   </script>
   <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch((error) => {
-          console.error('Service worker registration failed:', error);
-        });
+    (() => {
+      if (!('serviceWorker' in navigator)) return;
+
+      let hadController = Boolean(navigator.serviceWorker.controller);
+      let registration = null;
+      let baselineReady = null;
+      let baseline = null;
+      let reloading = false;
+      let checking = false;
+      let lastCheckAt = 0;
+      const ASSET_RELOAD_KEY = 'tth_asset_reloaded_for';
+
+      const triggerReload = (assetToken) => {
+        if (reloading) return;
+        if (assetToken) {
+          try {
+            if (window.sessionStorage.getItem(ASSET_RELOAD_KEY) === assetToken) return;
+            window.sessionStorage.setItem(ASSET_RELOAD_KEY, assetToken);
+          } catch (_) {}
+        }
+        reloading = true;
+        window.location.reload();
+      };
+
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!hadController) {
+          hadController = true;
+          return;
+        }
+        triggerReload(null);
       });
-    }
+
+      const assetFingerprint = async (path) => {
+        const response = await fetch(path, { method: 'HEAD', cache: 'no-cache' });
+        if (!response.ok) return null;
+        return response.headers.get('etag') || response.headers.get('last-modified') || null;
+      };
+
+      const readCurrentFingerprint = async () => {
+        try {
+          const [htmlTag, coreTag] = await Promise.all([
+            assetFingerprint('./index.html'),
+            assetFingerprint('./tth-core.js')
+          ]);
+          return { htmlTag, coreTag };
+        } catch (_) {
+          return { htmlTag: null, coreTag: null };
+        }
+      };
+
+      const refreshSwCache = () => new Promise((resolve) => {
+        const controller = navigator.serviceWorker.controller;
+        if (!controller) {
+          resolve();
+          return;
+        }
+        const channel = new MessageChannel();
+        const timer = setTimeout(resolve, 2000);
+        channel.port1.onmessage = () => {
+          clearTimeout(timer);
+          resolve();
+        };
+        try {
+          controller.postMessage({ type: 'REFRESH_CACHE' }, [channel.port2]);
+        } catch (_) {
+          clearTimeout(timer);
+          resolve();
+        }
+      });
+
+      const checkForUpdates = async (force = false) => {
+        if (reloading || checking || navigator.onLine === false) return;
+        const now = Date.now();
+        if (!force && now - lastCheckAt < 500) return;
+        lastCheckAt = now;
+        checking = true;
+        try {
+          if (registration) {
+            try {
+              await registration.update();
+            } catch (_) {}
+          }
+          if (reloading) return;
+          if (!baseline) return;
+          const current = await readCurrentFingerprint();
+          if (reloading) return;
+          if (!baseline.htmlTag && !baseline.coreTag) {
+            baseline = current;
+            return;
+          }
+          const htmlChanged = Boolean(baseline.htmlTag && current.htmlTag && current.htmlTag !== baseline.htmlTag);
+          const coreChanged = Boolean(baseline.coreTag && current.coreTag && current.coreTag !== baseline.coreTag);
+          if (htmlChanged || coreChanged) {
+            const token = `${current.htmlTag || ''}|${current.coreTag || ''}`;
+            await refreshSwCache();
+            triggerReload(token);
+          }
+        } finally {
+          checking = false;
+        }
+      };
+
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+          .then((reg) => {
+            registration = reg;
+            baselineReady = readCurrentFingerprint().then((fp) => {
+              baseline = fp;
+              lastCheckAt = Date.now();
+            });
+          })
+          .catch((error) => {
+            if (navigator.onLine !== false) {
+              console.error('Service worker registration failed:', error);
+            }
+          });
+      });
+
+      const onReturnToApp = () => {
+        if (document.visibilityState === 'hidden') {
+          lastCheckAt = 0;
+          return;
+        }
+        if (document.visibilityState && document.visibilityState !== 'visible') return;
+        if (!baseline && baselineReady) {
+          baselineReady.then(() => checkForUpdates(true));
+        } else {
+          checkForUpdates(false);
+        }
+      };
+
+      window.addEventListener('focus', onReturnToApp);
+      document.addEventListener('visibilitychange', onReturnToApp);
+      window.addEventListener('blur', () => { lastCheckAt = 0; });
+      setInterval(() => {
+        if (!document.visibilityState || document.visibilityState === 'visible') {
+          checkForUpdates(false);
+        }
+      }, 5 * 60 * 1000);
+    })();
   </script>
 </body>
 </html>
