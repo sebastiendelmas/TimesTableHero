@@ -1,19 +1,135 @@
 /*
- * Browser-level test: the service worker caches the app shell so the app
- * starts offline. Runs against the local static server — no external services.
+ * Browser-level tests: the service worker caches the app shell so the app
+ * starts offline and picks up new deployments without stale browser caches.
+ * Runs against local HTTP servers — no external services.
  */
 'use strict';
 
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
 const { test, expect } = require('@playwright/test');
+
+const ROOT = path.resolve(__dirname, '..', '..');
+const TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml'
+};
+
+/**
+ * Starts a local HTTP server that mirrors GitHub Pages response headers
+ * (Cache-Control: max-age=600, ETag, Last-Modified) so tests reproduce real
+ * browser HTTP-cache and service-worker update behaviour.
+ */
+async function startDeployServer() {
+  const state = {
+    htmlRelease: 'v1',
+    coreRelease: 'v1',
+    swRelease: 'v1'
+  };
+
+  const server = http.createServer((req, res) => {
+    let pathname;
+    try {
+      pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+    } catch (_) {
+      res.writeHead(400);
+      res.end('bad request');
+      return;
+    }
+
+    const sendWithCaching = (body, contentType, etag) => {
+      const headers = {
+        'Content-Type': contentType,
+        'Cache-Control': 'max-age=600',
+        'ETag': `"${etag}"`,
+        'Last-Modified': 'Mon, 21 Dec 2026 10:14:03 GMT'
+      };
+      if (req.headers['if-none-match'] === `"${etag}"`) {
+        res.writeHead(304, headers);
+        res.end();
+        return;
+      }
+      res.writeHead(200, headers);
+      res.end(body);
+    };
+
+    if (pathname === '/' || pathname === '/index.html') {
+      let html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+      html = html.replace('</body>', `<div id="release-marker" hidden>${state.htmlRelease}</div></body>`);
+      sendWithCaching(html, TYPES['.html'], `html-${state.htmlRelease}`);
+      return;
+    }
+
+    if (pathname === '/tth-core.js') {
+      let js = fs.readFileSync(path.join(ROOT, 'tth-core.js'), 'utf8');
+      js += `\nwindow.__TTH_TEST_RELEASE = ${JSON.stringify(state.coreRelease)};\n`;
+      sendWithCaching(js, TYPES['.js'], `core-${state.coreRelease}`);
+      return;
+    }
+
+    if (pathname === '/sw.js') {
+      let sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+      const suffix = state.swRelease === 'v1' ? '12' : '13';
+      sw = sw.replace(/(CACHE_PREFIX}.)v\d+/, `$1v${suffix}`);
+      sendWithCaching(sw, TYPES['.js'], `sw-${state.swRelease}`);
+      return;
+    }
+
+    const relative = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
+    const filePath = path.join(ROOT, relative);
+    if (!filePath.startsWith(ROOT) || !fs.existsSync(filePath)) {
+      res.writeHead(404);
+      res.end('not found');
+      return;
+    }
+
+    const ext = path.extname(filePath).toLowerCase();
+    sendWithCaching(fs.readFileSync(filePath), TYPES[ext] || 'application/octet-stream', `${relative}-static`);
+  });
+
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const port = server.address().port;
+
+  return {
+    baseUrl: `http://127.0.0.1:${port}`,
+    setDeployment(next) {
+      Object.assign(state, next);
+    },
+    close() {
+      return new Promise((resolve) => server.close(resolve));
+    }
+  };
+}
+
+async function waitForServiceWorkerReady(page) {
+  await page.evaluate(async () => {
+    if (!('serviceWorker' in navigator)) throw new Error('service workers unsupported');
+    await navigator.serviceWorker.ready;
+    if (!navigator.serviceWorker.controller) {
+      await new Promise((resolve) => {
+        navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true });
+      });
+    }
+  });
+}
+
+async function readReleases(page) {
+  return page.evaluate(() => ({
+    html: document.getElementById('release-marker')?.textContent || null,
+    core: window.__TTH_TEST_RELEASE || null
+  }));
+}
 
 test('the app starts from cache when offline', async ({ page, context }) => {
   await page.goto('/');
 
   // Wait until the service worker has installed and cached the app shell
-  await page.evaluate(async () => {
-    if (!('serviceWorker' in navigator)) throw new Error('service workers unsupported');
-    await navigator.serviceWorker.ready;
-  });
+  await waitForServiceWorkerReady(page);
   await expect
     .poll(async () => page.evaluate(async () => {
       const keys = await caches.keys();
@@ -32,4 +148,100 @@ test('the app starts from cache when offline', async ({ page, context }) => {
   await expect(page.locator('#math-prompt')).toBeVisible();
   await expect(page.locator('#round-progress-text')).toContainText('Question');
   await context.setOffline(false);
+});
+
+test('new deployments replace stale max-age=600 HTTP caches on navigation and reload', async ({ page, context }) => {
+  const server = await startDeployServer();
+  try {
+    await page.goto(server.baseUrl + '/');
+    await waitForServiceWorkerReady(page);
+    // Let the initial SW registration finish recording its baseline
+    await page.waitForTimeout(200);
+    expect(await readReleases(page)).toEqual({ html: 'v1', core: 'v1' });
+
+    // Deploy v2 (HTML, JS and SW all updated) — normal navigation must not serve v1 from max-age=600
+    server.setDeployment({ htmlRelease: 'v2', coreRelease: 'v2', swRelease: 'v2' });
+    await page.goto(server.baseUrl + '/');
+    await expect.poll(() => readReleases(page)).toEqual({ html: 'v2', core: 'v2' });
+
+    // Deploy v3 (ONLY tth-core.js changed; index.html and sw.js unchanged) — reload must get v3 JS
+    server.setDeployment({ coreRelease: 'v3' });
+    await page.reload();
+    await expect.poll(() => readReleases(page)).toEqual({ html: 'v2', core: 'v3' });
+
+    // Deploy v4 (ONLY index.html changed; sw.js unchanged) — reload must get v4 HTML
+    server.setDeployment({ htmlRelease: 'v4' });
+    await page.reload();
+    await expect.poll(() => readReleases(page)).toEqual({ html: 'v4', core: 'v3' });
+
+    // Offline reload still serves the latest cached shell
+    await context.setOffline(true);
+    await page.reload();
+    await expect(page.locator('#math-prompt')).toBeVisible();
+    expect(await readReleases(page)).toEqual({ html: 'v4', core: 'v3' });
+  } finally {
+    await context.setOffline(false);
+    await server.close();
+  }
+});
+
+test('an open tab reloads automatically when returning after an asset deployment', async ({ page, context }) => {
+  const server = await startDeployServer();
+  try {
+    await page.goto(server.baseUrl + '/');
+    await waitForServiceWorkerReady(page);
+    // Wait briefly for the initial HEAD baseline check to complete
+    await page.waitForTimeout(200);
+    expect(await readReleases(page)).toEqual({ html: 'v1', core: 'v1' });
+
+    // Deploy new HTML & JS WITHOUT touching sw.js
+    server.setDeployment({ htmlRelease: 'v2', coreRelease: 'v2' });
+
+    // Returning to the already-open tab/PWA triggers an automatic refresh
+    await page.evaluate(() => {
+      window.dispatchEvent(new Event('blur'));
+      window.dispatchEvent(new Event('focus'));
+    });
+
+    await expect.poll(() => readReleases(page), { timeout: 10_000 }).toEqual({ html: 'v2', core: 'v2' });
+
+    // The offline cache is refreshed too, so offline startup still runs v2
+    await context.setOffline(true);
+    await page.reload();
+    await expect(page.locator('#math-prompt')).toBeVisible();
+    expect(await readReleases(page)).toEqual({ html: 'v2', core: 'v2' });
+  } finally {
+    await context.setOffline(false);
+    await server.close();
+  }
+});
+
+test('an open tab activates a new service worker and reloads automatically', async ({ page, context }) => {
+  const server = await startDeployServer();
+  try {
+    await page.goto(server.baseUrl + '/');
+    await waitForServiceWorkerReady(page);
+    await page.waitForTimeout(200);
+    expect(await readReleases(page)).toEqual({ html: 'v1', core: 'v1' });
+
+    // Deploy v2 with a bumped sw.js
+    server.setDeployment({ htmlRelease: 'v2', coreRelease: 'v2', swRelease: 'v2' });
+
+    await page.evaluate(() => {
+      window.dispatchEvent(new Event('blur'));
+      window.dispatchEvent(new Event('focus'));
+    });
+
+    await expect.poll(() => readReleases(page), { timeout: 10_000 }).toEqual({ html: 'v2', core: 'v2' });
+
+    // Old service worker cache is cleaned up after activating v13
+    await expect
+      .poll(async () => page.evaluate(async () => {
+        const keys = await caches.keys();
+        return keys.filter((k) => k.startsWith('times-table-hero-')).length;
+      }), { timeout: 5_000 })
+      .toBe(1);
+  } finally {
+    await server.close();
+  }
 });
