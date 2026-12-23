@@ -33,8 +33,11 @@ const server = http.createServer((req, res) => {
   }
 
   const relative = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
-  const filePath = path.join(ROOT, relative);
-  if (!filePath.startsWith(ROOT)) {
+  // resolve() collapses any '..' segments (incl. ones introduced by decoding
+  // %2e%2e%2f after URL parsing); require the result to stay strictly inside ROOT.
+  // A raw startsWith(ROOT) prefix check could also match sibling directories.
+  const filePath = path.resolve(ROOT, relative);
+  if (filePath !== ROOT && !filePath.startsWith(ROOT + path.sep)) {
     res.writeHead(403);
     res.end('forbidden');
     return;
