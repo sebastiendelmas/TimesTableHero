@@ -1941,6 +1941,7 @@
       let autoAdvanceTimer = null;  // Timeout handle for auto-advancing correct answers
       let timerRafId = null;        // requestAnimationFrame handle for live timer bar
       let audioCtx = null;          // Lazy-initialized Web Audio API context
+      let lastFeedback = null;      // { result, userAnswer } of the last answer, for language re-renders
 
       // Dynamic Answer Controls (only one exists in DOM at a time)
       let answerDisplayEl = null;   // Non-focusable <div> when Phone Keyboard is OFF
@@ -2276,11 +2277,31 @@
       /* =========================================================
          PRACTICE FLOW & TIMER BAR
          ========================================================= */
+
+      /** Refreshes the fact-status badge for the current card (language-aware). */
+      function renderFactStatus() {
+        if (!currentCard) {
+          factStatusBadge.textContent = t('noTables');
+          return;
+        }
+        const fact = getFact(currentCard.a, currentCard.b);
+        if (fact.attempts === 0) {
+          factStatusBadge.textContent = t('newFact');
+        } else if (fact.mastery >= 80) {
+          factStatusBadge.textContent = `${t('masteredFact')} (${fact.mastery}%)`;
+        } else if (fact.mastery >= 40) {
+          factStatusBadge.textContent = `${t('learning')} (${fact.mastery}%)`;
+        } else {
+          factStatusBadge.textContent = `${t('needsPractice')} (${fact.mastery}%)`;
+        }
+      }
+
       function startNextCard() {
         clearTimeout(autoAdvanceTimer);
         cancelAnimationFrame(timerRafId);
         awaitingNext = false;
         isPausedFeedback = false;
+        lastFeedback = null;
 
         updateRoundProgress();
 
@@ -2306,19 +2327,9 @@
 
         lastCardKey = currentCard.key;
         submitBtn.disabled = false;
-        const fact = getFact(currentCard.a, currentCard.b);
 
         mathPrompt.innerHTML = `${currentCard.a} <span class="op">×</span> ${currentCard.b} <span class="op">=</span> ?`;
-
-        if (fact.attempts === 0) {
-          factStatusBadge.textContent = t('newFact');
-        } else if (fact.mastery >= 80) {
-          factStatusBadge.textContent = `${t('masteredFact')} (${fact.mastery}%)`;
-        } else if (fact.mastery >= 40) {
-          factStatusBadge.textContent = `${t('learning')} (${fact.mastery}%)`;
-        } else {
-          factStatusBadge.textContent = `${t('needsPractice')} (${fact.mastery}%)`;
-        }
+        renderFactStatus();
 
         if (answerInputEl) {
           answerInputEl.classList.remove('paused');
@@ -2372,6 +2383,46 @@
         timerRafId = requestAnimationFrame(tick);
       }
 
+      /**
+       * Paints the answer feedback banner. Kept separate from handleSubmit so
+       * the banner can be re-rendered in a new language without re-answering.
+       */
+      function renderAnswerFeedback(result, userAnswer) {
+        const correctAnswer = result.correctAnswer;
+
+        if (result.kind === 'fast') {
+          feedbackBanner.className = 'feedback-banner fast';
+          feedbackBanner.innerHTML = `
+            <div>${t('fastAnswer')}</div>
+            <div class="feedback-sub">${currentCard.a} × ${currentCard.b} = ${correctAnswer} • ${result.elapsedSec.toFixed(1)}s</div>
+          `;
+        } else if (result.kind === 'slow') {
+          feedbackBanner.className = 'feedback-banner slow';
+          feedbackBanner.innerHTML = `
+            <div>${t('slowAnswer')} ⏱️ ${result.score}%</div>
+            <div class="feedback-sub">${t('slowAnswerHelp', { time: result.elapsedSec.toFixed(1), target: state.settings.targetTime })}</div>
+          `;
+        } else {
+          // Low-stakes strategy hint + skip count to build understanding
+          const hint = getStrategyHint(currentCard.a, currentCard.b);
+          const hintHtml = state.settings.showHints
+            ? `
+            <div class="feedback-hint">💡 ${t(hint.key, hint.vars)}</div>
+            <div class="feedback-skip">${t('hintSkip', {
+              n: Math.min(currentCard.a, currentCard.b),
+              skip: getSkipCount(currentCard.a, currentCard.b)
+            })}</div>`
+            : '';
+
+          feedbackBanner.className = 'feedback-banner wrong';
+          feedbackBanner.innerHTML = `
+            <div>${t('wrongAnswer')} ${currentCard.a} × ${currentCard.b} = ${correctAnswer}</div>
+            <div class="feedback-sub">${t('wrongHelp', { answer: userAnswer })}</div>
+            ${hintHtml}
+          `;
+        }
+      }
+
       function handleSubmit(e) {
         if (e) e.preventDefault();
 
@@ -2395,7 +2446,6 @@
         cancelAnimationFrame(timerRafId);
         // Scoring, mastery and round bookkeeping live in tth-core.js (unit-tested)
         const result = core.recordAnswer(state, currentCard, userAnswer, performance.now() - cardStartTime, state.settings);
-        const correctAnswer = result.correctAnswer;
 
         if (answerInputEl) {
           answerInputEl.classList.add('paused');
@@ -2404,44 +2454,19 @@
         if (result.kind === 'fast') {
           isPausedFeedback = true;
           playSound('fast');
-          feedbackBanner.className = 'feedback-banner fast';
-          feedbackBanner.innerHTML = `
-            <div>${t('fastAnswer')}</div>
-            <div class="feedback-sub">${currentCard.a} × ${currentCard.b} = ${correctAnswer} • ${result.elapsedSec.toFixed(1)}s</div>
-          `;
           autoAdvanceTimer = setTimeout(startNextCard, 950);
         } else if (result.kind === 'slow') {
           isPausedFeedback = true;
           playSound('slow');
-          feedbackBanner.className = 'feedback-banner slow';
-          feedbackBanner.innerHTML = `
-            <div>${t('slowAnswer')} ⏱️ ${result.score}%</div>
-            <div class="feedback-sub">${t('slowAnswerHelp', { time: result.elapsedSec.toFixed(1), target: state.settings.targetTime })}</div>
-          `;
           autoAdvanceTimer = setTimeout(startNextCard, 1550);
         } else {
           playSound('wrong');
           awaitingNext = true;
           setSubmitButtonsState(true);
-
-          // Low-stakes strategy hint + skip count to build understanding
-          const hint = getStrategyHint(currentCard.a, currentCard.b);
-          const hintHtml = state.settings.showHints
-            ? `
-            <div class="feedback-hint">💡 ${t(hint.key, hint.vars)}</div>
-            <div class="feedback-skip">${t('hintSkip', {
-              n: Math.min(currentCard.a, currentCard.b),
-              skip: getSkipCount(currentCard.a, currentCard.b)
-            })}</div>`
-            : '';
-
-          feedbackBanner.className = 'feedback-banner wrong';
-          feedbackBanner.innerHTML = `
-            <div>${t('wrongAnswer')} ${currentCard.a} × ${currentCard.b} = ${correctAnswer}</div>
-            <div class="feedback-sub">${t('wrongHelp', { answer: userAnswer })}</div>
-            ${hintHtml}
-          `;
         }
+
+        lastFeedback = { result, userAnswer };
+        renderAnswerFeedback(result, userAnswer);
 
         updateAnswerDisplayUI();
         updateRoundProgress();
@@ -2854,11 +2879,28 @@
           } else if (targetView === 'practice') {
             if (!currentCard || !state.settings.selectedTables.includes(currentCard.a)) {
               startNextCard();
-            } else if (state.settings.allowPhoneKeyboard) {
-              focusPhoneInput();
+            } else {
+              // The response clock only runs while the card is on screen:
+              // returning to Practice restarts it from zero
+              cardStartTime = performance.now();
+              updateTimerBar();
+              if (state.settings.allowPhoneKeyboard) {
+                focusPhoneInput();
+              }
             }
           }
         });
+      });
+
+      // Pause the response clock while the tab is hidden so idle time never
+      // counts as answer latency (the timer bar restarts cleanly on return)
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible'
+          && currentCard && !awaitingNext && !isPausedFeedback
+          && views.practice.classList.contains('active')) {
+          cardStartTime = performance.now();
+          updateTimerBar();
+        }
       });
 
       // One-Tap Phone Keyboard Pill in Practice Header
@@ -3104,10 +3146,27 @@
         applyTranslations();
         updateInputModeLabels();
         updateHUD();
+        // Re-render only the language-dependent pieces of the active screen.
+        // Never call startNextCard() here: re-dealing clears the typed answer
+        // and resets the response timer mid-question.
+        updateRoundProgress();
         if (currentCard) {
-          startNextCard();
+          renderFactStatus();
+          setSubmitButtonsState(awaitingNext);
+          if (lastFeedback && (isPausedFeedback || awaitingNext)) {
+            renderAnswerFeedback(lastFeedback.result, lastFeedback.userAnswer);
+          } else if (feedbackBanner.classList.contains('empty')) {
+            feedbackBanner.textContent = state.settings.showNumpad
+              ? t('feedbackPromptNumpad')
+              : (state.settings.allowPhoneKeyboard ? t('feedbackKeyboard') : t('feedbackDesktop'));
+          }
+        } else if (practiceCard.classList.contains('hidden')) {
+          renderRoundSummary(); // the end-of-round screen is showing
         } else {
-          startNextCard();
+          mathPrompt.innerHTML = t('selectSetup');
+          renderFactStatus(); // no tables selected → "no tables" badge
+          feedbackBanner.className = 'feedback-banner empty';
+          feedbackBanner.textContent = t('openSetup');
         }
       });
 

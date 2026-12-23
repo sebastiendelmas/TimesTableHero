@@ -173,6 +173,7 @@
 
         if (parsed.round && typeof parsed.round === 'object') {
           const r = parsed.round;
+          const PRAISE_KEYS = ['praiseFirst', 'praiseUp', 'praiseSame', 'praiseDown'];
           const toFact = (m) => (m && Number.isInteger(m.a) && Number.isInteger(m.b)
             && m.a >= 1 && m.a <= 12 && m.b >= 1 && m.b <= 12
             ? { a: m.a, b: m.b }
@@ -193,11 +194,14 @@
           if (Array.isArray(r.corrected)) {
             base.round.corrected = r.corrected.map(toFact).filter(Boolean);
           }
-          if (r.praise && typeof r.praise === 'object' && typeof r.praise.key === 'string') {
-            base.round.praise = {
-              key: r.praise.key,
-              vars: (r.praise.vars && typeof r.praise.vars === 'object') ? r.praise.vars : {}
-            };
+          if (r.praise && typeof r.praise === 'object' && PRAISE_KEYS.indexOf(r.praise.key) >= 0) {
+            const praiseVars = {};
+            if (r.praise.vars && typeof r.praise.vars === 'object') {
+              for (const name of Object.keys(r.praise.vars)) {
+                praiseVars[name] = Number(r.praise.vars[name]) || 0;
+              }
+            }
+            base.round.praise = { key: r.praise.key, vars: praiseVars };
           }
           if (typeof r.done === 'boolean') base.round.done = r.done;
         }
@@ -371,6 +375,11 @@
    * `rng` is injected so tests can control randomness.
    */
   function pickNextCard(state, lastCardKey, rng = Math.random) {
+    // No tables selected → no card at all (the UI shows its empty state),
+    // even when warm-up or re-ask queues still hold commitments
+    const pool = getActivePool(state);
+    if (pool.length === 0) return null;
+
     // Retry round: serve only the queued missed facts
     if (state.round.queue && state.round.queue.length > 0) {
       return pickFromRetryQueue(state, lastCardKey, rng);
@@ -405,8 +414,6 @@
       return { a: reviewItem.a, b: reviewItem.b, key: getFactKey(reviewItem.a, reviewItem.b) };
     }
 
-    const pool = getActivePool(state);
-    if (pool.length === 0) return null;
     if (pool.length === 1) return pool[0];
 
     const candidates = pool.filter(item => item.key !== lastCardKey);
