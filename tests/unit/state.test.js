@@ -145,3 +145,40 @@ test('normalizeDigits converts Arabic-Indic and Devanagari digits', () => {
   assert.equal(core.normalizeDigits('४२'), '42');  // Devanagari
   assert.equal(core.normalizeDigits('٧x٨'), '7x8'); // mixed text is kept, digits are mapped
 });
+
+test('loadState rejects prototype-pollution and invalid fact keys', () => {
+  const raw = '{"facts":{"__proto__":{"mastery":99},"constructor":{"mastery":99},"bad_key":{"mastery":50},"0_5":{"mastery":50},"13_1":{"mastery":50},"7_8":{"mastery":75,"weight":500,"attempts":-3,"avgTimeMs":-10,"lastSeenStep":-5,"interval":-2,"dueStep":-1}}}';
+  const s = core.loadState(fakeStorage(raw), 'en');
+
+  assert.deepEqual(Object.keys(s.facts), ['7_8']);
+  assert.equal(({}).mastery, undefined);
+  assert.equal(s.facts['7_8'].mastery, 75);
+  assert.equal(s.facts['7_8'].weight, 100);
+  assert.equal(s.facts['7_8'].attempts, 0);
+  assert.equal(s.facts['7_8'].avgTimeMs, 0);
+  assert.equal(s.facts['7_8'].lastSeenStep, -1);
+  assert.equal(s.facts['7_8'].interval, 0);
+  assert.equal(s.facts['7_8'].dueStep, 0);
+});
+
+test('loadState deduplicates selectedTables and clamps non-finite numbers', () => {
+  const raw = JSON.stringify({
+    stepCount: -10,
+    settings: { selectedTables: [2, 2, 5, 5, 9], analyticsEnabled: false },
+    session: { streak: -4, answered: -1, totalScore: -20, totalTime: -5 },
+    round: {
+      total: 10,
+      answered: 5,
+      correct: 4,
+      totalScore: 300,
+      praise: { key: 'praiseUp', vars: { accuracy: 80, prevAccuracy: 60, extra: 999 } }
+    }
+  });
+  const s = core.loadState(fakeStorage(raw), 'en');
+
+  assert.equal(s.stepCount, 0);
+  assert.deepEqual(s.settings.selectedTables, [2, 5, 9]);
+  assert.equal(s.settings.analyticsEnabled, false);
+  assert.deepEqual(s.session, { streak: 0, answered: 0, totalScore: 0, totalTime: 0 });
+  assert.deepEqual(s.round.praise.vars, { accuracy: 80, prevAccuracy: 60 });
+});

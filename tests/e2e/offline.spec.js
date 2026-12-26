@@ -8,16 +8,18 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
   '.webmanifest': 'application/manifest+json; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.png': 'image/png',
-  '.svg': 'image/svg+xml'
+  '.svg': 'image/svg+xml',
+  '.txt': 'text/plain; charset=utf-8'
 };
 
 /**
@@ -75,14 +77,20 @@ async function startDeployServer() {
     if (pathname === '/sw.js') {
       let sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
       const suffix = state.swRelease === 'v1' ? '12' : '13';
-      sw = sw.replace(/(CACHE_PREFIX}.)v\d+/, `$1v${suffix}`);
+      const replaced = sw.replace(/(\$\{CACHE_PREFIX\})v\d+/, `$1v${suffix}`);
+      if (replaced === sw) {
+        res.writeHead(500);
+        res.end('failed to rewrite CACHE_NAME in sw.js');
+        return;
+      }
+      sw = replaced;
       sendWithCaching(sw, TYPES['.js'], `sw-${state.swRelease}`);
       return;
     }
 
     const relative = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
-    const filePath = path.join(ROOT, relative);
-    if (!filePath.startsWith(ROOT) || !fs.existsSync(filePath)) {
+    const filePath = path.resolve(ROOT, relative);
+    if ((filePath !== ROOT && !filePath.startsWith(ROOT + path.sep)) || !fs.existsSync(filePath)) {
       res.writeHead(404);
       res.end('not found');
       return;
@@ -125,7 +133,7 @@ async function readReleases(page) {
   }));
 }
 
-test('the app starts from cache when offline', async ({ page, context }) => {
+test('the app and privacy policy start from cache when offline', async ({ page, context }) => {
   await page.goto('/');
 
   // Wait until the service worker has installed and cached the app shell
@@ -142,12 +150,23 @@ test('the app starts from cache when offline', async ({ page, context }) => {
     }), { timeout: 15_000 })
     .toBe(true);
 
-  // Cut the network and reload: the cached shell must still start the app
-  await context.setOffline(true);
-  await page.reload();
-  await expect(page.locator('#math-prompt')).toBeVisible();
-  await expect(page.locator('#round-progress-text')).toContainText('Question');
-  await context.setOffline(false);
+  // Cut the network: the cached shell and privacy page must remain usable
+  try {
+    await context.setOffline(true);
+    await page.reload();
+    await expect(page.locator('#math-prompt')).toBeVisible();
+    await expect(page.locator('#round-progress-text')).toContainText('Question');
+
+    await page.locator('.app-footer a[href="./privacy.html"]').click();
+    await expect(page).toHaveURL(/\/privacy\.html$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Privacy Policy' })).toBeVisible();
+
+    await page.locator('.back').click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator('#math-prompt')).toBeVisible();
+  } finally {
+    await context.setOffline(false);
+  }
 });
 
 test('new deployments replace stale max-age=600 HTTP caches on navigation and reload', async ({ page, context }) => {
@@ -216,7 +235,79 @@ test('an open tab reloads automatically when returning after an asset deployment
   }
 });
 
-test('an open tab activates a new service worker and reloads automatically', async ({ page, context }) => {
+test('an open tab activates a new service worker and reloads automatically', async ({ page }) => {
+  const server = await startDeployServer();
+  try {
+    await page.goto(server.baseUrl + '/');
+    await waitForServiceWorkerReady(page);
+    await page.waitForTimeout(200);
+    expect(await readReleases(page)).toEqual({ html: 'v1', core: 'v1' });
+    await expect
+      .poll(async () => page.evaluate(async () => (await caches.keys()).filter((k) => k.startsWith('times-table-hero-'))))
+      .toEqual([expect.stringMatching(/-v12$/)]);
+
+    // Deploy ONLY a bumped sw.js so reload must happen via controllerchange, not asset fingerprint
+    const reloaded = page.waitForEvent('load');
+    server.setDeployment({ swRelease: 'v2' });
+
+    await page.evaluate(() => {
+      window.dispatchEvent(new Event('blur'));
+      window.dispatchEvent(new Event('focus'));
+    });
+
+    await reloaded;
+
+    // Old v12 cache is replaced by v13 after activating the new service worker
+    await expect
+      .poll(async () => page.evaluate(async () => {
+        const keys = await caches.keys();
+        return keys.filter((k) => k.startsWith('times-table-hero-'));
+      }), { timeout: 10_000 })
+      .toEqual([expect.stringMatching(/-v13$/)]);
+  } finally {
+    await server.close();
+  }
+});
+
+test('a service worker update defers reload while mid-answer and reloads automatically when idle', async ({ page }) => {
+  const server = await startDeployServer();
+  try {
+    await page.goto(server.baseUrl + '/');
+    await waitForServiceWorkerReady(page);
+    await page.waitForTimeout(200);
+    await expect
+      .poll(async () => page.evaluate(async () => (await caches.keys()).filter((k) => k.startsWith('times-table-hero-'))))
+      .toEqual([expect.stringMatching(/-v12$/)]);
+
+    // Learner starts typing an answer
+    await page.keyboard.type('4');
+    await expect(page.locator('#answerDisplay')).toContainText('4');
+
+    // Deploy a new service worker ONLY (triggers controllerchange with null token)
+    server.setDeployment({ swRelease: 'v2' });
+    await page.evaluate(() => {
+      window.dispatchEvent(new Event('blur'));
+      window.dispatchEvent(new Event('focus'));
+    });
+
+    // Update banner appears while keeping the partial answer intact
+    await expect(page.locator('#update-banner')).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator('#answerDisplay')).toContainText('4');
+
+    // Clearing the answer emits tth:idle, which triggers the deferred controllerchange reload automatically
+    const reloaded = page.waitForEvent('load');
+    await page.keyboard.press('Backspace');
+    await reloaded;
+    await expect(page.locator('#update-banner')).toBeHidden({ timeout: 10_000 });
+    await expect
+      .poll(async () => page.evaluate(async () => (await caches.keys()).filter((k) => k.startsWith('times-table-hero-'))), { timeout: 10_000 })
+      .toEqual([expect.stringMatching(/-v13$/)]);
+  } finally {
+    await server.close();
+  }
+});
+
+test('an open tab defers reload while a learner has typed a partial answer', async ({ page }) => {
   const server = await startDeployServer();
   try {
     await page.goto(server.baseUrl + '/');
@@ -224,23 +315,26 @@ test('an open tab activates a new service worker and reloads automatically', asy
     await page.waitForTimeout(200);
     expect(await readReleases(page)).toEqual({ html: 'v1', core: 'v1' });
 
-    // Deploy v2 with a bumped sw.js
-    server.setDeployment({ htmlRelease: 'v2', coreRelease: 'v2', swRelease: 'v2' });
+    // Learner starts typing an answer
+    await page.keyboard.type('4');
+    await expect(page.locator('#answerDisplay')).toContainText('4');
+
+    // Deploy new HTML & JS WITHOUT touching sw.js
+    server.setDeployment({ htmlRelease: 'v2', coreRelease: 'v2' });
 
     await page.evaluate(() => {
       window.dispatchEvent(new Event('blur'));
       window.dispatchEvent(new Event('focus'));
     });
 
-    await expect.poll(() => readReleases(page), { timeout: 10_000 }).toEqual({ html: 'v2', core: 'v2' });
+    // Should show update banner instead of abruptly wiping the typed answer
+    await expect(page.locator('#update-banner')).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator('#answerDisplay')).toContainText('4');
+    expect(await readReleases(page)).toEqual({ html: 'v1', core: 'v1' });
 
-    // Old service worker cache is cleaned up after activating v13
-    await expect
-      .poll(async () => page.evaluate(async () => {
-        const keys = await caches.keys();
-        return keys.filter((k) => k.startsWith('times-table-hero-')).length;
-      }), { timeout: 5_000 })
-      .toBe(1);
+    // Clicking Refresh applies the update
+    await page.locator('#btn-refresh-app').click();
+    await expect.poll(() => readReleases(page), { timeout: 10_000 }).toEqual({ html: 'v2', core: 'v2' });
   } finally {
     await server.close();
   }

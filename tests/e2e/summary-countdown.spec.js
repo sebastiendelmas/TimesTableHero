@@ -4,7 +4,7 @@
  */
 'use strict';
 
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 async function seedOneQuestionRound(page) {
   await page.evaluate(() => {
@@ -16,8 +16,9 @@ async function seedOneQuestionRound(page) {
     };
     delete state.reviewQueue;
     localStorage.setItem('times_table_hero_v1', JSON.stringify(state));
-    location.reload();
   });
+  await page.reload();
+  await expect(page.locator('#round-progress-text')).toContainText('Last question');
   await expect(page.locator('#math-prompt')).toBeVisible();
 }
 
@@ -127,8 +128,9 @@ test('after a practice set the app celebrates "I am done for this time"', async 
     };
     delete state.reviewQueue;
     localStorage.setItem('times_table_hero_v1', JSON.stringify(state));
-    location.reload();
   });
+  await page.reload();
+  await expect(page.locator('#round-progress-text')).toContainText('Last question');
   await expect(page.locator('#math-prompt')).toBeVisible();
 
   await finishRoundCorrectly(page);
@@ -156,8 +158,9 @@ test('the done moment keeps appearing after opting in', async ({ page }) => {
     };
     delete state.reviewQueue;
     localStorage.setItem('times_table_hero_v1', JSON.stringify(state));
-    location.reload();
   });
+  await page.reload();
+  await expect(page.locator('#round-progress-text')).toContainText('Last question');
   await expect(page.locator('#math-prompt')).toBeVisible();
   await finishRoundCorrectly(page);
   await expect(page.locator('#summary-done')).toBeVisible();
@@ -195,9 +198,9 @@ test('after a long break the done moment re-arms within one set', async ({ page 
       round: { total: 1, answered: 0, correct: 0, totalScore: 0, missed: [], corrected: [], queue: null, warmup: [], praise: null, done: false },
       lastRound: { accuracy: 50, score: 50 }
     }));
-    location.reload();
   });
-  await page.waitForTimeout(600);
+  await page.reload();
+  await expect(page.locator('#round-progress-text')).toContainText('Last question');
   await finishRoundCorrectly(page);
   await expect(page.locator('#summary-done')).toBeVisible();
   await page.locator('#btn-new-round').click(); // "Keep practicing"

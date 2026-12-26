@@ -6,7 +6,7 @@
  */
 'use strict';
 
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 const PROMPT = /(\d+)\s*×\s*(\d+)/;
 
@@ -19,14 +19,6 @@ async function promptMath(page) {
   const m = text.match(PROMPT);
   expect(m, `expected a multiplication prompt, got "${text}"`).toBeTruthy();
   return { a: Number(m[1]), b: Number(m[2]), text };
-}
-
-/** Answers the current question by typing on the physical-keyboard path. */
-async function answerCurrent(page, value) {
-  const before = await promptText(page);
-  await page.keyboard.type(String(value));
-  await page.keyboard.press('Enter');
-  return before;
 }
 
 /** Answers the current question correctly and waits for the next card. */
@@ -61,7 +53,7 @@ async function advanceAfterWrong(page) {
 }
 
 /** Seeds a short round and plays it out; returns each question that appeared. */
-async function playRound(page, { correct = true, missesAt = [] } = {}) {
+async function playRound(page, { missesAt = [] } = {}) {
   const asked = [];
   for (let i = 0; ; i++) {
     if (await page.locator('#round-summary').isVisible()) break;
@@ -70,8 +62,6 @@ async function playRound(page, { correct = true, missesAt = [] } = {}) {
     if (missesAt.includes(i)) {
       await answerWrong(page);
       await advanceAfterWrong(page);
-    } else if (correct) {
-      await answerCorrectly(page);
     } else {
       await answerCorrectly(page);
     }
@@ -193,8 +183,8 @@ test('warm-up opens the round and the closing question is a known fact', async (
     delete state.round;
     delete state.reviewQueue;
     localStorage.setItem('times_table_hero_v1', JSON.stringify(state));
-    location.reload();
   });
+  await page.reload();
   await expect(page.locator('#math-prompt')).toBeVisible();
 
   // Warm-up: the known facts come first for a confident start

@@ -164,3 +164,24 @@ test('the done moment stays armed for the rest of the sitting', () => {
     assert.equal(core.isPracticeDone(s), i >= 2); // armed from the set length onward
   }
 });
+
+test('shrinking then growing a round does not double-count the sitting', () => {
+  const s = core.createDefaultState('en');
+  s.settings.roundLength = 15;
+  core.startRound(s);
+
+  // Answer 10 questions, shrink roundLength to 10 -> counted once
+  for (let i = 0; i < 10; i++) {
+    const card = core.pickNextCard(s, null, () => 0.5);
+    core.recordAnswer(s, card, card.a * card.b, 400, settings(), 1_700_000_000_000);
+  }
+  s.round.total = 10;
+  assert.equal(core.countCompletedRound(s, 1_700_000_000_000), true);
+  assert.equal(s.practice.rounds, 1);
+  assert.equal(s.round.counted, true);
+
+  // Grow roundLength back to 15 and finish the remaining 5 questions -> still counted only once
+  s.round.total = 15;
+  playRound(s, () => 0.5, 1_700_000_000_000);
+  assert.equal(s.practice.rounds, 1);
+});
