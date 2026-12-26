@@ -4,7 +4,7 @@
  */
 'use strict';
 
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 async function seedOneQuestionRound(page) {
   await page.evaluate(() => {

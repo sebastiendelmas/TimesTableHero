@@ -1336,6 +1336,25 @@
         min-width: 140px;
       }
     }
+
+    /* =========================================================
+       SITE FOOTER (privacy link)
+       ========================================================= */
+    .app-footer {
+      margin-top: 4px;
+      padding: 10px 0 4px;
+      text-align: center;
+      font-size: 0.85rem;
+    }
+    .app-footer a {
+      color: var(--text-muted);
+      text-decoration: none;
+    }
+    .app-footer a:hover,
+    .app-footer a:focus-visible {
+      color: var(--primary);
+      text-decoration: underline;
+    }
   </style>
 </head>
 <body>
@@ -1702,6 +1721,11 @@
         </div>
       </div>
     </section>
+
+    <!-- SITE FOOTER -->
+    <footer class="app-footer">
+      <a href="./privacy.html" data-i18n="privacyPolicy">Privacy Policy</a>
+    </footer>
   </div>
 
   <!-- RESET CONFIRMATION MODAL -->
@@ -1832,6 +1856,27 @@
         es: { noSelectionText:'—' }
       };
       for (const [locale, translations] of Object.entries(extraTranslations)) {
+        if (LOCALES[locale]) Object.assign(LOCALES[locale], translations);
+      }
+
+      // Site footer strings (merged the same way as the blocks above)
+      const footerTranslations = {
+        en: { privacyPolicy:'Privacy Policy' },
+        fr: { privacyPolicy:'Politique de confidentialité' },
+        de: { privacyPolicy:'Datenschutzerklärung' },
+        es: { privacyPolicy:'Política de privacidad' },
+        zh: { privacyPolicy:'隐私政策' },
+        hi: { privacyPolicy:'गोपनीयता नीति' },
+        ar: { privacyPolicy:'سياسة الخصوصية' },
+        pt: { privacyPolicy:'Política de Privacidade' },
+        ru: { privacyPolicy:'Политика конфиденциальности' },
+        ja: { privacyPolicy:'プライバシーポリシー' },
+        ko: { privacyPolicy:'개인정보 처리방침' },
+        it: { privacyPolicy:'Informativa sulla privacy' },
+        tr: { privacyPolicy:'Gizlilik Politikası' },
+        nl: { privacyPolicy:'Privacybeleid' }
+      };
+      for (const [locale, translations] of Object.entries(footerTranslations)) {
         if (LOCALES[locale]) Object.assign(LOCALES[locale], translations);
       }
 
@@ -3353,5 +3398,46 @@
       }, 5 * 60 * 1000);
     })();
   </script>
+  <!-- Cloudflare Web Analytics (production only; deferred until after app and service-worker startup; DNT/GPC/offline respected) -->
+  <script>
+    (() => {
+      const productionHosts = ['multiplications.pro', 'www.multiplications.pro'];
+      if (!productionHosts.includes(window.location.hostname)) return;
+
+      let optedOut = navigator.onLine === false;
+      try {
+        const dntValues = [navigator.doNotTrack, window.doNotTrack, navigator.msDoNotTrack];
+        const dntEnabled = dntValues.some(v => v === '1' || (typeof v === 'string' && v.toLowerCase() === 'yes'));
+        const gpcEnabled = navigator.globalPrivacyControl === true || navigator.globalPrivacyControl === '1';
+        optedOut = optedOut || dntEnabled || gpcEnabled;
+      } catch (_) {
+        optedOut = true;
+      }
+      if (optedOut) return;
+
+      const appendBeacon = () => {
+        const script = document.createElement('script');
+        script.async = true;
+        script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+        script.setAttribute('data-cf-beacon', '{"token": "1e6a2398321b404696a5cbbe3b816a96"}');
+        document.body.appendChild(script);
+      };
+
+      const scheduleBeacon = () => {
+        if (typeof window.requestIdleCallback === 'function') {
+          window.requestIdleCallback(appendBeacon, { timeout: 2000 });
+        } else {
+          window.setTimeout(appendBeacon, 0);
+        }
+      };
+
+      if (document.readyState === 'complete') {
+        window.setTimeout(scheduleBeacon, 0);
+      } else {
+        window.addEventListener('load', () => window.setTimeout(scheduleBeacon, 0), { once: true });
+      }
+    })();
+  </script>
+  <!-- End Cloudflare Web Analytics -->
 </body>
 </html>

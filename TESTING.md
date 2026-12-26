@@ -6,7 +6,7 @@ external services:
 | Layer | What it covers | Runner |
 | --- | --- | --- |
 | `tests/unit/` | Pure game logic: fact selection & spaced-repetition scheduling, answer scoring and mastery updates, persistence/state migration, fixed-length round progress and summary maths, strategy hints | Node's built-in test runner |
-| `tests/e2e/` | Learner journeys in a real browser: a complete practice round (progress → feedback → summary → retry-missed → new round), the end-of-round countdown and the lighter review-round ending, hint behaviour and its setting, round persistence across reloads, warm-up/closing cards, offline startup via the service worker | Playwright (Chromium) |
+| `tests/e2e/` | Learner journeys in a real browser: a complete practice round (progress → feedback → summary → retry-missed → new round), the end-of-round countdown and the lighter review-round ending, hint behaviour and its setting, round persistence across reloads, warm-up/closing cards, offline startup via the service worker including the privacy policy page, production-only analytics loading and DNT/GPC opt-out | Playwright (Chromium) |
 
 The app's game logic lives in `tth-core.js`, which is loaded both by
 `index.html` and by the unit tests — so the code under test is exactly the
@@ -26,6 +26,10 @@ npm run serve            # optional: serve the app on http://127.0.0.1:4173
 
 The browser tests start their own static server (`tests/e2e/static-server.js`)
 automatically via `playwright.config.js`, so no manual server is needed.
+Every browser context uses `tests/e2e/fixtures.js`, which aborts requests to
+both Cloudflare domains. Production-host analytics tests route
+`https://multiplications.pro` to the local static server, so the suite makes
+no real production or analytics network requests.
 
 ## Determinism
 

@@ -8,7 +8,7 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const TYPES = {
@@ -125,7 +125,7 @@ async function readReleases(page) {
   }));
 }
 
-test('the app starts from cache when offline', async ({ page, context }) => {
+test('the app and privacy policy start from cache when offline', async ({ page, context }) => {
   await page.goto('/');
 
   // Wait until the service worker has installed and cached the app shell
@@ -142,12 +142,23 @@ test('the app starts from cache when offline', async ({ page, context }) => {
     }), { timeout: 15_000 })
     .toBe(true);
 
-  // Cut the network and reload: the cached shell must still start the app
-  await context.setOffline(true);
-  await page.reload();
-  await expect(page.locator('#math-prompt')).toBeVisible();
-  await expect(page.locator('#round-progress-text')).toContainText('Question');
-  await context.setOffline(false);
+  // Cut the network: the cached shell and privacy page must remain usable
+  try {
+    await context.setOffline(true);
+    await page.reload();
+    await expect(page.locator('#math-prompt')).toBeVisible();
+    await expect(page.locator('#round-progress-text')).toContainText('Question');
+
+    await page.locator('.app-footer a[href="./privacy.html"]').click();
+    await expect(page).toHaveURL(/\/privacy\.html$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Privacy Policy' })).toBeVisible();
+
+    await page.locator('.back').click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator('#math-prompt')).toBeVisible();
+  } finally {
+    await context.setOffline(false);
+  }
 });
 
 test('new deployments replace stale max-age=600 HTTP caches on navigation and reload', async ({ page, context }) => {

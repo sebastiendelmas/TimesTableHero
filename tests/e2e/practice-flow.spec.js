@@ -6,7 +6,7 @@
  */
 'use strict';
 
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
 const PROMPT = /(\d+)\s*×\s*(\d+)/;
 
