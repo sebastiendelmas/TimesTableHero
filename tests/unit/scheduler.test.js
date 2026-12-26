@@ -254,3 +254,18 @@ test('picking returns null when no tables are selected', () => {
   s.settings.selectedTables = [];
   assert.equal(core.pickNextCard(s, null, seededRng(47)), null);
 });
+
+test('deselecting a table mid-round drops its warm-up entries', () => {
+  const s = core.createDefaultState('en');
+  s.settings.selectedTables = [2, 3, 7];
+  core.startRound(s);
+  s.round.warmup = [{ a: 2, b: 1 }, { a: 7, b: 2 }];
+
+  // Learner deselects table 2 mid-round
+  s.settings.selectedTables = [3, 7];
+  core.pruneWarmup(s);
+  const card = core.pickNextCard(s, null, seededRng(53));
+  assert.equal(card.a, 7);
+  assert.equal(card.b, 2);
+  assert.ok(s.round.warmup.every(item => item.a !== 2));
+});

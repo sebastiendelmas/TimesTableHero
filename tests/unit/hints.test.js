@@ -9,6 +9,7 @@ const core = require('../../tth-core.js');
 
 test('each fact family gets its matching strategy', () => {
   const cases = [
+    [[1, 1], 'hint1'], [[1, 7], 'hint1'], [[9, 1], 'hint1'],
     [[4, 9], 'hint9'], [[9, 4], 'hint9'], [[9, 9], 'hint9'],
     [[5, 8], 'hint5'], [[8, 5], 'hint5'],
     [[2, 6], 'hint2'], [[6, 2], 'hint2'],

@@ -25,6 +25,17 @@
   const SESSIONS_PER_SITTING = 3;
   // The done state resets when the last visit was longer ago than this (spacing beats cramming)
   const PRACTICE_RESET_MS = 8 * 60 * 60 * 1000;
+  // Valid fact keys in "a_b" format (1..12) to block prototype pollution and junk entries
+  const FACT_KEY_RE = /^(?:[1-9]|1[0-2])_(?:[1-9]|1[0-2])$/;
+
+  function finiteNonNeg(value, fallback = 0) {
+    return (typeof value === 'number' && Number.isFinite(value) && value >= 0) ? value : fallback;
+  }
+
+  function toFiniteNonNeg(value, fallback = 0) {
+    const n = Number(value);
+    return (Number.isFinite(n) && n >= 0) ? n : fallback;
+  }
 
   /* =========================================================
      STATE: DEFAULTS, MIGRATION & PERSISTENCE
@@ -51,7 +62,8 @@
         showNumpad: true,
         showTimerBar: true,
         soundEnabled: true,
-        heatmapSelectedOnly: false
+        heatmapSelectedOnly: false,
+        analyticsEnabled: true
       },
       facts: {}, // "a_b" -> { mastery, weight, attempts, fastHits, slowHits, misses, totalTime, avgTimeMs, lastSeenStep, interval, dueStep }
       session: {
@@ -71,7 +83,8 @@
         queue: null,     // [{ a, b }] retry queue (null = normal adaptive pick)
         warmup: [],      // [{ a, b }] known/easy facts opening the round
         praise: null,    // { key, vars } encouragement for the summary vs. last round
-        done: false      // this round's summary shows the "you're done for this time" banner
+        done: false,     // this round's summary shows the "you're done for this time" banner
+        counted: false   // prevents double-counting when round length shrinks then grows
       },
       // Daily practice set: after a few rounds the app celebrates "I'm done"
       practice: {
@@ -98,7 +111,7 @@
       const parsed = JSON.parse(raw);
 
       if (parsed && typeof parsed === 'object') {
-        base.stepCount = typeof parsed.stepCount === 'number' ? parsed.stepCount : 0;
+        base.stepCount = Math.max(0, Math.round(finiteNonNeg(parsed.stepCount, 0)));
 
         if (parsed.settings && typeof parsed.settings === 'object') {
           const s = parsed.settings;
@@ -106,14 +119,16 @@
             base.settings.locale = s.locale;
           }
           if (Array.isArray(s.selectedTables)) {
-            base.settings.selectedTables = s.selectedTables
-              .map(Number)
-              .filter(n => Number.isInteger(n) && n >= 1 && n <= 12);
+            base.settings.selectedTables = [...new Set(
+              s.selectedTables
+                .map(Number)
+                .filter(n => Number.isInteger(n) && n >= 1 && n <= 12)
+            )];
           }
-          if (typeof s.targetTime === 'number') {
+          if (typeof s.targetTime === 'number' && Number.isFinite(s.targetTime)) {
             base.settings.targetTime = Math.min(15, Math.max(2, Math.round(s.targetTime)));
           }
-          if (typeof s.minSlowScore === 'number') {
+          if (typeof s.minSlowScore === 'number' && Number.isFinite(s.minSlowScore)) {
             base.settings.minSlowScore = Math.min(95, Math.max(10, Math.round(s.minSlowScore)));
           }
           if ([10, 15, 20, 30].includes(Number(s.roundLength))) {
@@ -127,6 +142,7 @@
           if (typeof s.showTimerBar === 'boolean') base.settings.showTimerBar = s.showTimerBar;
           if (typeof s.soundEnabled === 'boolean') base.settings.soundEnabled = s.soundEnabled;
           if (typeof s.heatmapSelectedOnly === 'boolean') base.settings.heatmapSelectedOnly = s.heatmapSelectedOnly;
+          if (typeof s.analyticsEnabled === 'boolean') base.settings.analyticsEnabled = s.analyticsEnabled;
 
           // Graceful migration: if upgrading from v1 without allowPhoneKeyboard, enforce safe default (OFF + Numpad ON)
           if (typeof s.allowPhoneKeyboard === 'boolean') {
@@ -142,46 +158,53 @@
 
         if (parsed.facts && typeof parsed.facts === 'object') {
           for (const key of Object.keys(parsed.facts)) {
+            if (!FACT_KEY_RE.test(key)) continue;
             const f = parsed.facts[key];
             if (!f || typeof f !== 'object') continue;
-            const attempts = Number(f.attempts) || 0;
-            const totalTime = Number(f.totalTime) || 0;
+            const attempts = Math.round(toFiniteNonNeg(f.attempts, 0));
+            const totalTime = toFiniteNonNeg(f.totalTime, 0);
+            const rawMastery = toFiniteNonNeg(f.mastery, 0);
+            const rawWeight = toFiniteNonNeg(f.weight, 10);
+            const rawLastSeen = (typeof f.lastSeenStep === 'number' && Number.isFinite(f.lastSeenStep))
+              ? Math.round(f.lastSeenStep)
+              : -1;
             base.facts[key] = {
-              mastery: Math.min(100, Math.max(0, Number(f.mastery) || 0)),
-              weight: Math.max(1, Number(f.weight) || 10),
+              mastery: Math.min(100, Math.max(0, rawMastery)),
+              weight: Math.min(100, Math.max(1, rawWeight || 10)),
               attempts,
-              fastHits: Number(f.fastHits) || 0,
-              slowHits: Number(f.slowHits) || 0,
-              misses: Number(f.misses) || 0,
+              fastHits: Math.round(toFiniteNonNeg(f.fastHits, 0)),
+              slowHits: Math.round(toFiniteNonNeg(f.slowHits, 0)),
+              misses: Math.round(toFiniteNonNeg(f.misses, 0)),
               totalTime,
-              avgTimeMs: typeof f.avgTimeMs === 'number'
+              avgTimeMs: (typeof f.avgTimeMs === 'number' && Number.isFinite(f.avgTimeMs) && f.avgTimeMs >= 0)
                 ? f.avgTimeMs
                 : (attempts > 0 ? Math.round((totalTime / attempts) * 1000) : 0),
-              lastSeenStep: typeof f.lastSeenStep === 'number' ? f.lastSeenStep : -1,
-              interval: typeof f.interval === 'number' ? f.interval : 0,
-              dueStep: typeof f.dueStep === 'number' ? f.dueStep : 0
+              lastSeenStep: Math.max(-1, rawLastSeen),
+              interval: Math.round(finiteNonNeg(f.interval, 0)),
+              dueStep: Math.round(finiteNonNeg(f.dueStep, 0))
             };
           }
         }
 
         if (parsed.session && typeof parsed.session === 'object') {
-          base.session.streak = Number(parsed.session.streak) || 0;
-          base.session.answered = Number(parsed.session.answered) || 0;
-          base.session.totalScore = Number(parsed.session.totalScore) || 0;
-          base.session.totalTime = Number(parsed.session.totalTime) || 0;
+          base.session.streak = Math.round(toFiniteNonNeg(parsed.session.streak, 0));
+          base.session.answered = Math.round(toFiniteNonNeg(parsed.session.answered, 0));
+          base.session.totalScore = toFiniteNonNeg(parsed.session.totalScore, 0);
+          base.session.totalTime = toFiniteNonNeg(parsed.session.totalTime, 0);
         }
 
         if (parsed.round && typeof parsed.round === 'object') {
           const r = parsed.round;
           const PRAISE_KEYS = ['praiseFirst', 'praiseUp', 'praiseSame', 'praiseDown'];
+          const PRAISE_VAR_KEYS = ['accuracy', 'prevAccuracy'];
           const toFact = (m) => (m && Number.isInteger(m.a) && Number.isInteger(m.b)
             && m.a >= 1 && m.a <= 12 && m.b >= 1 && m.b <= 12
             ? { a: m.a, b: m.b }
             : null);
-          base.round.total = Math.max(0, Math.round(Number(r.total) || 0));
-          base.round.answered = Math.max(0, Math.round(Number(r.answered) || 0));
-          base.round.correct = Math.max(0, Math.round(Number(r.correct) || 0));
-          base.round.totalScore = Math.max(0, Number(r.totalScore) || 0);
+          base.round.total = Math.round(toFiniteNonNeg(r.total, 0));
+          base.round.answered = Math.round(toFiniteNonNeg(r.answered, 0));
+          base.round.correct = Math.round(toFiniteNonNeg(r.correct, 0));
+          base.round.totalScore = toFiniteNonNeg(r.totalScore, 0);
           if (Array.isArray(r.missed)) {
             base.round.missed = r.missed.map(toFact).filter(Boolean);
           }
@@ -197,27 +220,30 @@
           if (r.praise && typeof r.praise === 'object' && PRAISE_KEYS.indexOf(r.praise.key) >= 0) {
             const praiseVars = {};
             if (r.praise.vars && typeof r.praise.vars === 'object') {
-              for (const name of Object.keys(r.praise.vars)) {
-                praiseVars[name] = Number(r.praise.vars[name]) || 0;
+              for (const name of PRAISE_VAR_KEYS) {
+                if (Object.prototype.hasOwnProperty.call(r.praise.vars, name)) {
+                  praiseVars[name] = toFiniteNonNeg(r.praise.vars[name], 0);
+                }
               }
             }
             base.round.praise = { key: r.praise.key, vars: praiseVars };
           }
           if (typeof r.done === 'boolean') base.round.done = r.done;
+          if (typeof r.counted === 'boolean') base.round.counted = r.counted;
         }
 
         if (parsed.practice && typeof parsed.practice === 'object') {
           const p = parsed.practice;
           base.practice = {
-            rounds: Math.max(0, Math.round(Number(p.rounds) || 0)),
-            lastPlayedAt: Math.max(0, Math.round(Number(p.lastPlayedAt) || 0))
+            rounds: Math.round(toFiniteNonNeg(p.rounds, 0)),
+            lastPlayedAt: Math.round(toFiniteNonNeg(p.lastPlayedAt, 0))
           };
         }
 
         if (parsed.lastRound && typeof parsed.lastRound === 'object') {
           base.lastRound = {
-            accuracy: Math.min(100, Math.max(0, Number(parsed.lastRound.accuracy) || 0)),
-            score: Math.min(100, Math.max(0, Number(parsed.lastRound.score) || 0))
+            accuracy: Math.min(100, Math.max(0, toFiniteNonNeg(parsed.lastRound.accuracy, 0))),
+            score: Math.min(100, Math.max(0, toFiniteNonNeg(parsed.lastRound.score, 0)))
           };
         }
 
@@ -225,7 +251,7 @@
           base.reviewQueue = parsed.reviewQueue
             .map(item => (item && Number.isInteger(item.a) && Number.isInteger(item.b)
               && item.a >= 1 && item.a <= 12 && item.b >= 1 && item.b <= 12
-              ? { a: item.a, b: item.b, wait: Math.max(0, Math.round(Number(item.wait) || 0)) }
+              ? { a: item.a, b: item.b, wait: Math.round(toFiniteNonNeg(item.wait, 0)) }
               : null))
             .filter(Boolean);
         }
@@ -367,6 +393,15 @@
     }
     const [item] = queue.splice(idx, 1);
     return { a: item.a, b: item.b, key: getFactKey(item.a, item.b) };
+  }
+
+  /**
+   * Drops warm-up entries whose table is no longer selected.
+   */
+  function pruneWarmup(state) {
+    if (!state.round || !Array.isArray(state.round.warmup)) return;
+    const selectedSet = new Set(state.settings.selectedTables);
+    state.round.warmup = state.round.warmup.filter(item => selectedSet.has(item.a));
   }
 
   /**
@@ -573,12 +608,21 @@
     // Practice-set bookkeeping runs before counting so the very first round
     // after a long break starts a fresh sitting. Review rounds are short
     // detours and never count.
-    if (!state.round.queue && isRoundComplete(state)) {
-      touchPractice(state, now);
-      state.practice.rounds += 1;
-    }
+    countCompletedRound(state, now);
 
     return result;
+  }
+
+  /**
+   * Counts a completed normal round toward the sitting exactly once, even if
+   * the learner later increases roundLength and finishes the same round again.
+   */
+  function countCompletedRound(state, now = Date.now()) {
+    if (state.round.queue || state.round.counted || !isRoundComplete(state)) return false;
+    touchPractice(state, now);
+    state.practice.rounds += 1;
+    state.round.counted = true;
+    return true;
   }
 
   /* =========================================================
@@ -668,7 +712,8 @@
       // Warm-up facts open normal rounds with an easy, confident start
       warmup: queue ? [] : pickWarmupFacts(state, warmupCount),
       praise: null,
-      done: false
+      done: false,
+      counted: false
     };
     return state.round;
   }
@@ -686,6 +731,7 @@
     const other = (digit) => (a === digit ? b : a);
     const vars = (n) => ({ n, answer, ten: n * 10, two: n * 2, five: n * 5 });
 
+    if (a === 1 || b === 1) return { key: 'hint1', vars: vars(other(1)) };
     if (a === 9 || b === 9) return { key: 'hint9', vars: vars(other(9)) };
     if (a === 5 || b === 5) return { key: 'hint5', vars: vars(other(5)) };
     if (a === 2 || b === 2) return { key: 'hint2', vars: vars(other(2)) };
@@ -725,10 +771,12 @@
     getFact,
     getActivePool,
     pickWarmupFacts,
+    pruneWarmup,
     pickClosingFact,
     pickNextCard,
     recordAnswer,
     isRoundComplete,
+    countCompletedRound,
     roundProgress,
     roundSummaryStats,
     buildPraise,

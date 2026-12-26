@@ -191,6 +191,25 @@ test('Do Not Track (DNT) skips loading Cloudflare Web Analytics on production', 
   expect(beacon.requested).toBe(false);
 });
 
+test('in-app Anonymous Analytics toggle skips loading Cloudflare Web Analytics on production', async ({ context, page, baseURL }) => {
+  const beacon = watchBeaconRequests(page);
+  await gotoProductionApp({ context, page, baseURL });
+
+  await page.getByRole('button', { name: /Setup|⚙️/ }).click();
+  const toggle = page.locator('#toggle-analytics');
+  await expect(toggle).toBeChecked();
+  await page.locator('label.switch:has(#toggle-analytics)').click();
+  await expect(toggle).not.toBeChecked();
+
+  beacon.requested = false;
+  await page.reload();
+  await expect(page.locator('#math-prompt')).toBeVisible();
+  await waitForDeferredAnalytics(page);
+
+  await expect(page.locator('script[data-cf-beacon]')).toHaveCount(0);
+  expect(beacon.requested).toBe(false);
+});
+
 test('delayed analytics does not block app load or service-worker startup', async ({ context, page, baseURL }) => {
   let requestedBeacon = false;
   let releaseBeacon;

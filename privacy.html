@@ -4,41 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#4f46e5" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <meta name="referrer" content="no-referrer" />
+  <link rel="canonical" href="https://multiplications.pro/privacy.html" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>Privacy Policy — Times Table Hero</title>
-  <style>
-    :root {
-      --bg-page: #f4f7fb;
-      --bg-card: #ffffff;
-      --text-main: #1e293b;
-      --text-muted: #64748b;
-      --border: #e2e8f0;
-      --primary: #4f46e5;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg-page);
-      color: var(--text-main);
-      line-height: 1.55;
-      padding: 20px 14px;
-    }
-    main {
-      max-width: 780px;
-      margin: 0 auto;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 28px 26px;
-    }
-    h1 { font-size: 1.5rem; margin-bottom: 4px; }
-    h2 { font-size: 1.08rem; margin: 26px 0 8px; }
-    p, li { font-size: 0.95rem; color: var(--text-main); }
-    ul { padding-left: 20px; margin: 8px 0; }
-    li { margin: 4px 0; }
-    .meta { color: var(--text-muted); font-size: 0.85rem; margin-bottom: 14px; }
-    a { color: var(--primary); }
-    .back { display: inline-block; margin-top: 24px; font-size: 0.9rem; }
-  </style>
+  <link rel="stylesheet" href="./privacy.css" />
 </head>
 <body>
   <main>
@@ -98,15 +70,17 @@
 
     <h2>3. Anonymous traffic measurement (Cloudflare Web Analytics)</h2>
     <p>
-      On the published multiplications.pro site, unless your browser sends a
+      On the published multiplications.pro site, unless you turn off
+      <strong>Setup → Anonymous Analytics</strong> (which takes effect from the
+      next page load onward) or your browser sends a
       <strong>Do Not Track</strong> (DNT) or
-      <strong>Global Privacy Control</strong> (GPC) signal (which we honour and
-      skip analytics for), the main app page uses <strong>Cloudflare Web
-      Analytics</strong> to understand, in aggregate, how many people visit and
-      whether the app loads quickly. The beacon is loaded only after app startup
-      and service-worker registration have been initiated, and is not loaded on
-      local development or test copies of the site. Cloudflare acts as our
-      <strong>processor</strong> and collects:
+      <strong>Global Privacy Control</strong> (GPC) signal (all of which we
+      honour and skip analytics for), the main app page uses <strong>Cloudflare
+      Web Analytics</strong> to understand, in aggregate, how many people visit
+      and whether the app loads quickly. The beacon is loaded only after app
+      startup and service-worker registration have been initiated, and is not
+      loaded on local development or test copies of the site. Cloudflare acts as
+      our <strong>processor</strong> and collects:
     </p>
     <ul>
       <li>aggregate traffic details — page path visited (without query strings), referrer, country-level location (derived transiently from your IP address, which is not stored in analytics records), browser and operating system type, and device type; and</li>
@@ -221,14 +195,19 @@
       offline files, clear this site's data in your browser settings.
     </p>
     <p>
-      <strong>Opting out of analytics:</strong> when your browser sends a
-      <strong>Do Not Track (DNT)</strong> or <strong>Global Privacy Control
-      (GPC)</strong> signal, our site automatically skips loading Cloudflare Web
-      Analytics. You can also block <code>static.cloudflareinsights.com</code>
-      (or <code>cloudflareinsights.com</code>) in a content blocker — the app
-      works fully either way. (Browsing in private/incognito mode does not by
-      itself disable cookie-free analytics, though it prevents practice progress
-      from remaining on your device after the window is closed.)
+      <strong>Opting out of analytics:</strong> you can turn off
+      <strong>Setup → Anonymous Analytics</strong> directly in the app at any
+      time (saved on your device; it stops the analytics script from loading on
+      your next visit and all subsequent page loads, without retroactively
+      unloading a beacon already running on the current page view). In addition,
+      when your browser sends a <strong>Do Not Track (DNT)</strong> or
+      <strong>Global Privacy Control (GPC)</strong> signal, our site
+      automatically skips loading Cloudflare Web Analytics. You can also block
+      <code>static.cloudflareinsights.com</code> (or
+      <code>cloudflareinsights.com</code>) in a content blocker — the app works
+      fully either way. (Browsing in private/incognito mode does not by itself
+      disable cookie-free analytics, though it prevents practice progress from
+      remaining on your device after the window is closed.)
     </p>
 
     <h2>10. Changes to this policy</h2>

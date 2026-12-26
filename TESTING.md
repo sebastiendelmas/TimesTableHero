@@ -5,8 +5,8 @@ external services:
 
 | Layer | What it covers | Runner |
 | --- | --- | --- |
-| `tests/unit/` | Pure game logic: fact selection & spaced-repetition scheduling, answer scoring and mastery updates, persistence/state migration, fixed-length round progress and summary maths, strategy hints | Node's built-in test runner |
-| `tests/e2e/` | Learner journeys in a real browser: a complete practice round (progress → feedback → summary → retry-missed → new round), the end-of-round countdown and the lighter review-round ending, hint behaviour and its setting, round persistence across reloads, warm-up/closing cards, offline startup via the service worker including the privacy policy page, production-only analytics loading and DNT/GPC opt-out | Playwright (Chromium) |
+| `tests/unit/` | Pure game logic: fact selection & spaced-repetition scheduling, answer scoring and mastery updates, persistence/state migration & hardening (prototype-key filtering, table deduplication, finite clamping), fixed-length round progress and summary maths, strategy hints (including 1s) | Node's built-in test runner |
+| `tests/e2e/` | Learner journeys in a real browser: a complete practice round (progress → feedback → summary → retry-missed → new round), the end-of-round countdown and the lighter review-round ending, hint behaviour and its setting, round persistence across reloads, warm-up/closing cards, offline startup via the service worker including the privacy policy page, deferred mid-interaction update reloads, production-only analytics loading and DNT/GPC/in-app opt-out, keyboard-only navigation, CSP/console cleanliness, ARIA states & native dialog focus, RTL/Arabic & Dutch i18n, numpad/Phone Keyboard switching, mid-round round-length shrinking, and mobile viewport layout | Playwright (Chromium) |
 
 The app's game logic lives in `tth-core.js`, which is loaded both by
 `index.html` and by the unit tests — so the code under test is exactly the
@@ -47,11 +47,13 @@ no real production or analytics network requests.
 ## CI
 
 `.github/workflows/tests.yml` runs both suites on every push and pull
-request (Node 22, Chromium for Playwright).
+request (Node 22, Chromium for Playwright) with least-privilege permissions,
+timeouts, and concurrency cancellation.
 
 ## Adding tests
 
 - New learning behaviour → add focused unit tests next to the existing ones
   and keep the logic in `tth-core.js`.
-- New learner journeys → extend `tests/e2e/practice-flow.spec.js`. Assert what
-  a learner sees (labels, feedback, summary text), not implementation details.
+- New learner journeys → extend `tests/e2e/practice-flow.spec.js` or
+  `tests/e2e/accessibility-and-ux.spec.js`. Assert what a learner sees
+  (labels, feedback, summary text), not implementation details.
