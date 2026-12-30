@@ -225,3 +225,19 @@ test('formatTableRanges compresses contiguous runs of 3 or more tables', () => {
   assert.equal(core.formatTableRanges([2, 3, 5, 6, 7, 8, 12]), '2, 3, 5–8, 12');
   assert.equal(core.formatTableRanges([9, 2, 7, 2, 8, 6, 0, 13, 'x']), '2, 6–9');
 });
+
+test('returnTables defaults to null, round-trips through save/load, and sanitizes invalid values', () => {
+  assert.equal(core.createDefaultState('en').returnTables, null);
+
+  const storage = fakeStorage();
+  const state = core.createDefaultState('en');
+  state.returnTables = [2, 3, 4, 5, 6, 7, 8, 9];
+  core.saveState(storage, state);
+  assert.deepEqual(core.loadState(storage, 'en').returnTables, [2, 3, 4, 5, 6, 7, 8, 9]);
+
+  const sanitized = core.loadState(fakeStorage(JSON.stringify({ returnTables: [9, 2, 2, 0, 13, 'x'] })), 'en');
+  assert.deepEqual(sanitized.returnTables, [2, 9]);
+
+  const empty = core.loadState(fakeStorage(JSON.stringify({ returnTables: [0, 99, 'bad'] })), 'en');
+  assert.equal(empty.returnTables, null);
+});

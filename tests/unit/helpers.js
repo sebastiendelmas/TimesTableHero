@@ -1,10 +1,16 @@
 /*
  * Shared helpers for the unit tests: deterministic randomness and
  * simple fakes so no test ever touches real storage or timers.
+ * Copyright (C) 2026 Sebastien Delmas
+ * SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
  */
 'use strict';
 
-/** Deterministic pseudo-random generator (mulberry32). */
+/**
+ * Deterministic pseudo-random generator (mulberry32).
+ * Based on the public-domain (CC0-1.0) algorithm by Tommy Ettinger (2017);
+ * see THIRD_PARTY_NOTICES.md.
+ */
 function seededRng(seed) {
   let t = seed >>> 0;
   return function rng() {

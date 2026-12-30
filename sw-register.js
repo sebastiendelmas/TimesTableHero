@@ -1,5 +1,7 @@
 /*
- * Times Table Hero — service worker registration and non-disruptive updates.
+ * Times Table Hero: service worker registration and non-disruptive updates.
+ * Copyright (C) 2026 Sebastien Delmas
+ * SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
  */
 (() => {
   'use strict';
@@ -17,7 +19,8 @@
   let pendingReloadToken = null;
   const ASSET_RELOAD_KEY = 'tth_asset_reloaded_for';
   // Only the core interactive shell is fingerprinted on focus/return to keep HEAD checks light.
-  // Secondary files (privacy.html, privacy.css, analytics.js, manifest.webmanifest, sw-register.js)
+  // Secondary files (about.html, about-fr.html, chart.html, tableau-de-multiplication.html,
+  // chart-print.js, privacy.html, privacy.css, analytics.js, manifest.webmanifest, sw-register.js)
   // update on navigation or when CACHE_NAME in sw.js is bumped (triggering controllerchange).
   const FINGERPRINT_ASSETS = [
     './index.html',

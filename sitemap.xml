@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://multiplications.pro/</loc>
+    <lastmod>2026-12-30</lastmod>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://multiplications.pro/about.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://multiplications.pro/about.html" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://multiplications.pro/about-fr.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://multiplications.pro/about.html" />
+    <lastmod>2026-12-30</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://multiplications.pro/about-fr.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://multiplications.pro/about.html" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://multiplications.pro/about-fr.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://multiplications.pro/about.html" />
+    <lastmod>2026-12-30</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://multiplications.pro/chart.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://multiplications.pro/chart.html" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://multiplications.pro/tableau-de-multiplication.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://multiplications.pro/chart.html" />
+    <lastmod>2026-12-30</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://multiplications.pro/tableau-de-multiplication.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://multiplications.pro/chart.html" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://multiplications.pro/tableau-de-multiplication.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://multiplications.pro/chart.html" />
+    <lastmod>2026-12-30</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://multiplications.pro/table-2.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://multiplications.pro/table-2.html" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://multiplications.pro/table-de-2.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://multiplications.pro/table-2.html" />
+    <lastmod>2026-12-30</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://multiplications.pro/table-de-2.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://multiplications.pro/table-2.html" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://multiplications.pro/table-de-2.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://multiplications.pro/table-2.html" />
+    <lastmod>2026-12-30</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://multiplications.pro/table-3.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://multiplications.pro/table-3.html" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://multiplications.pro/table-de-3.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://multiplications.pro/table-3.html" />
+    <lastmod>2026-12-30</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://multiplications.pro/table-de-3.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://multiplications.pro/table-3.html" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://multiplications.pro/table-de-3.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://multiplications.pro/table-3.html" />
+    <lastmod>2026-12-30</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://multiplications.pro/table-4.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://multiplications.pro/table-4.html" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://multiplications.pro/table-de-4.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://multiplications.pro/table-4.html" />
+    <lastmod>2026-12-30</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://multiplications.pro/table-de-4.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://multiplications.pro/table-4.html" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://multiplications.pro/table-de-4.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://multiplications.pro/table-4.html" />
+    <lastmod>2026-12-30</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://multiplications.pro/table-5.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://multiplications.pro/table-5.html" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://multiplications.pro/table-de-5.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://multiplications.pro/table-5.html" />
+    <lastmod>2026-12-30</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://multiplications.pro/table-de-5.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://multiplications.pro/table-5.html" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://multiplications.pro/table-de-5.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://multiplications.pro/table-5.html" />
+    <lastmod>2026-12-30</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://multiplications.pro/table-6.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://multiplications.pro/table-6.html" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://multiplications.pro/table-de-6.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://multiplications.pro/table-6.html" />
+    <lastmod>2026-12-30</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://multiplications.pro/table-de-6.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://multiplications.pro/table-6.html" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://multiplications.pro/table-de-6.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://multiplications.pro/table-6.html" />
+    <lastmod>2026-12-30</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://multiplications.pro/table-7.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://multiplications.pro/table-7.html" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://multiplications.pro/table-de-7.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://multiplications.pro/table-7.html" />
+    <lastmod>2026-12-30</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://multiplications.pro/table-de-7.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://multiplications.pro/table-7.html" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://multiplications.pro/table-de-7.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://multiplications.pro/table-7.html" />
+    <lastmod>2026-12-30</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://multiplications.pro/table-8.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://multiplications.pro/table-8.html" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://multiplications.pro/table-de-8.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://multiplications.pro/table-8.html" />
+    <lastmod>2026-12-30</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://multiplications.pro/table-de-8.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://multiplications.pro/table-8.html" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://multiplications.pro/table-de-8.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://multiplications.pro/table-8.html" />
+    <lastmod>2026-12-30</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://multiplications.pro/table-9.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://multiplications.pro/table-9.html" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://multiplications.pro/table-de-9.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://multiplications.pro/table-9.html" />
+    <lastmod>2026-12-30</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://multiplications.pro/table-de-9.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://multiplications.pro/table-9.html" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://multiplications.pro/table-de-9.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://multiplications.pro/table-9.html" />
+    <lastmod>2026-12-30</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://multiplications.pro/table-10.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://multiplications.pro/table-10.html" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://multiplications.pro/table-de-10.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://multiplications.pro/table-10.html" />
+    <lastmod>2026-12-30</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://multiplications.pro/table-de-10.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://multiplications.pro/table-10.html" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://multiplications.pro/table-de-10.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://multiplications.pro/table-10.html" />
+    <lastmod>2026-12-30</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://multiplications.pro/table-11.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://multiplications.pro/table-11.html" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://multiplications.pro/table-de-11.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://multiplications.pro/table-11.html" />
+    <lastmod>2026-12-30</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://multiplications.pro/table-de-11.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://multiplications.pro/table-11.html" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://multiplications.pro/table-de-11.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://multiplications.pro/table-11.html" />
+    <lastmod>2026-12-30</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://multiplications.pro/table-12.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://multiplications.pro/table-12.html" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://multiplications.pro/table-de-12.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://multiplications.pro/table-12.html" />
+    <lastmod>2026-12-30</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://multiplications.pro/table-de-12.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://multiplications.pro/table-12.html" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://multiplications.pro/table-de-12.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://multiplications.pro/table-12.html" />
+    <lastmod>2026-12-30</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://multiplications.pro/privacy.html</loc>
+    <lastmod>2026-12-30</lastmod>
+    <priority>0.3</priority>
+  </url>
+</urlset>

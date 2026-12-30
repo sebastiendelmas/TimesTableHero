@@ -164,6 +164,12 @@ test('the app and privacy policy start from cache when offline', async ({ page, 
     await page.locator('.back').click();
     await expect(page).toHaveURL(/\/$/);
     await expect(page.locator('#math-prompt')).toBeVisible();
+
+    // Printable 12×12 chart linked from Learn tab also works offline
+    await page.locator('.nav-btn[data-view="learn"]').click();
+    await page.locator('#learn-chart-link').click();
+    await expect(page).toHaveURL(/\/chart\.html$/);
+    await expect(page.locator('.chart-table')).toBeVisible();
   } finally {
     await context.setOffline(false);
   }

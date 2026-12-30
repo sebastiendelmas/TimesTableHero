@@ -62,9 +62,9 @@ test('a missed fact is re-asked exactly a few cards later', () => {
   const s = core.createDefaultState('en');
   core.startRound(s);
   s.round.warmup = [];
-  s.settings.selectedTables = [7, 8]; // the missed fact is outside the pool on purpose
+  s.settings.selectedTables = [7, 8];
 
-  core.recordAnswer(s, makeCard(3, 4), 999, 500, settings());
+  core.recordAnswer(s, makeCard(7, 4), 999, 500, settings());
   assert.equal(s.reviewQueue.length, 1);
   assert.equal(s.reviewQueue[0].wait, core.REVIEW_DELAY);
 
@@ -76,8 +76,8 @@ test('a missed fact is re-asked exactly a few cards later', () => {
     picks.push(card.key);
     last = card.key;
   }
-  assert.equal(picks[core.REVIEW_DELAY - 1], '3_4', 'missed fact comes back on the last countdown card');
-  assert.ok(!picks.slice(0, -1).includes('3_4'), 'not re-asked before the countdown ends');
+  assert.equal(picks[core.REVIEW_DELAY - 1], '7_4', 'missed fact comes back on the last countdown card');
+  assert.ok(!picks.slice(0, -1).includes('7_4'), 'not re-asked before the countdown ends');
   assert.equal(s.reviewQueue.length, 0, 'review entry is consumed when served');
 });
 
@@ -86,7 +86,7 @@ test('the re-ask countdown ticks even during warm-up cards', () => {
   core.startRound(s); // 3 warm-up cards
   s.settings.selectedTables = [7, 8];
 
-  core.recordAnswer(s, makeCard(3, 4), 999, 500, settings());
+  core.recordAnswer(s, makeCard(7, 4), 999, 500, settings());
   const warmupKeys = s.round.warmup.map(m => core.getFactKey(m.a, m.b));
 
   const rng = seededRng(13);
@@ -99,12 +99,12 @@ test('the re-ask countdown ticks even during warm-up cards', () => {
   }
   // Warm-up still comes first, then the re-ask as soon as the countdown is up
   assert.deepEqual(picks.slice(0, core.WARMUP_COUNT), warmupKeys);
-  assert.equal(picks[core.WARMUP_COUNT], '3_4');
+  assert.equal(picks[core.WARMUP_COUNT], '7_4');
 });
 
 test('a pending re-ask carried into a new round is served after warm-up', () => {
   const s = core.createDefaultState('en');
-  s.reviewQueue = [{ a: 5, b: 6, wait: 0 }];
+  s.reviewQueue = [{ a: 7, b: 6, wait: 0 }];
   core.startRound(s); // 3 warm-up cards
   s.settings.selectedTables = [7, 8];
   const warmupKeys = s.round.warmup.map(m => core.getFactKey(m.a, m.b));
@@ -118,7 +118,30 @@ test('a pending re-ask carried into a new round is served after warm-up', () => 
     last = card.key;
   }
   assert.deepEqual(picks.slice(0, core.WARMUP_COUNT), warmupKeys);
-  assert.equal(picks[core.WARMUP_COUNT], '5_6', 'carried re-ask is served right after warm-up');
+  assert.equal(picks[core.WARMUP_COUNT], '7_6', 'carried re-ask is served right after warm-up');
+});
+
+test('a missed fact outside selectedTables pauses and never leaks into focused practice', () => {
+  const s = core.createDefaultState('en');
+  s.settings.selectedTables = [7];
+  s.reviewQueue = [{ a: 6, b: 4, wait: 0 }];
+  core.startRound(s);
+  s.round.warmup = [];
+
+  const rng = seededRng(61);
+  let last = null;
+  for (let i = 0; i < 30; i++) {
+    const card = core.pickNextCard(s, last, rng);
+    assert.equal(card.a, 7, `expected only table 7 during focused practice, got ${card.key}`);
+    last = card.key;
+  }
+  assert.deepEqual(s.reviewQueue, [{ a: 6, b: 4, wait: 0 }], 'out-of-pool review entry remains paused');
+
+  // Once table 6 is selected again, the paused fact is served on the next pick
+  s.settings.selectedTables = [6, 7];
+  const resumed = core.pickNextCard(s, last, rng);
+  assert.equal(resumed.key, '6_4');
+  assert.equal(s.reviewQueue.length, 0);
 });
 
 test('the closing card is a just-corrected fact when one exists', () => {
