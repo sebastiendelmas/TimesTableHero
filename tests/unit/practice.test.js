@@ -185,3 +185,68 @@ test('shrinking then growing a round does not double-count the sitting', () => {
   playRound(s, () => 0.5, 1_700_000_000_000);
   assert.equal(s.practice.rounds, 1);
 });
+
+test('resetPracticeIfExpired preserves lastPlayedAt before expiry and is idempotent after', () => {
+  const s = core.createDefaultState('en');
+  const t0 = 1_700_000_000_000;
+  s.practice = { rounds: 3, lastPlayedAt: t0 };
+  s.round.done = true;
+
+  // Before 8 hours: nothing changes, lastPlayedAt must NOT slide forward
+  assert.equal(core.resetPracticeIfExpired(s, t0 + core.PRACTICE_RESET_MS - 1), false);
+  assert.deepEqual(s.practice, { rounds: 3, lastPlayedAt: t0 });
+  assert.equal(s.round.done, true);
+
+  // Exactly at 8 hours: resets and clears lastPlayedAt to 0
+  assert.equal(core.resetPracticeIfExpired(s, t0 + core.PRACTICE_RESET_MS), true);
+  assert.deepEqual(s.practice, { rounds: 0, lastPlayedAt: 0 });
+  assert.equal(s.round.done, false);
+
+  // Second call is a no-op (idempotent)
+  assert.equal(core.resetPracticeIfExpired(s, t0 + core.PRACTICE_RESET_MS + 60_000), false);
+  assert.deepEqual(s.practice, { rounds: 0, lastPlayedAt: 0 });
+});
+
+test('getPracticeResetRemainingMs returns remaining cooldown and handles edge cases', () => {
+  const s = core.createDefaultState('en');
+  const t0 = 1_700_000_000_000;
+
+  // Not done yet -> 0
+  s.practice = { rounds: 2, lastPlayedAt: t0 };
+  assert.equal(core.getPracticeResetRemainingMs(s, t0), 0);
+
+  // Done, but no timestamp -> 0
+  s.practice = { rounds: 3, lastPlayedAt: 0 };
+  assert.equal(core.getPracticeResetRemainingMs(s, t0), 0);
+
+  // Done with timestamp -> exact remaining ms
+  s.practice = { rounds: 3, lastPlayedAt: t0 };
+  assert.equal(core.getPracticeResetRemainingMs(s, t0), core.PRACTICE_RESET_MS);
+  assert.equal(
+    core.getPracticeResetRemainingMs(s, t0 + 2 * 60 * 60 * 1000 + 30 * 60 * 1000),
+    5 * 60 * 60 * 1000 + 30 * 60 * 1000
+  );
+
+  // Backward clock skew clamps to full cooldown
+  assert.equal(core.getPracticeResetRemainingMs(s, t0 - 5000), core.PRACTICE_RESET_MS);
+
+  // At or past expiry -> 0
+  assert.equal(core.getPracticeResetRemainingMs(s, t0 + core.PRACTICE_RESET_MS), 0);
+  assert.equal(core.getPracticeResetRemainingMs(s, t0 + core.PRACTICE_RESET_MS + 1000), 0);
+});
+
+test('getPracticeResetParts rounds up minutes cleanly at boundaries', () => {
+  const H = 60 * 60 * 1000;
+  const M = 60 * 1000;
+  const S = 1000;
+
+  assert.deepEqual(core.getPracticeResetParts(8 * H), { hours: 8, minutes: 0 });
+  assert.deepEqual(core.getPracticeResetParts(7 * H + 59 * M + 30 * S), { hours: 8, minutes: 0 });
+  assert.deepEqual(core.getPracticeResetParts(7 * H + 58 * M + 30 * S), { hours: 7, minutes: 59 });
+  assert.deepEqual(core.getPracticeResetParts(59 * M + 1 * S), { hours: 1, minutes: 0 });
+  assert.deepEqual(core.getPracticeResetParts(45 * M), { hours: 0, minutes: 45 });
+  assert.deepEqual(core.getPracticeResetParts(1 * S), { hours: 0, minutes: 1 });
+  assert.deepEqual(core.getPracticeResetParts(0), { hours: 0, minutes: 0 });
+  assert.deepEqual(core.getPracticeResetParts(-1000), { hours: 0, minutes: 0 });
+  assert.deepEqual(core.getPracticeResetParts(Number.NaN), { hours: 0, minutes: 0 });
+});

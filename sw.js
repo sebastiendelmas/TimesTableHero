@@ -1,5 +1,5 @@
 const CACHE_PREFIX = `times-table-hero-${encodeURIComponent(self.registration.scope)}-`;
-const CACHE_NAME = `${CACHE_PREFIX}v15`;
+const CACHE_NAME = `${CACHE_PREFIX}v19`;
 const NETWORK_TIMEOUT_MS = 4000;
 const CORE_ASSETS = new Set([
   './index.html',
@@ -16,6 +16,7 @@ const ASSETS = [
   './app.js',
   './sw-register.js',
   './analytics.js',
+  './privacy-theme.js',
   './styles.css',
   './privacy.css',
   './manifest.webmanifest',

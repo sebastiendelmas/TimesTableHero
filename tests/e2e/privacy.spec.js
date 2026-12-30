@@ -59,6 +59,9 @@ test('privacy policy opens from footer and describes connection data accurately'
   await expect(page.locator('main')).not.toContainText('we collect no personal information from children');
   await expect(page.locator('main')).toContainText('An IP address can be personal data even when it is processed transiently.');
   await expect(page.locator('main')).toContainText('uses the IP address transiently to derive country-level location');
+  await expect(page.locator('main a[href="https://github.com/sebastiendelmas/TimesTableHero"]')).toBeVisible();
+  await expect(page.locator('main')).toContainText('privacy-theme.js');
+  await expect(page.locator('main')).toContainText('It stores nothing, transmits nothing, and sets no cookies');
   await expect(page.locator('.back')).toHaveAttribute('href', './');
 });
 
@@ -195,7 +198,8 @@ test('in-app Anonymous Analytics toggle skips loading Cloudflare Web Analytics o
   const beacon = watchBeaconRequests(page);
   await gotoProductionApp({ context, page, baseURL });
 
-  await page.getByRole('button', { name: /Setup|⚙️/ }).click();
+  await page.locator('.nav-btn[data-view="settings"]').click();
+  await page.locator('#details-privacy > summary').click();
   const toggle = page.locator('#toggle-analytics');
   await expect(toggle).toBeChecked();
   await page.locator('label.switch:has(#toggle-analytics)').click();
@@ -253,4 +257,85 @@ test('delayed analytics does not block app load or service-worker startup', asyn
       await beaconSettled;
     }
   }
+});
+
+test('theme choice propagates to privacy.html and survives skip-link navigation', async ({ page }) => {
+  // Light theme selected while OS prefers dark
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/');
+  await page.locator('.nav-btn[data-view="settings"]').click();
+  await page.locator('#details-comfort > summary').click();
+  await page.locator('#theme-btns .theme-btn[data-theme-opt="light"]').click();
+  await expect(page.locator('#privacy-link')).toHaveAttribute('href', './privacy.html#theme-light');
+  await page.locator('#privacy-link').click();
+  await expect(page).toHaveURL(/privacy\.html#theme-light$/);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(246, 248, 252)');
+
+  // Activating the skip link changes hash to #main-content; theme must stay light
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/privacy\.html#main-content$/);
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(246, 248, 252)');
+
+  // Dark theme selected while OS prefers light
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/');
+  await page.locator('.nav-btn[data-view="settings"]').click();
+  await page.locator('#details-comfort > summary').click();
+  await page.locator('#theme-btns .theme-btn[data-theme-opt="dark"]').click();
+  await expect(page.locator('#privacy-link')).toHaveAttribute('href', './privacy.html#theme-dark');
+  await page.locator('#privacy-link').click();
+  await expect(page).toHaveURL(/privacy\.html#theme-dark$/);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(11, 17, 32)');
+
+  // Activating the skip link changes hash to #main-content; theme must stay dark
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/privacy\.html#main-content$/);
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(11, 17, 32)');
+
+  // Reset section matches inventory
+  await expect(page.locator('#main-content')).toContainText('practice days, and table milestones');
+});
+
+test('theme anchor sets theme-color and survives skip-link navigation without a saved preference', async ({ page }) => {
+  // No saved preference: the #theme-… anchor alone decides the appearance.
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/privacy.html#theme-dark');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(11, 17, 32)');
+  expect(await page.locator('#meta-theme-color').getAttribute('content')).toBe('#0b1120');
+
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/privacy\.html#main-content$/);
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(11, 17, 32)');
+  expect(await page.locator('#meta-theme-color').getAttribute('content')).toBe('#0b1120');
+
+  // Fresh document: a fragment-only change would not re-run the theme script.
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/');
+  await page.goto('/privacy.html#theme-light');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(246, 248, 252)');
+  expect(await page.locator('#meta-theme-color').getAttribute('content')).toBe('#4338ca');
+
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/privacy\.html#main-content$/);
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(246, 248, 252)');
+  expect(await page.locator('#meta-theme-color').getAttribute('content')).toBe('#4338ca');
+
+  // A stale anchor never overrides an explicit saved preference.
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/');
+  await page.evaluate(() => {
+    localStorage.setItem('times_table_hero_v1', JSON.stringify({ settings: { theme: 'light' } }));
+  });
+  await page.goto('/privacy.html#theme-dark');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(246, 248, 252)');
+  expect(await page.locator('#meta-theme-color').getAttribute('content')).toBe('#4338ca');
 });

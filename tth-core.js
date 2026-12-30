@@ -27,6 +27,54 @@
   const PRACTICE_RESET_MS = 8 * 60 * 60 * 1000;
   // Valid fact keys in "a_b" format (1..12) to block prototype pollution and junk entries
   const FACT_KEY_RE = /^(?:[1-9]|1[0-2])_(?:[1-9]|1[0-2])$/;
+  // Table Mastery Check thresholds & Practice Rhythm defaults
+  const TABLE_CHECK_UNLOCK_MIN_FACTS = 9;
+  const TABLE_CHECK_STRONG_MASTERY = 65;
+  const TABLE_CHECK_PASS_CORRECT = 11;
+  const TABLE_CHECK_PASS_MIN_SCORE = 80;
+  const STREAK_GRACE_DAYS = 1;
+  const MAX_ACTIVE_DAYS = 1000;
+  const DAY_MS = 24 * 60 * 60 * 1000;
+  const TABLE_KEY_RE = /^(?:[1-9]|1[0-2])$/;
+  const DATE_KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
+  const ROUND_MODES = ['normal', 'retry', 'check'];
+  const MILESTONE_IDS = [
+    // Practice Habit (6)
+    'firstRound',
+    'fiveRounds',
+    'twentyRounds',
+    'fiftyRounds',
+    'sittingGoal',
+    'longRound',
+    // Consistency & Days (6)
+    'steadyStart',
+    'weeklyRhythm',
+    'fullWeek',
+    'consistentLearner',
+    'thirtyDays',
+    'sixtyDays',
+    // Table Mastery (7)
+    'firstTable',
+    'threeTables',
+    'halfGrid',
+    'foundations',
+    'trickyTables',
+    'upperTables',
+    'completeGrid',
+    // Fluency & Accuracy (6)
+    'cleanSweep',
+    'threePerfect',
+    'quickRecall',
+    'fluentCheck',
+    'streakTen',
+    'streakTwentyFive',
+    // Grid & Resilience (5)
+    'bounceBack',
+    'firstTwentyFive',
+    'halfFacts',
+    'allFactsSeen',
+    'squaresMaster'
+  ];
 
   function finiteNonNeg(value, fallback = 0) {
     return (typeof value === 'number' && Number.isFinite(value) && value >= 0) ? value : fallback;
@@ -51,6 +99,7 @@
       stepCount: 0,
       settings: {
         locale: defaultLocale,
+        theme: 'auto',
         selectedTables: [2, 3, 4, 5, 6, 7, 8, 9],
         targetTime: 5,
         minSlowScore: 50,
@@ -74,22 +123,38 @@
       },
       // Fixed-length round state (persisted so an unfinished round survives a reload)
       round: {
+        mode: 'normal',  // 'normal' | 'retry' | 'check'
+        checkTable: null,// 1..12 when mode === 'check', else null
         total: 0,        // 0 = not started yet (uses settings.roundLength)
         answered: 0,
         correct: 0,
         totalScore: 0,
         missed: [],      // [{ a, b }] unique missed facts, offered for "practice missed"
         corrected: [],   // [{ a, b }] missed then answered correctly ("just corrected")
-        queue: null,     // [{ a, b }] retry queue (null = normal adaptive pick)
+        queue: null,     // [{ a, b }] retry or check queue (null = normal adaptive pick)
         warmup: [],      // [{ a, b }] known/easy facts opening the round
         praise: null,    // { key, vars } encouragement for the summary vs. last round
         done: false,     // this round's summary shows the "you're done for this time" banner
-        counted: false   // prevents double-counting when round length shrinks then grows
+        counted: false,  // prevents double-counting when round length shrinks then grows
+        finalized: false, // prevents re-evaluating summary/praise/audio on reload
+        newMilestones: [], // milestone IDs unlocked when this round finished
+        checkResult: null  // { table, passed, fluent, newlyCertified } for check summaries
       },
       // Daily practice set: after a few rounds the app celebrates "I'm done"
       practice: {
         rounds: 0,        // normal rounds completed in this sitting (review rounds don't count)
         lastPlayedAt: 0   // timestamp of the last visit, used to reset the sitting
+      },
+      // Calm mastery rewards: certified tables, quiet milestones, and non-punitive rhythm
+      rewards: {
+        tablesCertified: {}, // "1".."12" -> { passedAt, bestAccuracy, bestAvgScore, fluent }
+        milestones: {},      // milestoneId -> unlockedAt (ms)
+        activeDays: [],      // sorted unique local "YYYY-MM-DD" strings
+        bestDayStreak: 0,
+        roundsCompleted: 0,
+        perfectRounds: 0,
+        checksPassed: 0,
+        bestAnswerStreak: 0
       },
       // Missed facts waiting to reappear a few cards later (retrieval after feedback)
       reviewQueue: [],
@@ -117,6 +182,9 @@
           const s = parsed.settings;
           if (typeof s.locale === 'string' && (!knownLocales || knownLocales.indexOf(s.locale) >= 0)) {
             base.settings.locale = s.locale;
+          }
+          if (s.theme === 'auto' || s.theme === 'light' || s.theme === 'dark') {
+            base.settings.theme = s.theme;
           }
           if (Array.isArray(s.selectedTables)) {
             base.settings.selectedTables = [...new Set(
@@ -230,6 +298,37 @@
           }
           if (typeof r.done === 'boolean') base.round.done = r.done;
           if (typeof r.counted === 'boolean') base.round.counted = r.counted;
+          if (typeof r.finalized === 'boolean') base.round.finalized = r.finalized;
+
+          if (ROUND_MODES.indexOf(r.mode) >= 0) {
+            base.round.mode = r.mode;
+          } else {
+            base.round.mode = Array.isArray(base.round.queue) ? 'retry' : 'normal';
+          }
+          if (base.round.mode === 'check') {
+            if (Number.isInteger(r.checkTable) && r.checkTable >= 1 && r.checkTable <= 12) {
+              base.round.checkTable = r.checkTable;
+            } else {
+              base.round.checkTable = null;
+              base.round.mode = Array.isArray(base.round.queue) ? 'retry' : 'normal';
+            }
+          } else {
+            base.round.checkTable = null;
+          }
+          if (Array.isArray(r.newMilestones)) {
+            base.round.newMilestones = [...new Set(
+              r.newMilestones.filter(id => typeof id === 'string' && MILESTONE_IDS.indexOf(id) >= 0)
+            )];
+          }
+          if (r.checkResult && typeof r.checkResult === 'object'
+            && Number.isInteger(r.checkResult.table) && r.checkResult.table >= 1 && r.checkResult.table <= 12) {
+            base.round.checkResult = {
+              table: r.checkResult.table,
+              passed: Boolean(r.checkResult.passed),
+              fluent: Boolean(r.checkResult.fluent),
+              newlyCertified: Boolean(r.checkResult.newlyCertified)
+            };
+          }
         }
 
         if (parsed.practice && typeof parsed.practice === 'object') {
@@ -238,6 +337,42 @@
             rounds: Math.round(toFiniteNonNeg(p.rounds, 0)),
             lastPlayedAt: Math.round(toFiniteNonNeg(p.lastPlayedAt, 0))
           };
+        }
+
+        if (parsed.rewards && typeof parsed.rewards === 'object') {
+          const rw = parsed.rewards;
+          if (rw.tablesCertified && typeof rw.tablesCertified === 'object') {
+            for (const key of Object.keys(rw.tablesCertified)) {
+              if (!TABLE_KEY_RE.test(key)) continue;
+              const entry = rw.tablesCertified[key];
+              if (!entry || typeof entry !== 'object') continue;
+              base.rewards.tablesCertified[key] = {
+                passedAt: Math.round(toFiniteNonNeg(entry.passedAt, 0)),
+                bestAccuracy: Math.min(100, Math.max(0, Math.round(toFiniteNonNeg(entry.bestAccuracy, 0)))),
+                bestAvgScore: Math.min(100, Math.max(0, Math.round(toFiniteNonNeg(entry.bestAvgScore, 0)))),
+                fluent: Boolean(entry.fluent)
+              };
+            }
+          }
+          if (rw.milestones && typeof rw.milestones === 'object') {
+            for (const key of Object.keys(rw.milestones)) {
+              if (MILESTONE_IDS.indexOf(key) < 0) continue;
+              base.rewards.milestones[key] = Math.round(toFiniteNonNeg(rw.milestones[key], 0));
+            }
+          }
+          if (Array.isArray(rw.activeDays)) {
+            const validDays = [...new Set(
+              rw.activeDays.filter(d => typeof d === 'string' && parseDateKey(d) !== null)
+            )].sort();
+            base.rewards.activeDays = validDays.length > MAX_ACTIVE_DAYS
+              ? validDays.slice(validDays.length - MAX_ACTIVE_DAYS)
+              : validDays;
+          }
+          base.rewards.bestDayStreak = Math.round(toFiniteNonNeg(rw.bestDayStreak, 0));
+          base.rewards.roundsCompleted = Math.round(toFiniteNonNeg(rw.roundsCompleted, 0));
+          base.rewards.perfectRounds = Math.round(toFiniteNonNeg(rw.perfectRounds, 0));
+          base.rewards.checksPassed = Math.round(toFiniteNonNeg(rw.checksPassed, 0));
+          base.rewards.bestAnswerStreak = Math.round(toFiniteNonNeg(rw.bestAnswerStreak, 0));
         }
 
         if (parsed.lastRound && typeof parsed.lastRound === 'object') {
@@ -308,6 +443,43 @@
       };
     }
     return state.facts[key];
+  }
+
+  /**
+   * Formats selected tables as compact sorted ranges (e.g. [2..9] -> "2–9",
+   * [2,3,5,6,7,8,12] -> "2, 3, 5–8, 12"). Pairs stay comma-separated.
+   */
+  function formatTableRanges(tables) {
+    if (!Array.isArray(tables)) return '';
+    const sorted = [...new Set(
+      tables.map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= 12)
+    )].sort((a, b) => a - b);
+    if (sorted.length === 0) return '';
+
+    const parts = [];
+    let start = sorted[0];
+    let end = sorted[0];
+    const flush = () => {
+      if (end - start >= 2) {
+        parts.push(`${start}–${end}`);
+      } else if (end === start + 1) {
+        parts.push(`${start}`, `${end}`);
+      } else {
+        parts.push(`${start}`);
+      }
+    };
+
+    for (let i = 1; i < sorted.length; i++) {
+      if (sorted[i] === end + 1) {
+        end = sorted[i];
+      } else {
+        flush();
+        start = sorted[i];
+        end = sorted[i];
+      }
+    }
+    flush();
+    return parts.join(', ');
   }
 
   function getActivePool(state) {
@@ -410,6 +582,11 @@
    * `rng` is injected so tests can control randomness.
    */
   function pickNextCard(state, lastCardKey, rng = Math.random) {
+    // Table Mastery Check runs its own 12-question queue even if that table is unselected
+    if (state.round.mode === 'check' && state.round.queue && state.round.queue.length > 0) {
+      return pickFromRetryQueue(state, lastCardKey, rng);
+    }
+
     // No tables selected → no card at all (the UI shows its empty state),
     // even when warm-up or re-ask queues still hold commitments
     const pool = getActivePool(state);
@@ -532,6 +709,8 @@
 
     if (userAnswer === correctAnswer) {
       state.session.streak += 1;
+      const rewards = ensureRewards(state);
+      rewards.bestAnswerStreak = Math.max(rewards.bestAnswerStreak, state.session.streak);
       if (elapsedSec <= target) {
         // 100% FAST SUCCESS
         result.kind = 'fast';
@@ -621,6 +800,11 @@
     if (state.round.queue || state.round.counted || !isRoundComplete(state)) return false;
     touchPractice(state, now);
     state.practice.rounds += 1;
+    const rewards = ensureRewards(state);
+    rewards.roundsCompleted += 1;
+    if (state.round.answered > 0 && state.round.missed.length === 0) {
+      rewards.perfectRounds += 1;
+    }
     state.round.counted = true;
     return true;
   }
@@ -673,15 +857,29 @@
   }
 
   /**
+   * Resets the practice set if the cooldown since the last completed round has
+   * expired. Never advances `lastPlayedAt` when not expired, and clears it to
+   * `0` on expiration so repeated checks are idempotent.
+   */
+  function resetPracticeIfExpired(state, now = Date.now()) {
+    const p = state.practice;
+    if (p.lastPlayedAt > 0 && now - p.lastPlayedAt >= PRACTICE_RESET_MS) {
+      const changed = p.rounds !== 0 || Boolean(state.round && state.round.done);
+      p.rounds = 0;
+      if (state.round) state.round.done = false;
+      p.lastPlayedAt = 0;
+      return changed;
+    }
+    return false;
+  }
+
+  /**
    * Stamps a visit and resets the practice set when the last one was long ago,
    * so "you're done for this time" only ever covers a single sitting.
    */
   function touchPractice(state, now) {
     const p = state.practice;
-    if (p.lastPlayedAt > 0 && now - p.lastPlayedAt > PRACTICE_RESET_MS) {
-      p.rounds = 0;
-      state.round.done = false; // a done screen from the previous sitting must not linger
-    }
+    resetPracticeIfExpired(state, now);
     p.lastPlayedAt = now;
     return p;
   }
@@ -690,6 +888,33 @@
   function isPracticeDone(state) {
     const limit = state.settings.sessionsPerSitting || SESSIONS_PER_SITTING;
     return limit > 0 && state.practice.rounds >= limit;
+  }
+
+  /**
+   * Milliseconds remaining before the sitting resets after completing a set.
+   * Returns 0 when not done, when no timestamp is recorded, or once expired.
+   */
+  function getPracticeResetRemainingMs(state, now = Date.now()) {
+    if (!isPracticeDone(state)) return 0;
+    const last = state.practice && state.practice.lastPlayedAt;
+    if (!last || last <= 0) return 0;
+    const elapsed = Math.max(0, now - last);
+    return Math.max(0, PRACTICE_RESET_MS - elapsed);
+  }
+
+  /**
+   * Splits a remaining duration in ms into ceiling-rounded `{ hours, minutes }`
+   * for display (e.g. 59m 1s -> { hours: 1, minutes: 0 }).
+   */
+  function getPracticeResetParts(remainingMs) {
+    if (typeof remainingMs !== 'number' || !Number.isFinite(remainingMs) || remainingMs <= 0) {
+      return { hours: 0, minutes: 0 };
+    }
+    const totalMinutes = Math.ceil(remainingMs / 60000);
+    return {
+      hours: Math.floor(totalMinutes / 60),
+      minutes: totalMinutes % 60
+    };
   }
 
   /**
@@ -702,6 +927,8 @@
       : null;
 
     state.round = {
+      mode: queue ? 'retry' : 'normal',
+      checkTable: null,
       total: queue ? queue.length : state.settings.roundLength,
       answered: 0,
       correct: 0,
@@ -713,9 +940,373 @@
       warmup: queue ? [] : pickWarmupFacts(state, warmupCount),
       praise: null,
       done: false,
-      counted: false
+      counted: false,
+      finalized: false,
+      newMilestones: [],
+      checkResult: null
     };
     return state.round;
+  }
+
+  /* =========================================================
+     CALM MASTERY REWARDS: RHYTHM, TABLE CHECKS & MILESTONES
+     ========================================================= */
+
+  /** Formats a timestamp as a local calendar date key ("YYYY-MM-DD"). */
+  function toLocalDateKey(now = Date.now()) {
+    const d = new Date(now);
+    const year = String(d.getFullYear()).padStart(4, '0');
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
+  /**
+   * Parses a real "YYYY-MM-DD" calendar date into an integer UTC day index,
+   * returning null for malformed or nonexistent dates (e.g. Feb 30).
+   */
+  function parseDateKey(dateKey) {
+    if (typeof dateKey !== 'string' || !DATE_KEY_RE.test(dateKey)) return null;
+    const [y, m, d] = dateKey.split('-').map(Number);
+    const utc = new Date(Date.UTC(y, m - 1, d));
+    if (utc.getUTCFullYear() !== y || utc.getUTCMonth() !== m - 1 || utc.getUTCDate() !== d) {
+      return null;
+    }
+    return Math.floor(utc.getTime() / DAY_MS);
+  }
+
+  /** Formats an integer UTC day index back into "YYYY-MM-DD". */
+  function dayKeyFromIndex(dayIndex) {
+    const utc = new Date(dayIndex * DAY_MS);
+    const year = String(utc.getUTCFullYear()).padStart(4, '0');
+    const month = String(utc.getUTCMonth() + 1).padStart(2, '0');
+    const day = String(utc.getUTCDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
+  /** Ensures `state.rewards` exists with safe defaults (handles partial test fixtures). */
+  function ensureRewards(state) {
+    if (!state.rewards || typeof state.rewards !== 'object') {
+      state.rewards = {
+        tablesCertified: {},
+        milestones: {},
+        activeDays: [],
+        bestDayStreak: 0,
+        roundsCompleted: 0,
+        perfectRounds: 0,
+        checksPassed: 0,
+        bestAnswerStreak: 0
+      };
+    }
+    if (!state.rewards.tablesCertified || typeof state.rewards.tablesCertified !== 'object') {
+      state.rewards.tablesCertified = {};
+    }
+    if (!state.rewards.milestones || typeof state.rewards.milestones !== 'object') {
+      state.rewards.milestones = {};
+    }
+    if (!Array.isArray(state.rewards.activeDays)) {
+      state.rewards.activeDays = [];
+    }
+    for (const counter of ['bestDayStreak', 'roundsCompleted', 'perfectRounds', 'checksPassed', 'bestAnswerStreak']) {
+      if (typeof state.rewards[counter] !== 'number' || !Number.isFinite(state.rewards[counter]) || state.rewards[counter] < 0) {
+        state.rewards[counter] = 0;
+      }
+    }
+    return state.rewards;
+  }
+
+  /**
+   * Computes non-punitive Practice Rhythm metrics for `todayKey`:
+   * a 1-day grace window keeps the streak intact across a single missed day,
+   * and total practiced days are always preserved.
+   */
+  function getPracticeRhythm(state, todayKey = toLocalDateKey()) {
+    const rewards = ensureRewards(state);
+    const parsedToday = parseDateKey(todayKey);
+    const todayIdx = parsedToday !== null ? parsedToday : parseDateKey(toLocalDateKey());
+
+    const activeIndices = [...new Set(
+      rewards.activeDays
+        .map(parseDateKey)
+        .filter(idx => idx !== null && idx <= todayIdx)
+    )].sort((a, b) => a - b);
+    const activeSet = new Set(activeIndices);
+
+    const last7Days = [];
+    let activeLast7Count = 0;
+    for (let offset = 6; offset >= 0; offset--) {
+      const idx = todayIdx - offset;
+      const active = activeSet.has(idx);
+      if (active) activeLast7Count += 1;
+      last7Days.push({
+        dateKey: dayKeyFromIndex(idx),
+        weekday: new Date(idx * DAY_MS).getUTCDay(),
+        active,
+        isToday: offset === 0
+      });
+    }
+
+    const maxGap = 1 + STREAK_GRACE_DAYS;
+    const lastIdx = activeIndices.length > 0 ? activeIndices[activeIndices.length - 1] : undefined;
+    let currentStreak = 0;
+    if (lastIdx !== undefined && todayIdx - lastIdx <= maxGap) {
+      currentStreak = 1;
+      let cursor = lastIdx;
+      for (let i = activeIndices.length - 2; i >= 0; i--) {
+        const prev = activeIndices[i];
+        if (cursor - prev <= maxGap) {
+          currentStreak += 1;
+          cursor = prev;
+        } else {
+          break;
+        }
+      }
+    }
+
+    const graceActive = Boolean(lastIdx !== undefined && todayIdx - lastIdx === 2);
+    const bestStreak = Math.max(rewards.bestDayStreak, currentStreak);
+
+    return {
+      currentStreak,
+      bestStreak,
+      totalDays: activeIndices.length,
+      last7Days,
+      activeLast7Count,
+      graceActive
+    };
+  }
+
+  /**
+   * Records a local calendar day as practiced and updates `bestDayStreak`.
+   * Invalid date strings are ignored cleanly.
+   */
+  function recordActiveDay(state, dateKey = toLocalDateKey()) {
+    const rewards = ensureRewards(state);
+    if (parseDateKey(dateKey) === null) return getPracticeRhythm(state);
+
+    if (rewards.activeDays.indexOf(dateKey) < 0) {
+      rewards.activeDays.push(dateKey);
+      rewards.activeDays.sort();
+      if (rewards.activeDays.length > MAX_ACTIVE_DAYS) {
+        rewards.activeDays = rewards.activeDays.slice(rewards.activeDays.length - MAX_ACTIVE_DAYS);
+      }
+    }
+    const rhythm = getPracticeRhythm(state, dateKey);
+    rewards.bestDayStreak = Math.max(rewards.bestDayStreak, rhythm.currentStreak);
+    return rhythm;
+  }
+
+  /**
+   * Computes 0–3 star progression for one multiplication table without mutating `state.facts`.
+   * 1★ all 12 seen, 2★ ≥9/12 at ≥65% mastery (unlocks Table Mastery Check), 3★ check passed.
+   */
+  function getTableProgress(state, table) {
+    const rewards = ensureRewards(state);
+    let seenCount = 0;
+    let strongCount = 0;
+    let masteredCount = 0;
+
+    for (let b = 1; b <= 12; b++) {
+      const f = state.facts ? state.facts[getFactKey(table, b)] : null;
+      if (!f || !f.attempts) continue;
+      seenCount += 1;
+      if (f.mastery >= TABLE_CHECK_STRONG_MASTERY) strongCount += 1;
+      if (f.mastery >= 80) masteredCount += 1;
+    }
+
+    const cert = Object.prototype.hasOwnProperty.call(rewards.tablesCertified, String(table))
+      ? rewards.tablesCertified[String(table)]
+      : null;
+    const certified = Boolean(cert);
+    const fluent = Boolean(cert && cert.fluent);
+    const checkUnlocked = certified || strongCount >= TABLE_CHECK_UNLOCK_MIN_FACTS;
+    const stars = certified ? 3 : (checkUnlocked ? 2 : (seenCount === 12 ? 1 : 0));
+
+    return {
+      table,
+      seenCount,
+      strongCount,
+      masteredCount,
+      stars,
+      checkUnlocked,
+      certified,
+      fluent
+    };
+  }
+
+  /** Returns progression summaries for tables 1–12. */
+  function getAllTablesProgress(state) {
+    const list = [];
+    for (let n = 1; n <= 12; n++) list.push(getTableProgress(state, n));
+    return list;
+  }
+
+  /** Returns tables that are unlocked for a Mastery Check but not certified yet. */
+  function getReadyCheckTables(state, selectedOnly = true) {
+    const selected = selectedOnly ? new Set(state.settings.selectedTables) : null;
+    return getAllTablesProgress(state)
+      .filter(p => p.checkUnlocked && !p.certified && (!selected || selected.has(p.table)))
+      .map(p => p.table);
+  }
+
+  /**
+   * Starts a focused 12-question Table Mastery Check for `table` (`table × 1..12`),
+   * shuffled deterministically with `rng`.
+   */
+  function startTableCheck(state, table, rng = Math.random) {
+    if (!Number.isInteger(table) || table < 1 || table > 12) return null;
+    const facts = [];
+    for (let b = 1; b <= 12; b++) facts.push({ a: table, b });
+    for (let i = facts.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      const tmp = facts[i];
+      facts[i] = facts[j];
+      facts[j] = tmp;
+    }
+
+    state.round = {
+      mode: 'check',
+      checkTable: table,
+      total: 12,
+      answered: 0,
+      correct: 0,
+      totalScore: 0,
+      missed: [],
+      corrected: [],
+      queue: facts,
+      warmup: [],
+      praise: null,
+      done: false,
+      counted: false,
+      finalized: false,
+      newMilestones: [],
+      checkResult: null
+    };
+    return state.round;
+  }
+
+  /**
+   * Evaluates a completed Table Mastery Check and records certification when passed.
+   * Preserves the original certification timestamp on retakes while upgrading best scores.
+   */
+  function evaluateTableCheck(state, now = Date.now()) {
+    if (state.round.mode !== 'check' || !Number.isInteger(state.round.checkTable) || !isRoundComplete(state)) {
+      return null;
+    }
+    const rewards = ensureRewards(state);
+    const stats = roundSummaryStats(state);
+    const passed = stats.correct >= TABLE_CHECK_PASS_CORRECT && stats.avgScore >= TABLE_CHECK_PASS_MIN_SCORE;
+    const fluent = passed && stats.correct === 12 && stats.avgScore === 100;
+    const key = String(state.round.checkTable);
+    const prev = Object.prototype.hasOwnProperty.call(rewards.tablesCertified, key)
+      ? rewards.tablesCertified[key]
+      : null;
+    const newlyCertified = Boolean(passed && !prev);
+
+    if (passed) {
+      if (!state.round.checkResult) {
+        rewards.checksPassed += 1;
+      }
+      rewards.tablesCertified[key] = {
+        passedAt: prev ? prev.passedAt : now,
+        bestAccuracy: Math.max(prev ? prev.bestAccuracy : 0, stats.accuracy),
+        bestAvgScore: Math.max(prev ? prev.bestAvgScore : 0, stats.avgScore),
+        fluent: Boolean((prev && prev.fluent) || fluent)
+      };
+    }
+
+    state.round.checkResult = {
+      table: state.round.checkTable,
+      passed,
+      fluent,
+      newlyCertified
+    };
+    return state.round.checkResult;
+  }
+
+  /**
+   * Evaluates all 30 quiet milestones and records any newly unlocked ones idempotently.
+   * Returns the array of newly unlocked milestone IDs.
+   */
+  function evaluateMilestones(state, roundOutcome = {}, now = Date.now(), todayKey = toLocalDateKey(now)) {
+    const rewards = ensureRewards(state);
+    const rhythm = getPracticeRhythm(state, todayKey);
+    const isCert = (n) => Object.prototype.hasOwnProperty.call(rewards.tablesCertified, String(n));
+    const certKeys = Object.keys(rewards.tablesCertified).filter(k => TABLE_KEY_RE.test(k));
+    const certCount = certKeys.length;
+    const anyFluentCheck = certKeys.some(k => Boolean(rewards.tablesCertified[k] && rewards.tablesCertified[k].fluent));
+
+    let seenFacts = 0;
+    let masteredFacts = 0;
+    let squaresMastered = true;
+    for (let a = 1; a <= 12; a++) {
+      for (let b = 1; b <= 12; b++) {
+        const f = state.facts ? state.facts[getFactKey(a, b)] : null;
+        if (f && f.attempts > 0) {
+          seenFacts += 1;
+          if (f.mastery >= 80) {
+            masteredFacts += 1;
+          } else if (a === b) {
+            squaresMastered = false;
+          }
+        } else if (a === b) {
+          squaresMastered = false;
+        }
+      }
+    }
+
+    const bestAnswerStreak = Math.max(
+      rewards.bestAnswerStreak,
+      (state.session && typeof state.session.streak === 'number') ? state.session.streak : 0
+    );
+
+    const checks = {
+      // Practice Habit (6)
+      firstRound: roundOutcome.mode === 'normal' || rewards.roundsCompleted >= 1 || state.practice.rounds > 0,
+      fiveRounds: rewards.roundsCompleted >= 5,
+      twentyRounds: rewards.roundsCompleted >= 20,
+      fiftyRounds: rewards.roundsCompleted >= 50,
+      sittingGoal: Boolean(roundOutcome.done) || isPracticeDone(state),
+      longRound: roundOutcome.mode === 'normal' && roundOutcome.answered >= 30,
+      // Consistency & Days (6)
+      steadyStart: rhythm.totalDays >= 3,
+      weeklyRhythm: rhythm.activeLast7Count >= 5,
+      fullWeek: rhythm.bestStreak >= 7,
+      consistentLearner: rhythm.totalDays >= 14,
+      thirtyDays: rhythm.totalDays >= 30,
+      sixtyDays: rhythm.totalDays >= 60,
+      // Table Mastery (7)
+      firstTable: certCount >= 1,
+      threeTables: certCount >= 3,
+      halfGrid: certCount >= 6,
+      foundations: [2, 3, 4, 5].every(isCert),
+      trickyTables: [6, 7, 8, 9].every(isCert),
+      upperTables: [10, 11, 12].every(isCert),
+      completeGrid: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].every(isCert),
+      // Fluency & Accuracy (6)
+      cleanSweep: roundOutcome.mode === 'normal' && roundOutcome.answered > 0 && roundOutcome.missedCount === 0,
+      threePerfect: rewards.perfectRounds >= 3,
+      quickRecall: roundOutcome.mode === 'normal' && roundOutcome.answered >= 10 && roundOutcome.missedCount === 0 && roundOutcome.avgScore === 100,
+      fluentCheck: Boolean(roundOutcome.checkResult && roundOutcome.checkResult.fluent) || anyFluentCheck,
+      streakTen: bestAnswerStreak >= 10,
+      streakTwentyFive: bestAnswerStreak >= 25,
+      // Grid & Resilience (5)
+      bounceBack: roundOutcome.mode === 'retry' && roundOutcome.answered > 0 && roundOutcome.missedCount === 0,
+      firstTwentyFive: masteredFacts >= 25,
+      halfFacts: masteredFacts >= 72,
+      allFactsSeen: seenFacts >= 144,
+      squaresMaster: squaresMastered
+    };
+
+    const newlyUnlocked = [];
+    for (const id of MILESTONE_IDS) {
+      if (Object.prototype.hasOwnProperty.call(rewards.milestones, id)) continue;
+      if (checks[id]) {
+        rewards.milestones[id] = now;
+        newlyUnlocked.push(id);
+      }
+    }
+    return newlyUnlocked;
   }
 
   /* =========================================================
@@ -763,12 +1354,19 @@
     WARMUP_COUNT,
     SESSIONS_PER_SITTING,
     PRACTICE_RESET_MS,
+    TABLE_CHECK_UNLOCK_MIN_FACTS,
+    TABLE_CHECK_STRONG_MASTERY,
+    TABLE_CHECK_PASS_CORRECT,
+    TABLE_CHECK_PASS_MIN_SCORE,
+    STREAK_GRACE_DAYS,
+    MILESTONE_IDS,
     createDefaultState,
     loadState,
     saveState,
     normalizeDigits,
     getFactKey,
     getFact,
+    formatTableRanges,
     getActivePool,
     pickWarmupFacts,
     pruneWarmup,
@@ -780,9 +1378,23 @@
     roundProgress,
     roundSummaryStats,
     buildPraise,
+    resetPracticeIfExpired,
     touchPractice,
     isPracticeDone,
+    getPracticeResetRemainingMs,
+    getPracticeResetParts,
     startRound,
+    toLocalDateKey,
+    parseDateKey,
+    dayKeyFromIndex,
+    getPracticeRhythm,
+    recordActiveDay,
+    getTableProgress,
+    getAllTablesProgress,
+    getReadyCheckTables,
+    startTableCheck,
+    evaluateTableCheck,
+    evaluateMilestones,
     getStrategyHint,
     getSkipCount
   };

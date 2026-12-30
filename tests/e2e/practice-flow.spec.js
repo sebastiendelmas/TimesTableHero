@@ -79,9 +79,9 @@ test.beforeEach(async ({ page }) => {
 
 test('a full practice round: progress, feedback, summary and a new round', async ({ page }) => {
   // Choose a 10-question round in Setup
-  await page.getByRole('button', { name: /Setup|⚙️/ }).click();
+  await page.locator('.nav-btn[data-view="settings"]').click();
   await page.locator('.round-len-btn[data-round="10"]').click();
-  await page.getByRole('button', { name: /Practice|🎯/ }).click();
+  await page.locator('.nav-btn[data-view="practice"]').click();
 
   await expect(page.locator('#round-progress-text')).toHaveText('Question 1 / 10');
   await expect(page.locator('#round-progress-count')).toHaveText('0%');
@@ -121,7 +121,8 @@ test('a full practice round: progress, feedback, summary and a new round', async
 
 test('wrong answers get a strategy hint and the fact is re-asked soon', async ({ page }) => {
   const missed = await answerWrong(page);
-  await expect(page.locator('.feedback-hint')).toContainText('💡');
+  await expect(page.locator('.feedback-hint')).toBeVisible();
+  await expect(page.locator('.feedback-hint')).not.toBeEmpty();
   await expect(page.locator('.feedback-skip')).toContainText(/\d/);
   await advanceAfterWrong(page);
 
@@ -141,24 +142,26 @@ test('wrong answers get a strategy hint and the fact is re-asked soon', async ({
 });
 
 test('hints can be turned off in settings and the setting persists', async ({ page }) => {
-  await page.getByRole('button', { name: /Setup|⚙️/ }).click();
+  await page.locator('.nav-btn[data-view="settings"]').click();
+  await page.locator('#details-comfort > summary').click();
   await page.locator('label.switch:has(#toggle-show-hints)').click();
   await expect(page.locator('#toggle-show-hints')).not.toBeChecked();
 
-  await page.getByRole('button', { name: /Practice|🎯/ }).click();
+  await page.locator('.nav-btn[data-view="practice"]').click();
   await answerWrong(page);
   await expect(page.locator('.feedback-hint')).toHaveCount(0);
   await advanceAfterWrong(page);
 
   await page.reload();
-  await page.getByRole('button', { name: /Setup|⚙️/ }).click();
+  await page.locator('.nav-btn[data-view="settings"]').click();
+  await page.locator('#details-comfort > summary').click();
   await expect(page.locator('#toggle-show-hints')).not.toBeChecked();
 });
 
 test('an unfinished round survives a reload', async ({ page }) => {
-  await page.getByRole('button', { name: /Setup|⚙️/ }).click();
+  await page.locator('.nav-btn[data-view="settings"]').click();
   await page.locator('.round-len-btn[data-round="10"]').click();
-  await page.getByRole('button', { name: /Practice|🎯/ }).click();
+  await page.locator('.nav-btn[data-view="practice"]').click();
 
   await answerCorrectly(page);
   await answerCorrectly(page);
