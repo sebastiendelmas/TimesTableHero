@@ -17,6 +17,7 @@ test('createDefaultState has the expected learner-safe defaults', () => {
   assert.equal(s.settings.showNumpad, true);
   assert.deepEqual(s.settings.selectedTables, [2, 3, 4, 5, 6, 7, 8, 9]);
   assert.equal(s.round.total, 0);
+  assert.equal(s.round.finalized, false);
   assert.deepEqual(s.round.missed, []);
   assert.equal(s.round.queue, null);
   assert.deepEqual(s.reviewQueue, []);
@@ -28,6 +29,25 @@ test('empty storage loads as fresh defaults', () => {
   const s = core.loadState(fakeStorage(), 'de');
   assert.equal(s.settings.locale, 'de');
   assert.equal(s.stepCount, 0);
+});
+
+test('round.finalized defaults to false and round-trips through save/load', () => {
+  const storage = fakeStorage();
+  const s = core.createDefaultState('en');
+  assert.equal(s.round.finalized, false);
+  core.saveState(storage, s);
+  assert.equal(core.loadState(storage, 'en').round.finalized, false);
+
+  s.round.finalized = true;
+  core.saveState(storage, s);
+  assert.equal(core.loadState(storage, 'en').round.finalized, true);
+
+  const sanitizedFalse = core.loadState(fakeStorage(JSON.stringify({ round: { finalized: 'false' } })), 'en');
+  assert.equal(sanitizedFalse.round.finalized, false);
+  const sanitizedYes = core.loadState(fakeStorage(JSON.stringify({ round: { finalized: 'yes' } })), 'en');
+  assert.equal(sanitizedYes.round.finalized, false);
+  const unset = core.loadState(fakeStorage(JSON.stringify({ round: {} })), 'en');
+  assert.equal(unset.round.finalized, false);
 });
 
 test('state survives a save/load round trip', () => {
@@ -181,4 +201,27 @@ test('loadState deduplicates selectedTables and clamps non-finite numbers', () =
   assert.equal(s.settings.analyticsEnabled, false);
   assert.deepEqual(s.session, { streak: 0, answered: 0, totalScore: 0, totalTime: 0 });
   assert.deepEqual(s.round.praise.vars, { accuracy: 80, prevAccuracy: 60 });
+});
+
+test('theme setting defaults to auto, persists light/dark, and rejects invalid values', () => {
+  assert.equal(core.createDefaultState('en').settings.theme, 'auto');
+
+  const light = core.loadState(fakeStorage(JSON.stringify({ settings: { theme: 'light' } })), 'en');
+  assert.equal(light.settings.theme, 'light');
+
+  const dark = core.loadState(fakeStorage(JSON.stringify({ settings: { theme: 'dark' } })), 'en');
+  assert.equal(dark.settings.theme, 'dark');
+
+  const invalid = core.loadState(fakeStorage(JSON.stringify({ settings: { theme: 'neon' } })), 'en');
+  assert.equal(invalid.settings.theme, 'auto');
+});
+
+test('formatTableRanges compresses contiguous runs of 3 or more tables', () => {
+  assert.equal(core.formatTableRanges([]), '');
+  assert.equal(core.formatTableRanges([5]), '5');
+  assert.equal(core.formatTableRanges([2, 3]), '2, 3');
+  assert.equal(core.formatTableRanges([2, 3, 4, 5, 6, 7, 8, 9]), '2–9');
+  assert.equal(core.formatTableRanges([6, 7, 8, 9]), '6–9');
+  assert.equal(core.formatTableRanges([2, 3, 5, 6, 7, 8, 12]), '2, 3, 5–8, 12');
+  assert.equal(core.formatTableRanges([9, 2, 7, 2, 8, 6, 0, 13, 'x']), '2, 6–9');
 });

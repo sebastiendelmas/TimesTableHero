@@ -69,6 +69,9 @@
       languageSelect.setAttribute('aria-label', t('language'));
     }
     document.title = t('pageTitle');
+    if (milestonesDetailsSummary) {
+      milestonesDetailsSummary.textContent = t('viewAllMilestones', { total: core.MILESTONE_IDS.length });
+    }
   }
 
   function loadState() {
@@ -122,18 +125,24 @@
   const hudScore = document.getElementById('hud-score');
   const hudTime = document.getElementById('hud-time');
   const hudMastery = document.getElementById('hud-mastery');
+  const asideTables = document.getElementById('aside-tables');
+  const asideProgress = document.getElementById('aside-progress');
+  const asideMissed = document.getElementById('aside-missed');
+  const btnAsideSetup = document.getElementById('btn-aside-setup');
+  const emptyTablesState = document.getElementById('empty-tables-state');
+  const btnEmptyOpenSetup = document.getElementById('btn-empty-open-setup');
 
   const timerTrack = document.getElementById('timer-track');
   const timerFill = document.getElementById('timer-fill');
   const activeTablesLabel = document.getElementById('active-tables-label');
-  const btnQuickKeyboard = document.getElementById('btn-quick-keyboard');
   const factStatusBadge = document.getElementById('fact-status-badge');
   const mathPrompt = document.getElementById('math-prompt');
   const answerForm = document.getElementById('answer-form');
   const answerSlot = document.getElementById('answer-slot');
   const submitBtn = document.getElementById('submit-btn');
-  const keyboardOnlyHint = document.getElementById('keyboard-only-hint');
   const feedbackBanner = document.getElementById('feedback-banner');
+  const feedbackTipSlot = document.getElementById('feedback-tip-slot');
+  const answerLive = document.getElementById('answer-live');
   const numpad = document.getElementById('numpad');
   const numpadSubmitKey = document.getElementById('numpad-submit-key');
 
@@ -150,6 +159,10 @@
   const summaryStats = document.getElementById('summary-stats');
   const summaryMissedBlock = document.getElementById('summary-missed-block');
   const summaryDone = document.getElementById('summary-done');
+  const summaryDoneTimer = document.getElementById('summary-done-timer');
+  const milestoneToastRegion = document.getElementById('milestone-toast-region');
+  const summaryDailyDots = document.getElementById('summary-daily-dots');
+  const summaryCheckPrompt = document.getElementById('summary-check-prompt');
   const roundCountdownRow = document.getElementById('summary-countdown');
   const roundCountdownText = document.getElementById('summary-countdown-text');
   const roundCountdownFill = document.getElementById('summary-countdown-fill');
@@ -168,6 +181,29 @@
   const cellInspector = document.getElementById('cell-inspector');
   const btnHeatmapFilter = document.getElementById('btn-heatmap-filter');
 
+  const rhythmStreak = document.getElementById('rhythm-streak');
+  const rhythmBest = document.getElementById('rhythm-best');
+  const rhythmTotal = document.getElementById('rhythm-total');
+  const rhythmWeek = document.getElementById('rhythm-week');
+  const rhythmGraceNote = document.getElementById('rhythm-grace-note');
+  const tablesCertifiedCount = document.getElementById('tables-certified-count');
+  const tablesMasteryGrid = document.getElementById('tables-mastery-grid');
+  const tablesMasteryNote = document.getElementById('tables-mastery-note');
+  const milestonesCount = document.getElementById('milestones-count');
+  const milestonesGrid = document.getElementById('milestones-grid');
+  const milestonesSummaryText = document.getElementById('milestones-summary-text');
+  const milestonesDetailsSummary = document.getElementById('milestones-details-summary');
+  const btnMilestonesFilter = document.getElementById('btn-milestones-filter');
+  let milestonesUnlockedOnly = false;
+
+  const metaThemeColor = document.getElementById('meta-theme-color');
+  const privacyLink = document.getElementById('privacy-link');
+  const themeBtns = document.getElementById('theme-btns');
+  const detailsComfort = document.getElementById('details-comfort');
+  const colorSchemeQuery = typeof window.matchMedia === 'function'
+    ? window.matchMedia('(prefers-color-scheme: dark)')
+    : null;
+
   const tableGrid = document.getElementById('table-grid');
   const targetTimeSlider = document.getElementById('target-time-slider');
   const targetTimeValue = document.getElementById('target-time-value');
@@ -183,6 +219,12 @@
   const languageSelect = document.getElementById('language-select');
 
   const resetModal = document.getElementById('reset-modal');
+  const checkConfirmModal = document.getElementById('check-confirm-modal');
+  const checkModalTitle = document.getElementById('check-modal-title');
+  const checkModalDesc = document.getElementById('check-modal-desc');
+  const btnCancelCheck = document.getElementById('btn-cancel-check');
+  const btnConfirmCheck = document.getElementById('btn-confirm-check');
+  let pendingCheckTable = null;
 
   /* =========================================================
      WEB AUDIO SYNTHESIZER (Zero External Audio Files)
@@ -307,7 +349,8 @@
       const div = document.createElement('div');
       div.id = 'answerDisplay';
       div.className = 'answer-display';
-      div.setAttribute('aria-hidden', 'false');
+      div.setAttribute('role', 'img');
+      div.setAttribute('aria-label', `${t('yourAnswer')}: ${t('emptyAnswer')}`);
 
       div.addEventListener('pointerdown', (e) => {
         e.preventDefault();
@@ -321,12 +364,12 @@
       clearBtn.addEventListener('pointerdown', (e) => {
         e.preventDefault();
         if (!awaitingNext && !isPausedFeedback) {
-          setCurrentAnswer('');
+          setCurrentAnswer('', true);
         }
       });
       clearBtn.addEventListener('click', (e) => {
         if (e.detail === 0 && !awaitingNext && !isPausedFeedback) {
-          setCurrentAnswer('');
+          setCurrentAnswer('', true);
         }
       });
 
@@ -361,13 +404,18 @@
     }
   }
 
-  function setCurrentAnswer(val) {
+  function setCurrentAnswer(val, announce = false) {
     currentAnswer = normalizeDigits(val).replace(/\D/g, '').slice(0, 3);
     if (answerInputEl) {
       answerInputEl.value = currentAnswer;
     }
     if (answerDisplayEl) {
       updateAnswerDisplayUI();
+    }
+    if (announce && answerLive) {
+      answerLive.textContent = `${t('yourAnswer')}: ${currentAnswer === '' ? t('emptyAnswer') : currentAnswer}`;
+    } else if (!announce && currentAnswer === '' && answerLive && answerLive.textContent !== '') {
+      answerLive.textContent = '';
     }
     emitIdleIfReady();
   }
@@ -393,6 +441,31 @@
     if (clearInlineBtnEl) {
       clearInlineBtnEl.classList.toggle('hidden', paused || currentAnswer === '');
     }
+    answerDisplayEl.setAttribute(
+      'aria-label',
+      `${t('yourAnswer')}: ${currentAnswer === '' ? t('emptyAnswer') : currentAnswer}`
+    );
+  }
+
+  function applyTheme() {
+    const mode = state.settings.theme || 'auto';
+    if (mode === 'light' || mode === 'dark') {
+      document.documentElement.dataset.theme = mode;
+    } else {
+      delete document.documentElement.dataset.theme;
+    }
+    const isDark = mode === 'dark' || (mode === 'auto' && Boolean(colorSchemeQuery && colorSchemeQuery.matches));
+    if (metaThemeColor) {
+      metaThemeColor.setAttribute('content', isDark ? '#0b1120' : '#4338ca');
+    }
+    if (privacyLink) {
+      privacyLink.setAttribute(
+        'href',
+        mode === 'dark'
+          ? './privacy.html#theme-dark'
+          : (mode === 'light' ? './privacy.html#theme-light' : './privacy.html')
+      );
+    }
   }
 
   function syncInputModeUI(shouldFocusInput = false) {
@@ -401,7 +474,7 @@
 
     updateInputModeLabels();
     numpad.classList.toggle('hidden', !numpadOn);
-    keyboardOnlyHint.classList.toggle('hidden', phoneOn || numpadOn);
+    document.body.classList.toggle('has-numpad', numpadOn);
 
     togglePhoneKeyboard.checked = phoneOn;
     toggleNumpad.checked = numpadOn;
@@ -410,27 +483,32 @@
   }
 
   function updateInputModeLabels() {
-    const phoneOn = state.settings.allowPhoneKeyboard;
-    btnQuickKeyboard.textContent = phoneOn ? `⌨️ ${t('phoneOn')}` : `📱 ${t('phoneOff')}`;
-    btnQuickKeyboard.classList.toggle('kb-on', phoneOn);
-    btnQuickKeyboard.setAttribute('aria-pressed', String(phoneOn));
     if (answerInputEl) answerInputEl.setAttribute('aria-label', t('feedbackKeyboard'));
     if (clearInlineBtnEl) clearInlineBtnEl.setAttribute('aria-label', t('clear'));
+    if (answerDisplayEl) {
+      answerDisplayEl.setAttribute(
+        'aria-label',
+        `${t('yourAnswer')}: ${currentAnswer === '' ? t('emptyAnswer') : currentAnswer}`
+      );
+    }
   }
 
   function setSubmitButtonsState(isNext) {
+    numpad.classList.toggle('is-paused', Boolean(isNext));
     if (isNext) {
       submitBtn.textContent = t('next');
       submitBtn.classList.remove('btn-primary');
       submitBtn.classList.add('btn-next');
       numpadSubmitKey.textContent = t('next');
+      numpadSubmitKey.dir = document.documentElement.dir || 'ltr';
       numpadSubmitKey.classList.add('next-state');
       numpadSubmitKey.setAttribute('aria-label', t('next'));
     } else {
       submitBtn.textContent = t('check');
       submitBtn.classList.add('btn-primary');
       submitBtn.classList.remove('btn-next');
-      numpadSubmitKey.textContent = '✓';
+      numpadSubmitKey.replaceChildren(createSvgIcon('check'));
+      numpadSubmitKey.removeAttribute('dir');
       numpadSubmitKey.classList.remove('next-state');
       numpadSubmitKey.setAttribute('aria-label', t('submitAnswer'));
     }
@@ -485,9 +563,16 @@
     }
   }
 
+  function clearFeedbackTip() {
+    if (!feedbackTipSlot) return;
+    feedbackTipSlot.replaceChildren();
+    feedbackTipSlot.classList.add('hidden');
+  }
+
   function startNextCard() {
     clearTimeout(autoAdvanceTimer);
     stopTimerBar();
+    clearFeedbackTip();
     awaitingNext = false;
     isPausedFeedback = false;
     lastFeedback = null;
@@ -504,15 +589,27 @@
     setSubmitButtonsState(false);
 
     if (!currentCard) {
+      clearFeedbackTip();
+      views.practice.classList.add('empty-active');
+      views.practice.classList.remove('summary-active');
+      practiceCard.classList.add('hidden');
+      roundSummary.classList.add('hidden');
+      if (emptyTablesState) emptyTablesState.classList.remove('hidden');
       mathPrompt.textContent = t('selectSetup');
       factStatusBadge.textContent = t('noTables');
       submitBtn.disabled = true;
       updateAnswerDisplayUI();
       feedbackBanner.className = 'feedback-banner empty';
       feedbackBanner.textContent = t('openSetup');
+      updateHUD();
       emitIdleIfReady();
       return;
     }
+
+    views.practice.classList.remove('empty-active', 'summary-active');
+    if (emptyTablesState) emptyTablesState.classList.add('hidden');
+    roundSummary.classList.add('hidden');
+    practiceCard.classList.remove('hidden');
 
     lastCardKey = currentCard.key;
     submitBtn.disabled = false;
@@ -601,6 +698,7 @@
   }
 
   function renderAnswerFeedback(result, userAnswer) {
+    clearFeedbackTip();
     const correctAnswer = result.correctAnswer;
     const nodes = [];
 
@@ -618,7 +716,7 @@
     } else if (result.kind === 'slow') {
       feedbackBanner.className = 'feedback-banner slow';
       const title = document.createElement('div');
-      title.textContent = `${t('slowAnswer')} ⏱️ ${result.score}%`;
+      title.textContent = `${t('slowAnswer')} (${result.score}%)`;
       const sub = document.createElement('div');
       sub.className = 'feedback-sub';
       sub.textContent = t('slowAnswerHelp', {
@@ -628,28 +726,39 @@
       nodes.push(title, sub);
     } else {
       feedbackBanner.className = 'feedback-banner wrong';
-      const title = document.createElement('div');
-      title.append(
-        document.createTextNode(`${t('wrongAnswer')} `),
-        makeFormulaSpan(`${currentCard.a} × ${currentCard.b} = ${correctAnswer}`)
-      );
+      const answerLine = document.createElement('div');
+      answerLine.className = 'feedback-answer';
+      answerLine.appendChild(makeFormulaSpan(`${currentCard.a} × ${currentCard.b} = ${correctAnswer}`));
+
       const sub = document.createElement('div');
       sub.className = 'feedback-sub';
-      sub.textContent = t('wrongHelp', { answer: userAnswer });
-      nodes.push(title, sub);
+      sub.textContent = `${t('wrongAnswer')} ${t('wrongHelp', { answer: userAnswer })}`;
+      nodes.push(answerLine, sub);
 
-      if (state.settings.showHints) {
+      if (state.settings.showHints && feedbackTipSlot) {
+        const tipBox = document.createElement('div');
+        tipBox.className = 'feedback-tip-box';
+
         const hint = getStrategyHint(currentCard.a, currentCard.b);
         const hintEl = document.createElement('div');
         hintEl.className = 'feedback-hint';
-        hintEl.textContent = `💡 ${t(hint.key, hint.vars)}`;
+        hintEl.setAttribute('dir', 'auto');
+        const hintIcon = createSvgIcon('bulb', 'feedback-hint-icon');
+        const hintText = document.createElement('span');
+        hintText.textContent = t(hint.key, hint.vars);
+        hintEl.append(hintIcon, hintText);
+
         const skipEl = document.createElement('div');
         skipEl.className = 'feedback-skip';
+        skipEl.setAttribute('dir', 'auto');
         skipEl.textContent = t('hintSkip', {
           n: Math.min(currentCard.a, currentCard.b),
           skip: getSkipCount(currentCard.a, currentCard.b)
         });
-        nodes.push(hintEl, skipEl);
+
+        tipBox.append(hintEl, skipEl);
+        feedbackTipSlot.replaceChildren(tipBox);
+        feedbackTipSlot.classList.remove('hidden');
       }
     }
 
@@ -727,6 +836,8 @@
     roundProgressTrack.setAttribute('aria-valuemax', String(p.total));
     roundProgressTrack.setAttribute('aria-valuenow', String(p.answered));
     roundProgressTrack.setAttribute('aria-label', label);
+    if (asideProgress) asideProgress.textContent = `${p.answered} / ${p.total}`;
+    if (asideMissed) asideMissed.textContent = String((state.round.missed || []).length);
   }
 
   const ROUND_COUNTDOWN_SECONDS = 8;
@@ -764,14 +875,273 @@
     }, 1000);
   }
 
+  let practiceResetTimer = null;
+
+  function clearPracticeResetTimer() {
+    if (practiceResetTimer) {
+      clearTimeout(practiceResetTimer);
+      practiceResetTimer = null;
+    }
+  }
+
+  function formatPracticeReturnTimer(remainingMs) {
+    const { hours, minutes } = core.getPracticeResetParts(remainingMs);
+    if (hours > 0 && minutes > 0) {
+      return t('practiceReturnInHoursMinutes', { hours, minutes });
+    }
+    if (hours > 0) {
+      return t('practiceReturnInHours', { hours });
+    }
+    if (minutes > 0) {
+      return t('practiceReturnInMinutes', { minutes });
+    }
+    return '';
+  }
+
+  function syncPracticeDoneTimer(scheduleNext = false) {
+    if (!summaryDoneTimer) return;
+    clearPracticeResetTimer();
+    const now = Date.now();
+    if (core.resetPracticeIfExpired(state, now)) {
+      saveState();
+      if (!roundSummary.classList.contains('hidden')) {
+        renderRoundSummary();
+      }
+      return;
+    }
+    if (!state.round.done || isCheckRound() || isReviewRound()) {
+      summaryDoneTimer.textContent = '';
+      summaryDoneTimer.classList.add('hidden');
+      return;
+    }
+    const remainingMs = core.getPracticeResetRemainingMs(state, now);
+    const text = formatPracticeReturnTimer(remainingMs);
+    if (text) {
+      summaryDoneTimer.textContent = text;
+      summaryDoneTimer.classList.remove('hidden');
+    } else {
+      summaryDoneTimer.textContent = '';
+      summaryDoneTimer.classList.add('hidden');
+    }
+    if (
+      scheduleNext
+      && remainingMs > 0
+      && !roundSummary.classList.contains('hidden')
+      && views.practice.classList.contains('active')
+    ) {
+      const delay = ((remainingMs - 1) % 60_000) + 50;
+      practiceResetTimer = setTimeout(() => syncPracticeDoneTimer(true), delay);
+    }
+  }
+
+  function isCheckRound() {
+    return state.round.mode === 'check' && Number.isInteger(state.round.checkTable);
+  }
+
   function isReviewRound() {
-    return Array.isArray(state.round.queue);
+    if (isCheckRound()) return false;
+    return state.round.mode === 'retry' || Array.isArray(state.round.queue);
+  }
+
+  function createSvgIcon(kind, extraClass = '') {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '2');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    if (extraClass) svg.setAttribute('class', extraClass);
+
+    const add = (tag, attrs) => {
+      const el = document.createElementNS(ns, tag);
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+      svg.appendChild(el);
+    };
+
+    if (kind === 'seal') {
+      add('circle', { cx: 12, cy: 12, r: 9 });
+      add('path', { d: 'm8.5 12.5 2.4 2.4 4.8-5.2' });
+    } else if (kind === 'target') {
+      add('circle', { cx: 12, cy: 12, r: 9 });
+      add('circle', { cx: 12, cy: 12, r: 5 });
+      add('circle', { cx: 12, cy: 12, r: 1.5 });
+    } else if (kind === 'star') {
+      add('polygon', { points: '12 3 14.8 8.6 21 9.5 16.5 13.8 17.6 20 12 17 6.4 20 7.5 13.8 3 9.5 9.2 8.6 12 3' });
+    } else if (kind === 'calendar') {
+      add('rect', { x: 3, y: 5, width: 18, height: 16, rx: 2 });
+      add('path', { d: 'M16 3v4M8 3v4M3 10h18' });
+    } else if (kind === 'grid') {
+      add('rect', { x: 3, y: 3, width: 7, height: 7, rx: 1 });
+      add('rect', { x: 14, y: 3, width: 7, height: 7, rx: 1 });
+      add('rect', { x: 3, y: 14, width: 7, height: 7, rx: 1 });
+      add('rect', { x: 14, y: 14, width: 7, height: 7, rx: 1 });
+    } else if (kind === 'flame') {
+      add('path', { d: 'M12 3c.5 3.5-2 5.5-2 8.5a3 3 0 0 0 6 0c0-1.5-.5-2.5-1.2-3.5 2.5 1.5 4.2 4.3 4.2 7A7 7 0 0 1 5 15c0-4.5 3.5-8 7-12z' });
+    } else if (kind === 'award') {
+      add('circle', { cx: 12, cy: 8, r: 6 });
+      add('path', { d: 'M15.477 12.89 17 22l-5-3-5 3 1.523-9.11' });
+    } else if (kind === 'bulb') {
+      add('path', { d: 'M9 18h6' });
+      add('path', { d: 'M10 22h4' });
+      add('path', { d: 'M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2V17h6v-.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z' });
+    } else if (kind === 'check') {
+      svg.setAttribute('stroke-width', '2.6');
+      add('polyline', { points: '20 6 9 17 4 12' });
+    } else {
+      add('path', { d: 'm5 12 5 5L20 7' });
+    }
+    return svg;
+  }
+
+  function milestoneIconKind(id) {
+    if (['steadyStart', 'weeklyRhythm', 'fullWeek', 'consistentLearner', 'thirtyDays', 'sixtyDays'].includes(id)) {
+      return 'calendar';
+    }
+    if (['threeTables', 'halfGrid', 'foundations', 'trickyTables', 'upperTables', 'completeGrid', 'firstTwentyFive', 'halfFacts', 'allFactsSeen', 'squaresMaster'].includes(id)) {
+      return 'grid';
+    }
+    if (['firstTable', 'fluentCheck', 'sittingGoal'].includes(id)) {
+      return 'seal';
+    }
+    if (['cleanSweep', 'threePerfect', 'quickRecall', 'streakTen', 'streakTwentyFive', 'bounceBack'].includes(id)) {
+      return 'star';
+    }
+    return 'check';
+  }
+
+  const MAX_VISIBLE_TOASTS = 3;
+  const milestoneToastTimers = new Set();
+  const pendingToastQueue = [];
+  let activeToastCount = 0;
+
+  function scheduleToastTimer(fn, delay) {
+    const id = setTimeout(() => {
+      milestoneToastTimers.delete(id);
+      fn();
+    }, delay);
+    milestoneToastTimers.add(id);
+    return id;
+  }
+
+  function clearMilestoneToasts() {
+    for (const id of milestoneToastTimers) {
+      clearTimeout(id);
+    }
+    milestoneToastTimers.clear();
+    pendingToastQueue.length = 0;
+    activeToastCount = 0;
+    if (milestoneToastRegion) {
+      milestoneToastRegion.replaceChildren();
+    }
+  }
+
+  function mountMilestoneToast(id) {
+    activeToastCount += 1;
+    const titleText = t(`ms_${id}_title`);
+    const descText = t(`ms_${id}_desc`);
+
+    const toast = document.createElement('div');
+    toast.className = 'milestone-toast-item';
+    toast.setAttribute('role', 'status');
+    toast.dataset.milestone = id;
+    toast.setAttribute('aria-label', t('milestoneUnlocked', { title: titleText }));
+
+    const iconWrap = document.createElement('div');
+    iconWrap.className = 'milestone-toast-icon';
+    iconWrap.appendChild(createSvgIcon(milestoneIconKind(id)));
+
+    const body = document.createElement('div');
+    body.className = 'milestone-toast-body';
+
+    const eyebrow = document.createElement('div');
+    eyebrow.className = 'milestone-toast-eyebrow';
+    eyebrow.textContent = t('milestonesTitle');
+
+    const title = document.createElement('div');
+    title.className = 'milestone-toast-title';
+    title.textContent = titleText;
+
+    const desc = document.createElement('div');
+    desc.className = 'milestone-toast-desc';
+    desc.textContent = descText;
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'toast-close-btn';
+    closeBtn.setAttribute('aria-label', t('dismissNotification'));
+    closeBtn.textContent = '×';
+
+    body.append(eyebrow, title, desc);
+    toast.append(iconWrap, body, closeBtn);
+    milestoneToastRegion.appendChild(toast);
+
+    requestAnimationFrame(() => {
+      toast.classList.add('visible');
+    });
+
+    let dismissed = false;
+    let autoTimer = null;
+    const clearAutoTimer = () => {
+      if (autoTimer !== null) {
+        clearTimeout(autoTimer);
+        milestoneToastTimers.delete(autoTimer);
+        autoTimer = null;
+      }
+    };
+    const dismiss = () => {
+      if (dismissed) return;
+      dismissed = true;
+      clearAutoTimer();
+      toast.classList.remove('visible');
+      toast.classList.add('leaving');
+      scheduleToastTimer(() => {
+        if (toast.parentNode) toast.parentNode.removeChild(toast);
+        activeToastCount = Math.max(0, activeToastCount - 1);
+        drainMilestoneToastQueue();
+      }, 240);
+    };
+    const armAutoTimer = () => {
+      if (dismissed) return;
+      clearAutoTimer();
+      autoTimer = scheduleToastTimer(dismiss, 5500);
+    };
+
+    closeBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      dismiss();
+    });
+    toast.addEventListener('click', dismiss);
+    toast.addEventListener('mouseenter', clearAutoTimer);
+    toast.addEventListener('mouseleave', armAutoTimer);
+    toast.addEventListener('focusin', clearAutoTimer);
+    toast.addEventListener('focusout', armAutoTimer);
+    armAutoTimer();
+  }
+
+  function drainMilestoneToastQueue() {
+    if (!milestoneToastRegion) return;
+    while (activeToastCount < MAX_VISIBLE_TOASTS && pendingToastQueue.length > 0) {
+      const nextId = pendingToastQueue.shift();
+      mountMilestoneToast(nextId);
+    }
+  }
+
+  function showMilestoneToasts(ids) {
+    if (!milestoneToastRegion || !Array.isArray(ids) || ids.length === 0) return;
+    for (const id of ids) {
+      pendingToastQueue.push(id);
+    }
+    drainMilestoneToastQueue();
   }
 
   function showRoundSummary() {
     const alreadyShowing = !roundSummary.classList.contains('hidden');
     clearTimeout(autoAdvanceTimer);
     stopTimerBar();
+    clearFeedbackTip();
     awaitingNext = false;
     isPausedFeedback = false;
     currentCard = null;
@@ -779,24 +1149,70 @@
     setCurrentAnswer('');
     setSubmitButtonsState(false);
 
-    if (!alreadyShowing) {
-      if (!isReviewRound()) {
-        state.round.done = core.isPracticeDone(state);
-        const stats = core.roundSummaryStats(state);
-        state.round.praise = core.buildPraise(state.lastRound, stats.accuracy);
-        state.lastRound = { accuracy: stats.accuracy, score: stats.avgScore };
-        playSound('complete');
-        if (state.round.done) {
-          clearRoundCountdown();
-        } else {
-          startRoundCountdown();
+    if (!alreadyShowing && !state.round.finalized) {
+      const now = Date.now();
+      core.recordActiveDay(state, core.toLocalDateKey(now));
+      const stats = core.roundSummaryStats(state);
+
+      if (isCheckRound()) {
+        const res = state.round.checkResult || core.evaluateTableCheck(state, now);
+        state.round.praise = null;
+        const newly = core.evaluateMilestones(state, {
+          mode: 'check',
+          answered: stats.answered,
+          missedCount: stats.missedCount,
+          avgScore: stats.avgScore,
+          checkResult: res
+        }, now);
+        state.round.newMilestones = [...new Set([...(state.round.newMilestones || []), ...newly])];
+        if ((res && res.passed) || state.round.newMilestones.length > 0) {
+          playSound('complete');
+        }
+        if (newly.length > 0) {
+          showMilestoneToasts(newly);
+        }
+      } else if (isReviewRound()) {
+        state.round.praise = null;
+        const newly = core.evaluateMilestones(state, {
+          mode: 'retry',
+          answered: stats.answered,
+          missedCount: stats.missedCount,
+          avgScore: stats.avgScore
+        }, now);
+        state.round.newMilestones = [...new Set([...(state.round.newMilestones || []), ...newly])];
+        if (newly.length > 0) {
+          playSound('complete');
+          showMilestoneToasts(newly);
         }
       } else {
-        state.round.praise = null;
-        clearRoundCountdown();
+        state.round.done = core.isPracticeDone(state);
+        state.round.praise = core.buildPraise(state.lastRound, stats.accuracy);
+        state.lastRound = { accuracy: stats.accuracy, score: stats.avgScore };
+        const newly = core.evaluateMilestones(state, {
+          mode: 'normal',
+          answered: stats.answered,
+          missedCount: stats.missedCount,
+          avgScore: stats.avgScore,
+          done: state.round.done
+        }, now);
+        state.round.newMilestones = [...new Set([...(state.round.newMilestones || []), ...newly])];
+        playSound('complete');
+        if (newly.length > 0) {
+          showMilestoneToasts(newly);
+        }
       }
+      state.round.finalized = true;
     }
 
+    if (!alreadyShowing && !isCheckRound() && !isReviewRound() && !state.round.done) {
+      startRoundCountdown();
+    } else if (!alreadyShowing) {
+      clearRoundCountdown();
+    }
+
+    views.practice.classList.remove('empty-active');
+    views.practice.classList.add('summary-active');
+    if (emptyTablesState) emptyTablesState.classList.add('hidden');
     practiceCard.classList.add('hidden');
     roundSummary.classList.remove('hidden');
     renderRoundSummary();
@@ -807,12 +1223,110 @@
     emitIdleIfReady();
   }
 
+  function renderSummaryMissedChips(missed) {
+    summaryMissedList.replaceChildren();
+    if (missed.length === 0) {
+      const note = document.createElement('div');
+      note.className = 'summary-missed-empty';
+      note.textContent = t('noMissed');
+      summaryMissedList.appendChild(note);
+      btnRetryMissed.classList.add('hidden');
+    } else {
+      btnRetryMissed.classList.remove('hidden');
+      btnRetryMissed.textContent = t('retryMissed', { count: missed.length });
+      for (const item of missed) {
+        const chip = document.createElement('div');
+        chip.className = 'missed-chip math-formula';
+        chip.dir = 'ltr';
+        chip.textContent = `${item.a} × ${item.b} = ${item.a * item.b}`;
+        summaryMissedList.appendChild(chip);
+      }
+    }
+  }
+
+  function renderSummaryDailyDots() {
+    const limit = state.settings.sessionsPerSitting || core.SESSIONS_PER_SITTING;
+    const done = Math.min(state.practice.rounds, limit);
+    const group = document.createElement('div');
+    group.className = 'daily-dots-group';
+    group.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < limit; i++) {
+      const dot = document.createElement('span');
+      dot.className = 'daily-dot' + (i < done ? ' filled' : '');
+      group.appendChild(dot);
+    }
+    const label = document.createElement('span');
+    label.textContent = t('todayGoalProgress', { done, total: limit });
+    summaryDailyDots.replaceChildren(group, label);
+    summaryDailyDots.classList.remove('hidden');
+  }
+
+  function renderSummaryCheckPrompt() {
+    const ready = core.getReadyCheckTables(state, true);
+    summaryCheckPrompt.replaceChildren();
+    if (ready.length === 0) {
+      summaryCheckPrompt.classList.add('hidden');
+      return;
+    }
+    const table = ready[0];
+    const text = document.createElement('span');
+    text.textContent = t('checkReadyPrompt', { table });
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-secondary';
+    btn.id = 'btn-summary-start-check';
+    btn.textContent = t('checkStartBtn');
+    btn.addEventListener('click', () => startTableCheckRound(table));
+    summaryCheckPrompt.append(text, btn);
+    summaryCheckPrompt.classList.remove('hidden');
+  }
+
   function renderRoundSummary() {
     const round = state.round;
     const stats = core.roundSummaryStats(state);
 
+    if (isCheckRound()) {
+      const res = round.checkResult || {
+        table: round.checkTable,
+        passed: false,
+        fluent: false,
+        newlyCertified: false
+      };
+      summaryTrophy.className = `summary-hero-icon ${res.passed ? 'passed' : 'pending'}`;
+      summaryTrophy.replaceChildren(
+        createSvgIcon(res.passed ? 'seal' : 'target', 'summary-seal-svg')
+      );
+      if (res.passed) {
+        summaryTitle.textContent = t(res.fluent ? 'checkPassedFluent' : 'checkPassedTitle', { table: res.table });
+        summarySub.textContent = t('checkPassedSub', { correct: stats.correct, score: stats.avgScore });
+      } else {
+        summaryTitle.textContent = t('checkNotYetTitle', { table: res.table });
+        summarySub.textContent = t('checkNotYetSub', { correct: stats.correct, score: stats.avgScore });
+      }
+      summarySub.classList.remove('hidden');
+      summaryStats.classList.remove('hidden');
+      summaryMissedBlock.classList.remove('hidden');
+      summaryPraise.classList.add('hidden');
+      clearPracticeResetTimer();
+      summaryDone.classList.add('hidden');
+      if (summaryDoneTimer) {
+        summaryDoneTimer.textContent = '';
+        summaryDoneTimer.classList.add('hidden');
+      }
+      summaryDailyDots.classList.add('hidden');
+      summaryCheckPrompt.classList.add('hidden');
+      summaryScore.textContent = `${stats.avgScore}%`;
+      summaryAccuracy.textContent = `${stats.accuracy}%`;
+      summaryAccuracySub.textContent = `${stats.correct} / ${stats.answered}`;
+      summaryMissed.textContent = String(stats.missedCount);
+      renderSummaryMissedChips(round.missed);
+      btnNewRound.textContent = t('backToPractice');
+      return;
+    }
+
     if (isReviewRound()) {
-      summaryTrophy.textContent = '💪';
+      summaryTrophy.className = 'summary-hero-icon passed';
+      summaryTrophy.replaceChildren(createSvgIcon('check', 'summary-seal-svg'));
       summaryTitle.textContent = t('reviewDone');
       summarySub.classList.remove('hidden');
       summarySub.textContent = round.missed.length === 0
@@ -821,22 +1335,38 @@
       summaryStats.classList.add('hidden');
       summaryMissedBlock.classList.add('hidden');
       summaryPraise.classList.add('hidden');
+      clearPracticeResetTimer();
       summaryDone.classList.add('hidden');
+      if (summaryDoneTimer) {
+        summaryDoneTimer.textContent = '';
+        summaryDoneTimer.classList.add('hidden');
+      }
+      summaryDailyDots.classList.add('hidden');
+      summaryCheckPrompt.classList.add('hidden');
       btnRetryMissed.classList.add('hidden');
       btnNewRound.textContent = t('backToPractice');
       return;
     }
 
-    summaryTrophy.textContent = '🏆';
+    summaryTrophy.className = 'summary-hero-icon';
+    summaryTrophy.replaceChildren(createSvgIcon('award', 'summary-seal-svg'));
     summaryTitle.textContent = t('roundComplete');
     summarySub.classList.add('hidden');
     summaryStats.classList.remove('hidden');
     summaryMissedBlock.classList.remove('hidden');
+    renderSummaryDailyDots();
+    renderSummaryCheckPrompt();
     if (round.done) {
       summaryDone.classList.remove('hidden');
       btnNewRound.textContent = t('keepPracticing');
+      syncPracticeDoneTimer(true);
     } else {
+      clearPracticeResetTimer();
       summaryDone.classList.add('hidden');
+      if (summaryDoneTimer) {
+        summaryDoneTimer.textContent = '';
+        summaryDoneTimer.classList.add('hidden');
+      }
       btnNewRound.textContent = t('newRound');
     }
 
@@ -853,34 +1383,66 @@
       summaryPraise.classList.add('hidden');
     }
 
-    summaryMissedList.replaceChildren();
-    if (round.missed.length === 0) {
-      const note = document.createElement('div');
-      note.className = 'summary-missed-empty';
-      note.textContent = t('noMissed');
-      summaryMissedList.appendChild(note);
-      btnRetryMissed.classList.add('hidden');
-    } else {
-      btnRetryMissed.classList.remove('hidden');
-      btnRetryMissed.textContent = t('retryMissed', { count: round.missed.length });
-      for (const item of round.missed) {
-        const chip = document.createElement('div');
-        chip.className = 'missed-chip math-formula';
-        chip.dir = 'ltr';
-        chip.textContent = `${item.a} × ${item.b} = ${item.a * item.b}`;
-        summaryMissedList.appendChild(chip);
+    renderSummaryMissedChips(round.missed);
+  }
+
+  function switchView(targetView) {
+    navBtns.forEach(b => {
+      const isActive = b.dataset.view === targetView;
+      b.classList.toggle('active', isActive);
+      if (isActive) {
+        b.setAttribute('aria-current', 'page');
+      } else {
+        b.removeAttribute('aria-current');
       }
+    });
+    Object.entries(views).forEach(([key, el]) => {
+      el.classList.toggle('active', key === targetView);
+    });
+  }
+
+  function hasInProgressRound() {
+    return Boolean(
+      state.round
+      && state.round.total > 0
+      && state.round.answered > 0
+      && !core.isRoundComplete(state)
+    );
+  }
+
+  function startTableCheckRound(table) {
+    clearTimeout(autoAdvanceTimer);
+    stopTimerBar();
+    clearRoundCountdown();
+    clearPracticeResetTimer();
+    if (!core.startTableCheck(state, table, Math.random)) return;
+    lastCardKey = null;
+
+    switchView('practice');
+    views.practice.classList.remove('summary-active', 'empty-active');
+    if (emptyTablesState) emptyTablesState.classList.add('hidden');
+    roundSummary.classList.add('hidden');
+    practiceCard.classList.remove('hidden');
+    saveState();
+    updateHUD();
+    startNextCard();
+    if (!state.settings.allowPhoneKeyboard && !practiceCard.classList.contains('hidden')) {
+      focusElementQuietly(practiceCard);
     }
   }
 
   function startNewRound(retryFacts = null) {
     clearRoundCountdown();
+    clearPracticeResetTimer();
     core.startRound(state, retryFacts);
     lastCardKey = null;
 
+    views.practice.classList.remove('summary-active', 'empty-active');
+    if (emptyTablesState) emptyTablesState.classList.add('hidden');
     roundSummary.classList.add('hidden');
     practiceCard.classList.remove('hidden');
     saveState();
+    updateHUD();
     startNextCard();
     if (!state.settings.allowPhoneKeyboard && views.practice.classList.contains('active') && !practiceCard.classList.contains('hidden')) {
       focusElementQuietly(practiceCard);
@@ -891,7 +1453,10 @@
      HUD & LABELS
      ========================================================= */
   function updateHUD() {
-    hudStreak.textContent = `${state.session.streak} 🔥`;
+    const streakWrap = document.createElement('span');
+    streakWrap.className = 'streak-inline';
+    streakWrap.append(document.createTextNode(String(state.session.streak)), createSvgIcon('flame'));
+    hudStreak.replaceChildren(streakWrap);
 
     if (state.session.answered > 0) {
       const avgScore = Math.round(state.session.totalScore / state.session.answered);
@@ -904,9 +1469,15 @@
     }
 
     const pool = getActivePool();
+    const isCheck = isCheckRound();
+    const isEmpty = pool.length === 0 && !isCheck;
+    activeTablesLabel.classList.toggle('is-prominent', isCheck || isEmpty);
+
     if (pool.length === 0) {
       hudMastery.textContent = '0 / 0';
-      activeTablesLabel.textContent = t('noTablesSelected');
+      activeTablesLabel.textContent = isCheck
+        ? t('checkHeader', { table: state.round.checkTable })
+        : t('noTablesSelected');
     } else {
       let masteredCount = 0;
       for (const item of pool) {
@@ -916,12 +1487,216 @@
       }
       hudMastery.textContent = `${masteredCount} / ${pool.length}`;
 
-      const sorted = [...state.settings.selectedTables].sort((a, b) => a - b);
-      if (sorted.length === 12) {
-        activeTablesLabel.textContent = `${t('tables')}: ${t('allTablesRange')}`;
+      if (isCheck) {
+        activeTablesLabel.textContent = t('checkHeader', { table: state.round.checkTable });
       } else {
-        activeTablesLabel.textContent = t('tablesRange', { tables: sorted.join(', ') });
+        const uniqueTables = [...new Set(state.settings.selectedTables)];
+        if (uniqueTables.length === 12) {
+          activeTablesLabel.textContent = `${t('tables')}: ${t('allTablesRange')}`;
+        } else {
+          activeTablesLabel.textContent = t('tablesRange', {
+            tables: core.formatTableRanges(uniqueTables)
+          });
+        }
       }
+    }
+    activeTablesLabel.title = activeTablesLabel.textContent;
+    if (asideTables) {
+      if (isCheck) {
+        asideTables.textContent = `×${state.round.checkTable}`;
+      } else if (pool.length === 0) {
+        asideTables.textContent = '—';
+      } else {
+        const uniqueTables = [...new Set(state.settings.selectedTables)];
+        asideTables.textContent = uniqueTables.length === 12
+          ? '1–12'
+          : core.formatTableRanges(uniqueTables);
+      }
+    }
+    if (asideProgress) {
+      const p = core.roundProgress(state);
+      asideProgress.textContent = `${p.answered} / ${p.total}`;
+    }
+    if (asideMissed) {
+      asideMissed.textContent = String((state.round.missed || []).length);
+    }
+  }
+
+  function formatWeekdayNarrow(day) {
+    try {
+      return new Intl.DateTimeFormat(activeLocale, { weekday: 'narrow', timeZone: 'UTC' })
+        .format(new Date(`${day.dateKey}T00:00:00Z`));
+    } catch (_) {
+      return ['S', 'M', 'T', 'W', 'T', 'F', 'S'][day.weekday] || '';
+    }
+  }
+
+  function renderMasteryOverview() {
+    const rhythm = core.getPracticeRhythm(state, core.toLocalDateKey());
+    rhythmStreak.textContent = String(rhythm.currentStreak);
+    rhythmBest.textContent = String(rhythm.bestStreak);
+    rhythmTotal.textContent = String(rhythm.totalDays);
+    rhythmGraceNote.classList.toggle('hidden', !rhythm.graceActive);
+
+    rhythmWeek.replaceChildren();
+    for (const day of rhythm.last7Days) {
+      const col = document.createElement('div');
+      col.className = 'rhythm-day';
+      col.setAttribute('role', 'listitem');
+      col.setAttribute('aria-label', day.dateKey);
+
+      const dot = document.createElement('span');
+      dot.className = 'rhythm-dot'
+        + (day.active ? ' active' : '')
+        + (day.isToday ? ' today' : '');
+      dot.setAttribute('aria-hidden', 'true');
+
+      const label = document.createElement('span');
+      label.className = 'rhythm-day-label';
+      label.textContent = formatWeekdayNarrow(day);
+      label.setAttribute('aria-hidden', 'true');
+
+      col.append(dot, label);
+      rhythmWeek.appendChild(col);
+    }
+
+    const tables = core.getAllTablesProgress(state);
+    const certCount = tables.filter(p => p.certified).length;
+    tablesCertifiedCount.textContent = t('tablesCertifiedCount', { count: certCount });
+
+    tablesMasteryGrid.replaceChildren();
+    for (const p of tables) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'table-mastery-btn'
+        + (p.certified ? ' is-certified' : (p.checkUnlocked ? ' is-ready' : ''));
+      btn.dataset.table = String(p.table);
+
+      const num = document.createElement('span');
+      num.className = 'table-num';
+      num.textContent = `×${p.table}`;
+
+      const stars = document.createElement('span');
+      stars.className = 'table-stars';
+      stars.textContent = '★'.repeat(p.stars) + '☆'.repeat(3 - p.stars);
+      stars.setAttribute('aria-hidden', 'true');
+
+      const statusText = p.certified
+        ? t('tableStatusMastered')
+        : (p.checkUnlocked ? t('tableStatusCheck') : `${p.seenCount}/12`);
+      const tag = document.createElement('span');
+      tag.className = 'table-status-tag';
+      tag.textContent = statusText;
+
+      btn.setAttribute('aria-label', t('tableCheckAria', {
+        table: p.table,
+        stars: p.stars,
+        status: statusText
+      }));
+
+      btn.addEventListener('click', () => {
+        if (p.checkUnlocked) {
+          tablesMasteryNote.classList.add('hidden');
+          if (hasInProgressRound() && checkConfirmModal) {
+            pendingCheckTable = p.table;
+            if (checkModalTitle) {
+              checkModalTitle.textContent = t('checkConfirmTitle', { table: p.table });
+            }
+            if (checkModalDesc) {
+              checkModalDesc.textContent = t('checkConfirmDesc', {
+                answered: state.round.answered,
+                total: state.round.total
+              });
+            }
+            checkConfirmModal.showModal();
+          } else {
+            startTableCheckRound(p.table);
+          }
+        } else {
+          tablesMasteryNote.textContent = t('tableLockedHint', {
+            table: p.table,
+            strong: p.strongCount,
+            needed: core.TABLE_CHECK_UNLOCK_MIN_FACTS
+          });
+          tablesMasteryNote.classList.remove('hidden');
+        }
+      });
+
+      btn.append(num, stars, tag);
+      tablesMasteryGrid.appendChild(btn);
+    }
+  }
+
+  function renderMilestones() {
+    const unlockedMap = (state.rewards && state.rewards.milestones) || {};
+    const isUnlocked = (id) => Object.prototype.hasOwnProperty.call(unlockedMap, id);
+    const unlockedIds = core.MILESTONE_IDS.filter(isUnlocked);
+    const unlockedCount = unlockedIds.length;
+    milestonesCount.textContent = t('milestonesCount', {
+      count: unlockedCount,
+      total: core.MILESTONE_IDS.length
+    });
+
+    if (milestonesSummaryText) {
+      if (unlockedCount === 0) {
+        milestonesSummaryText.textContent = t('milestonesEmptyUnlocked');
+      } else {
+        const names = unlockedIds.slice(0, 4).map(id => t(`ms_${id}_title`));
+        milestonesSummaryText.textContent = names.join(', ') + (unlockedCount > 4 ? ` (+${unlockedCount - 4})` : '');
+      }
+    }
+    if (milestonesDetailsSummary) {
+      milestonesDetailsSummary.textContent = t('viewAllMilestones', { total: core.MILESTONE_IDS.length });
+    }
+
+    if (btnMilestonesFilter) {
+      btnMilestonesFilter.textContent = milestonesUnlockedOnly
+        ? t('milestonesFilterUnlocked')
+        : t('milestonesFilterAll');
+      btnMilestonesFilter.setAttribute('aria-pressed', String(milestonesUnlockedOnly));
+    }
+
+    const visibleIds = milestonesUnlockedOnly
+      ? unlockedIds
+      : [...unlockedIds, ...core.MILESTONE_IDS.filter(id => !isUnlocked(id))];
+
+    milestonesGrid.replaceChildren();
+    if (visibleIds.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'milestones-empty';
+      empty.textContent = t('milestonesEmptyUnlocked');
+      milestonesGrid.appendChild(empty);
+      return;
+    }
+
+    for (const id of visibleIds) {
+      const unlocked = isUnlocked(id);
+      const card = document.createElement('div');
+      card.className = 'milestone-card' + (unlocked ? ' unlocked' : ' locked');
+      card.dataset.milestone = id;
+
+      const iconWrap = document.createElement('div');
+      iconWrap.className = 'milestone-icon';
+      iconWrap.appendChild(createSvgIcon(milestoneIconKind(id)));
+
+      const body = document.createElement('div');
+      body.className = 'milestone-body';
+      const titleRow = document.createElement('div');
+      titleRow.className = 'milestone-title-row';
+      const title = document.createElement('div');
+      title.className = 'milestone-title';
+      title.textContent = t(`ms_${id}_title`);
+      const status = document.createElement('span');
+      status.className = 'milestone-status';
+      status.textContent = unlocked ? t('statusUnlocked') : t('statusLocked');
+      titleRow.append(title, status);
+      const desc = document.createElement('div');
+      desc.className = 'milestone-desc';
+      desc.textContent = t(`ms_${id}_desc`);
+
+      body.append(titleRow, desc);
+      card.append(iconWrap, body);
+      milestonesGrid.appendChild(card);
     }
   }
 
@@ -948,6 +1723,11 @@
     btnHeatmapFilter.setAttribute('aria-pressed', String(state.settings.heatmapSelectedOnly));
 
     heatmapTable.replaceChildren();
+
+    const caption = document.createElement('caption');
+    caption.className = 'sr-only';
+    caption.textContent = t('heatmapCaption');
+    heatmapTable.appendChild(caption);
 
     if (rows.length === 0) {
       const tbody = document.createElement('tbody');
@@ -1006,13 +1786,19 @@
         const inspect = () => {
           const avg = fact.attempts > 0 ? `${(fact.avgTimeMs / 1000).toFixed(1)}s` : '—';
 
+          const head = document.createElement('div');
+          head.className = 'inspector-head';
+
           const factSpan = document.createElement('span');
           factSpan.className = 'inspector-fact';
           factSpan.appendChild(makeFormulaSpan(`${a} × ${b} = ${product}`));
+          head.appendChild(factSpan);
+
           if (!isSelectedRow) {
-            const note = document.createElement('span');
-            note.textContent = t('inactive');
-            factSpan.appendChild(note);
+            const pill = document.createElement('span');
+            pill.className = 'inspector-inactive-pill';
+            pill.textContent = t('inactive').replace(/^\s*\(|\)\s*$/g, '').trim();
+            head.appendChild(pill);
           }
 
           const makeMetric = (labelKey, valueText) => {
@@ -1023,12 +1809,15 @@
             return wrap;
           };
 
-          cellInspector.replaceChildren(
-            factSpan,
+          const metrics = document.createElement('div');
+          metrics.className = 'inspector-metrics';
+          metrics.append(
             makeMetric('masteryLabel', `${fact.mastery}%`),
             makeMetric('avgTimeLabel', avg),
             makeMetric('countsLabel', `${fact.fastHits} / ${fact.slowHits} / ${fact.misses}`)
           );
+
+          cellInspector.replaceChildren(head, metrics);
         };
 
         btn.addEventListener('mouseenter', inspect);
@@ -1100,6 +1889,13 @@
       btn.classList.toggle('selected', isSelected);
       btn.setAttribute('aria-pressed', String(isSelected));
     });
+    if (themeBtns) {
+      themeBtns.querySelectorAll('.theme-btn').forEach(btn => {
+        const isSelected = btn.dataset.themeOpt === (state.settings.theme || 'auto');
+        btn.classList.toggle('selected', isSelected);
+        btn.setAttribute('aria-pressed', String(isSelected));
+      });
+    }
   }
 
   function setAllowPhoneKeyboard(enabled, triggeredInPractice = false) {
@@ -1123,28 +1919,21 @@
   navBtns.forEach(btn => {
     btn.addEventListener('click', () => {
       const targetView = btn.dataset.view;
-      navBtns.forEach(b => {
-        const isActive = b === btn;
-        b.classList.toggle('active', isActive);
-        if (isActive) {
-          b.setAttribute('aria-current', 'page');
-        } else {
-          b.removeAttribute('aria-current');
-        }
-      });
-      Object.entries(views).forEach(([key, el]) => {
-        el.classList.toggle('active', key === targetView);
-      });
+      switchView(targetView);
 
       clearRoundCountdown();
+      clearPracticeResetTimer();
       stopTimerBar();
 
       if (targetView === 'grid') {
+        tablesMasteryNote.classList.add('hidden');
+        renderMasteryOverview();
         renderHeatmap();
+        renderMilestones();
       } else if (targetView === 'settings') {
         renderSettings();
       } else if (targetView === 'practice') {
-        if (isRoundComplete() || !currentCard || !state.settings.selectedTables.includes(currentCard.a)) {
+        if (isRoundComplete() || !currentCard || (!isCheckRound() && !isReviewRound() && !state.settings.selectedTables.includes(currentCard.a))) {
           startNextCard();
         } else {
           cardStartTime = performance.now();
@@ -1161,20 +1950,68 @@
   });
 
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible'
-      && currentCard && !awaitingNext && !isPausedFeedback
-      && views.practice.classList.contains('active')) {
-      cardStartTime = performance.now();
-      updateTimerBar();
+    if (document.visibilityState === 'visible') {
+      if (currentCard && !awaitingNext && !isPausedFeedback
+        && views.practice.classList.contains('active')) {
+        cardStartTime = performance.now();
+        updateTimerBar();
+      } else if (views.practice.classList.contains('active')
+        && !roundSummary.classList.contains('hidden')) {
+        syncPracticeDoneTimer(true);
+      }
     } else if (document.visibilityState === 'hidden') {
       stopTimerBar();
+      clearPracticeResetTimer();
     }
   });
 
-  btnQuickKeyboard.addEventListener('click', () => {
-    const nextVal = !state.settings.allowPhoneKeyboard;
-    setAllowPhoneKeyboard(nextVal, true);
-  });
+  if (btnAsideSetup) {
+    btnAsideSetup.addEventListener('click', () => {
+      switchView('settings');
+      clearRoundCountdown();
+      clearPracticeResetTimer();
+      stopTimerBar();
+      renderSettings();
+      if (detailsComfort) detailsComfort.open = true;
+      focusElementQuietly(togglePhoneKeyboard);
+    });
+  }
+
+  if (btnEmptyOpenSetup) {
+    btnEmptyOpenSetup.addEventListener('click', () => {
+      switchView('settings');
+      clearRoundCountdown();
+      clearPracticeResetTimer();
+      stopTimerBar();
+      renderSettings();
+      const firstTableBtn = tableGrid.querySelector('button');
+      focusElementQuietly(firstTableBtn || tableGrid);
+    });
+  }
+
+  if (themeBtns) {
+    themeBtns.addEventListener('click', (e) => {
+      const btn = e.target.closest('.theme-btn');
+      if (!btn) return;
+      const mode = btn.dataset.themeOpt;
+      if (mode !== 'auto' && mode !== 'light' && mode !== 'dark') return;
+      state.settings.theme = mode;
+      saveState();
+      applyTheme();
+      renderSettings();
+    });
+  }
+
+  if (colorSchemeQuery) {
+    const onSchemeChange = () => {
+      if ((state.settings.theme || 'auto') === 'auto') applyTheme();
+    };
+    if (typeof colorSchemeQuery.addEventListener === 'function') {
+      colorSchemeQuery.addEventListener('change', onSchemeChange);
+    } else if (typeof colorSchemeQuery.addListener === 'function') {
+      colorSchemeQuery.addListener(onSchemeChange);
+    }
+  }
 
   submitBtn.addEventListener('pointerdown', (e) => {
     e.preventDefault();
@@ -1205,9 +2042,9 @@
     if (awaitingNext || isPausedFeedback || !currentCard) return;
 
     if (key === 'del') {
-      setCurrentAnswer(currentAnswer.slice(0, -1));
+      setCurrentAnswer(currentAnswer.slice(0, -1), true);
     } else if (currentAnswer.length < 3) {
-      setCurrentAnswer(currentAnswer + key);
+      setCurrentAnswer(currentAnswer + key, true);
     }
   }
 
@@ -1227,7 +2064,7 @@
   // Global Physical Keyboard Listener (never hijacks buttons, links, or the summary screen)
   window.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (resetModal.open) return;
+    if (resetModal.open || (checkConfirmModal && checkConfirmModal.open)) return;
     if (!views.practice.classList.contains('active')) return;
     if (practiceCard.classList.contains('hidden')) return;
 
@@ -1259,16 +2096,16 @@
       e.preventDefault();
       if (awaitingNext || isPausedFeedback || !currentCard) return;
       if (currentAnswer.length < 3) {
-        setCurrentAnswer(currentAnswer + key);
+        setCurrentAnswer(currentAnswer + key, true);
       }
     } else if (e.key === 'Backspace') {
       e.preventDefault();
       if (awaitingNext || isPausedFeedback || !currentCard) return;
-      setCurrentAnswer(currentAnswer.slice(0, -1));
+      setCurrentAnswer(currentAnswer.slice(0, -1), true);
     } else if (e.key === 'Escape' || e.key === 'Delete') {
       e.preventDefault();
       if (awaitingNext || isPausedFeedback || !currentCard) return;
-      setCurrentAnswer('');
+      setCurrentAnswer('', true);
     } else if (e.key === 'Enter') {
       e.preventDefault();
       handleSubmit();
@@ -1280,6 +2117,13 @@
     saveState();
     renderHeatmap();
   });
+
+  if (btnMilestonesFilter) {
+    btnMilestonesFilter.addEventListener('click', () => {
+      milestonesUnlockedOnly = !milestonesUnlockedOnly;
+      renderMilestones();
+    });
+  }
 
   document.getElementById('btn-select-all').addEventListener('click', () => {
     state.settings.selectedTables = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
@@ -1370,7 +2214,11 @@
     state.settings.roundLength = length;
     if (!state.round.queue) {
       state.round.total = Math.max(length, state.round.answered);
-      core.countCompletedRound(state, Date.now());
+      if (core.isRoundComplete(state)) {
+        core.countCompletedRound(state, Date.now());
+      } else {
+        state.round.finalized = false;
+      }
     }
     saveState();
     renderSettings();
@@ -1383,6 +2231,10 @@
     const sessions = Number(btn.dataset.sessions);
     if (![1, 2, 3, 5, 10].includes(sessions)) return;
     state.settings.sessionsPerSitting = sessions;
+    if (!isCheckRound() && !isReviewRound() && core.isRoundComplete(state) && state.round.finalized) {
+      core.resetPracticeIfExpired(state, Date.now());
+      state.round.done = core.isPracticeDone(state);
+    }
     saveState();
     renderSettings();
   });
@@ -1404,12 +2256,18 @@
     updateInputModeLabels();
     updateHUD();
     updateRoundProgress();
+    if (views.grid.classList.contains('active')) {
+      renderMasteryOverview();
+      renderHeatmap();
+      renderMilestones();
+    }
     if (currentCard) {
       renderFactStatus();
       setSubmitButtonsState(awaitingNext);
       if (lastFeedback && (isPausedFeedback || awaitingNext)) {
         renderAnswerFeedback(lastFeedback.result, lastFeedback.userAnswer);
       } else if (feedbackBanner.classList.contains('empty')) {
+        clearFeedbackTip();
         feedbackBanner.textContent = state.settings.showNumpad
           ? t('feedbackPromptNumpad')
           : (state.settings.allowPhoneKeyboard ? t('feedbackKeyboard') : t('feedbackDesktop'));
@@ -1442,6 +2300,9 @@
     clearTimeout(autoAdvanceTimer);
     stopTimerBar();
     clearRoundCountdown();
+    clearPracticeResetTimer();
+    clearMilestoneToasts();
+    clearFeedbackTip();
     awaitingNext = false;
     isPausedFeedback = false;
     lastFeedback = null;
@@ -1450,11 +2311,17 @@
     setCurrentAnswer('');
     setSubmitButtonsState(false);
     core.startRound(state);
+    views.practice.classList.remove('summary-active', 'empty-active');
+    if (emptyTablesState) emptyTablesState.classList.add('hidden');
     roundSummary.classList.add('hidden');
     practiceCard.classList.remove('hidden');
     updateHUD();
     updateRoundProgress();
-    renderHeatmap();
+    if (views.grid.classList.contains('active')) {
+      renderMasteryOverview();
+      renderHeatmap();
+      renderMilestones();
+    }
     if (views.practice.classList.contains('active')) {
       startNextCard();
     }
@@ -1464,14 +2331,44 @@
     if (e.target === resetModal) resetModal.close();
   });
 
+  if (checkConfirmModal) {
+    btnCancelCheck.addEventListener('click', () => {
+      pendingCheckTable = null;
+      checkConfirmModal.close();
+    });
+
+    btnConfirmCheck.addEventListener('click', () => {
+      const table = pendingCheckTable;
+      pendingCheckTable = null;
+      checkConfirmModal.close();
+      if (table !== null) {
+        startTableCheckRound(table);
+      }
+    });
+
+    checkConfirmModal.addEventListener('click', (e) => {
+      if (e.target === checkConfirmModal) {
+        pendingCheckTable = null;
+        checkConfirmModal.close();
+      }
+    });
+
+    checkConfirmModal.addEventListener('close', () => {
+      pendingCheckTable = null;
+    });
+  }
+
   /* =========================================================
      INITIALIZE APP
      ========================================================= */
+  applyTheme();
   applyTranslations();
   renderSettings();
   syncInputModeUI(false);
   updateHUD();
-  core.touchPractice(state, Date.now());
+  if (core.resetPracticeIfExpired(state, Date.now())) {
+    saveState();
+  }
   if (state.round.total > 0) {
     startNextCard();
   } else {

@@ -177,9 +177,9 @@ test('the done moment keeps appearing after opting in', async ({ page }) => {
 test('the practice set length is configurable in Setup', async ({ page }) => {
   await seedOneQuestionRound(page);
 
-  await page.getByRole('button', { name: /Setup|⚙️/ }).click();
+  await page.locator('.nav-btn[data-view="settings"]').click();
   await page.locator('.practice-set-btn[data-sessions="1"]').click();
-  await page.getByRole('button', { name: /Practice|🎯/ }).click();
+  await page.locator('.nav-btn[data-view="practice"]').click();
 
   await finishRoundCorrectly(page);
 
@@ -216,4 +216,139 @@ test('after a long break the done moment re-arms within one set', async ({ page 
   await page.locator('#btn-new-round').click();
   await playWholeRoundWithMisses(page);
   await expect(page.locator('#summary-done')).toBeVisible();
+});
+
+test('the done banner shows the return timer and allows text selection', async ({ page }) => {
+  await page.evaluate(() => {
+    const state = JSON.parse(localStorage.getItem('times_table_hero_v1') || '{}');
+    state.settings = { ...(state.settings || {}), roundLength: 10, sessionsPerSitting: 3 };
+    state.practice = { rounds: 2, lastPlayedAt: Date.now() };
+    state.round = {
+      total: 1, answered: 0, correct: 0, totalScore: 0,
+      missed: [], corrected: [], queue: null, warmup: [], praise: null, done: false
+    };
+    delete state.reviewQueue;
+    localStorage.setItem('times_table_hero_v1', JSON.stringify(state));
+  });
+  await page.reload();
+  await finishRoundWrongly(page);
+
+  await expect(page.locator('#summary-done')).toBeVisible();
+  await expect(page.locator('#summary-done-timer')).toBeVisible();
+  await expect(page.locator('#summary-done-timer')).toHaveText('Come back in 8h');
+
+  const selectability = await page.evaluate(() => {
+    const done = document.getElementById('summary-done');
+    const chip = document.querySelector('.missed-chip');
+    return {
+      done: getComputedStyle(done).userSelect,
+      chip: chip ? getComputedStyle(chip).userSelect : null
+    };
+  });
+  expect(selectability.done).not.toBe('none');
+  expect(selectability.chip).not.toBe('none');
+
+  // Seed a completed sitting 2h30m ago and verify the timer reflects remaining time
+  await page.evaluate(() => {
+    const state = JSON.parse(localStorage.getItem('times_table_hero_v1') || '{}');
+    state.practice = { rounds: 3, lastPlayedAt: Date.now() - (2 * 60 + 30) * 60 * 1000 };
+    state.round.done = true;
+    state.round.finalized = true;
+    localStorage.setItem('times_table_hero_v1', JSON.stringify(state));
+  });
+  await page.reload();
+
+  await expect(page.locator('#summary-done-timer')).toHaveText('Come back in 5h 30m');
+});
+
+test('reloading mid-cooldown does not reset the 8-hour timer', async ({ page }) => {
+  const fixedNow = Date.parse('2026-12-30T15:00:00Z');
+  await page.clock.install({ time: fixedNow });
+  const threeHoursAgo = fixedNow - 3 * 60 * 60 * 1000;
+
+  await page.evaluate((lastPlayedAt) => {
+    localStorage.setItem('times_table_hero_v1', JSON.stringify({
+      settings: { roundLength: 10, sessionsPerSitting: 3 },
+      practice: { rounds: 3, lastPlayedAt },
+      round: {
+        total: 10, answered: 10, correct: 10, totalScore: 1000,
+        missed: [], corrected: [], queue: null, warmup: [],
+        praise: { key: 'praiseFirst', vars: {} }, done: true, counted: true, finalized: true
+      }
+    }));
+  }, threeHoursAgo);
+  await page.reload();
+
+  await expect(page.locator('#summary-done-timer')).toHaveText('Come back in 5h');
+
+  // Reload again: lastPlayedAt must not have been pushed forward
+  await page.reload();
+  await expect(page.locator('#summary-done-timer')).toHaveText('Come back in 5h');
+  const storedLastPlayed = await page.evaluate(() => {
+    const state = JSON.parse(localStorage.getItem('times_table_hero_v1') || '{}');
+    return state.practice && state.practice.lastPlayedAt;
+  });
+  expect(storedLastPlayed).toBe(threeHoursAgo);
+});
+
+test('the cooldown timer automatically clears the done banner when it expires', async ({ page }) => {
+  const fixedNow = Date.parse('2026-12-30T18:00:00Z');
+  await page.clock.install({ time: fixedNow });
+  const almostExpired = fixedNow - (8 * 60 - 1) * 60 * 1000; // 1 minute left
+
+  await page.evaluate((lastPlayedAt) => {
+    localStorage.setItem('times_table_hero_v1', JSON.stringify({
+      settings: { roundLength: 10, sessionsPerSitting: 3 },
+      practice: { rounds: 3, lastPlayedAt },
+      round: {
+        total: 10, answered: 10, correct: 10, totalScore: 1000,
+        missed: [], corrected: [], queue: null, warmup: [],
+        praise: { key: 'praiseFirst', vars: {} }, done: true, counted: true, finalized: true
+      }
+    }));
+  }, almostExpired);
+  await page.reload();
+
+  await expect(page.locator('#summary-done')).toBeVisible();
+  await expect(page.locator('#summary-done-timer')).toHaveText('Come back in 1m');
+  await expect(page.locator('#btn-new-round')).toContainText('Keep practicing');
+
+  await page.clock.fastForward(65_000);
+
+  await expect(page.locator('#summary-done')).toBeHidden();
+  await expect(page.locator('#btn-new-round')).toContainText('New Round');
+  await expect(page.locator('#summary-daily-dots')).toContainText('0 / 3 rounds today');
+});
+
+test('changing rounds per sitting in Setup resyncs the finalized summary', async ({ page }) => {
+  await page.evaluate(() => {
+    localStorage.setItem('times_table_hero_v1', JSON.stringify({
+      settings: { roundLength: 10, sessionsPerSitting: 3 },
+      practice: { rounds: 2, lastPlayedAt: Date.now() },
+      round: {
+        total: 10, answered: 10, correct: 10, totalScore: 1000,
+        missed: [], corrected: [], queue: null, warmup: [],
+        praise: { key: 'praiseFirst', vars: {} }, done: false, counted: true, finalized: true
+      }
+    }));
+  });
+  await page.reload();
+  await expect(page.locator('#round-summary')).toBeVisible();
+  await expect(page.locator('#summary-done')).toBeHidden();
+  await expect(page.locator('#btn-new-round')).toContainText('New Round');
+
+  // Lower target to 2 -> summary now shows done banner and Keep practicing
+  await page.locator('.nav-btn[data-view="settings"]').click();
+  await page.locator('.practice-set-btn[data-sessions="2"]').click();
+  await page.locator('.nav-btn[data-view="practice"]').click();
+  await expect(page.locator('#summary-done')).toBeVisible();
+  await expect(page.locator('#summary-done-timer')).toBeVisible();
+  await expect(page.locator('#btn-new-round')).toContainText('Keep practicing');
+
+  // Raise target to 5 -> done banner clears and button returns to New Round
+  await page.locator('.nav-btn[data-view="settings"]').click();
+  await page.locator('.practice-set-btn[data-sessions="5"]').click();
+  await page.locator('.nav-btn[data-view="practice"]').click();
+  await expect(page.locator('#summary-done')).toBeHidden();
+  await expect(page.locator('#btn-new-round')).toContainText('New Round');
 });

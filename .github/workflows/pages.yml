@@ -53,7 +53,7 @@ jobs:
       - name: Stage production assets
         run: |
           mkdir -p _site
-          cp index.html privacy.html tth-core.js locales.js app.js sw-register.js analytics.js styles.css privacy.css sw.js manifest.webmanifest icon-192.png icon-512.png CNAME robots.txt _site/
+          cp index.html privacy.html tth-core.js locales.js app.js sw-register.js analytics.js privacy-theme.js styles.css privacy.css sw.js manifest.webmanifest icon-192.png icon-512.png CNAME robots.txt _site/
           touch _site/.nojekyll
 
       - uses: actions/upload-pages-artifact@v3

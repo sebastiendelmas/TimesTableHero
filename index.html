@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=overlays-content" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=overlays-content, viewport-fit=cover" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; img-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="description" content="Free, offline-ready adaptive multiplication practice with spaced repetition, strategy hints, and zero accounts or ads." />
-  <meta name="theme-color" content="#4f46e5" />
-  <meta property="og:title" content="Times Table Hero — Adaptive Multiplication Practice" />
+  <meta name="theme-color" content="#4338ca" id="meta-theme-color" />
+  <meta property="og:title" content="Times Table Hero | Adaptive Multiplication Practice" />
   <meta property="og:description" content="Free, offline-ready adaptive multiplication practice with spaced repetition, strategy hints, and zero accounts or ads." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://multiplications.pro/" />
@@ -18,7 +18,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title data-i18n="pageTitle">Times Table Hero — Adaptive Multiplication Practice</title>
+  <title data-i18n="pageTitle">Times Table Hero | Adaptive Multiplication Practice</title>
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
@@ -28,16 +28,38 @@
     <!-- HEADER -->
     <header>
       <div class="brand">
-        <div class="brand-icon" aria-hidden="true">×</div>
-        <div>
-          <h1 data-i18n="appName">Times Table Hero</h1>
-          <p data-i18n="tagline">Smart Spaced Repetition Practice</p>
+        <div class="brand-icon" aria-hidden="true">
+          <svg class="brand-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" focusable="false">
+            <path d="M7 7l10 10M17 7L7 17" />
+          </svg>
         </div>
+        <h1 data-i18n="appName">Times Table Hero</h1>
       </div>
-      <nav aria-label="Main navigation" data-i18n-aria="mainNavigation">
-        <button type="button" class="nav-btn active" data-view="practice" aria-current="page"><span data-i18n="practice">🎯 Practice</span></button>
-        <button type="button" class="nav-btn" data-view="grid"><span data-i18n="mastery">📊 Mastery</span></button>
-        <button type="button" class="nav-btn" data-view="settings"><span data-i18n="setup">⚙️ Setup</span></button>
+      <nav class="main-nav" aria-label="Main navigation" data-i18n-aria="mainNavigation">
+        <button type="button" class="nav-btn active" data-view="practice" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="9" />
+            <circle cx="12" cy="12" r="5" />
+            <circle cx="12" cy="12" r="1.5" />
+          </svg>
+          <span data-i18n="practice">Practice</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="grid">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <rect x="3" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="3" width="7" height="7" rx="1" />
+            <rect x="3" y="14" width="7" height="7" rx="1" />
+            <rect x="14" y="14" width="7" height="7" rx="1" />
+          </svg>
+          <span data-i18n="mastery">Mastery</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+          <span data-i18n="setup">Setup</span>
+        </button>
       </nav>
     </header>
 
@@ -46,26 +68,6 @@
       <span data-i18n="updateAvailable">A new version is ready.</span>
       <button type="button" class="btn btn-primary" id="btn-refresh-app" data-i18n="refreshNow">Refresh</button>
     </div>
-
-    <!-- TOP HUD STATS BAR -->
-    <section class="hud-grid" aria-label="Session Statistics" data-i18n-aria="sessionStatistics">
-      <div class="hud-card">
-        <span class="hud-label" data-i18n="streak">Streak</span>
-        <span class="hud-value streak" id="hud-streak">0 🔥</span>
-      </div>
-      <div class="hud-card">
-        <span class="hud-label" data-i18n="scoreAvg">Score Avg</span>
-        <span class="hud-value" id="hud-score">—</span>
-      </div>
-      <div class="hud-card">
-        <span class="hud-label" data-i18n="avgTime">Avg Time</span>
-        <span class="hud-value" id="hud-time">—</span>
-      </div>
-      <div class="hud-card">
-        <span class="hud-label" data-i18n="mastered">Mastered</span>
-        <span class="hud-value mastery" id="hud-mastery">0 / 96</span>
-      </div>
-    </section>
 
     <main id="main-content">
       <!-- VIEW 1: PRACTICE -->
@@ -78,10 +80,7 @@
 
           <div class="practice-header">
             <span id="active-tables-label">Tables: 2–9</span>
-            <div class="practice-header-right">
-              <button type="button" class="keypad-pill" id="btn-quick-keyboard" aria-pressed="false" title="Toggle Phone Virtual Keyboard" data-i18n-title="togglePhoneKeyboard">📱 Phone Keyboard: OFF</button>
-              <span class="fact-badge" id="fact-status-badge" data-i18n="newFact">New Fact</span>
-            </div>
+            <span class="fact-badge" id="fact-status-badge" data-i18n="newFact">New Fact</span>
           </div>
 
           <!-- Fixed-Length Round Progress (visible throughout the round) -->
@@ -101,16 +100,12 @@
             </div>
           </div>
 
-          <!-- Answer Area: Dynamically renders non-focusable DIV (default) OR real INPUT (optional) -->
+          <!-- Answer Area: Dynamically renders accessible DIV (default) OR real INPUT (optional) -->
           <form class="answer-form" id="answer-form" autocomplete="off">
             <div class="answer-slot" id="answer-slot"></div>
             <button type="submit" class="btn btn-primary" id="submit-btn" data-i18n="check">Check</button>
           </form>
-
-          <!-- Minimal Desktop Keyboard Hint (only visible when BOTH Phone Keyboard and Built-in Numpad are OFF) -->
-          <div class="keyboard-only-hint hidden" id="keyboard-only-hint">
-            <span data-i18n="keyboardHint">Type answer on your keyboard and press Enter</span>
-          </div>
+          <span class="sr-only" id="answer-live" aria-live="polite" aria-atomic="true"></span>
 
           <!-- Fixed-Height Feedback Banner -->
           <div class="feedback-banner empty" id="feedback-banner" role="status" aria-live="polite">
@@ -128,17 +123,45 @@
             <button type="button" class="num-key" data-key="7">7</button>
             <button type="button" class="num-key" data-key="8">8</button>
             <button type="button" class="num-key" data-key="9">9</button>
-            <button type="button" class="num-key action-del" data-key="del" aria-label="Backspace" data-i18n-aria="backspace">⌫</button>
+            <button type="button" class="num-key action-del" data-key="del" aria-label="Backspace" data-i18n-aria="backspace">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z" />
+                <line x1="18" y1="9" x2="12" y2="15" />
+                <line x1="12" y1="9" x2="18" y2="15" />
+              </svg>
+            </button>
             <button type="button" class="num-key" data-key="0">0</button>
-            <button type="button" class="num-key action-go" id="numpad-submit-key" data-key="enter" aria-label="Submit answer" data-i18n-aria="submitAnswer">✓</button>
+            <button type="button" class="num-key action-go" id="numpad-submit-key" data-key="enter" aria-label="Submit answer" data-i18n-aria="submitAnswer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </button>
           </div>
+
+          <!-- Strategy Hint Slot (rendered below the numpad so the keypad never shifts vertically) -->
+          <div class="feedback-tip-slot hidden" id="feedback-tip-slot"></div>
+        </div>
+
+        <!-- CLEAN EMPTY STATE (shown when no tables are selected) -->
+        <div class="card empty-state-card hidden" id="empty-tables-state" tabindex="-1">
+          <div class="empty-state-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+              <rect x="3" y="3" width="7" height="7" rx="1" />
+              <rect x="14" y="3" width="7" height="7" rx="1" />
+              <rect x="3" y="14" width="7" height="7" rx="1" />
+              <rect x="14" y="14" width="7" height="7" rx="1" />
+            </svg>
+          </div>
+          <h2 class="empty-state-title" data-i18n="noTablesSelected">No tables selected</h2>
+          <p class="empty-state-desc" data-i18n="noTablesDesc">Pick at least one multiplication table from 1 to 12 to start practicing.</p>
+          <button type="button" class="btn btn-primary empty-state-cta" id="btn-empty-open-setup" data-i18n="chooseTablesCta">Choose Tables in Setup</button>
         </div>
 
         <!-- END-OF-ROUND SUMMARY (shown automatically when a round completes) -->
         <div class="card round-summary hidden" id="round-summary" tabindex="-1">
           <div class="summary-hero">
-            <div class="summary-trophy" id="summary-trophy" aria-hidden="true">🏆</div>
-            <h2 class="section-title" id="summary-title" data-i18n="roundComplete">Round Complete! 🎉</h2>
+            <div class="summary-hero-icon" id="summary-trophy" aria-hidden="true"></div>
+            <h2 class="section-title" id="summary-title" data-i18n="roundComplete">Round Complete!</h2>
             <p class="section-desc hidden" id="summary-sub"></p>
             <p class="summary-praise hidden" id="summary-praise"></p>
           </div>
@@ -151,7 +174,7 @@
             <div class="summary-stat">
               <span class="hud-label" data-i18n="roundAccuracy">Accuracy</span>
               <span class="hud-value" id="summary-accuracy">—</span>
-              <span class="summary-sub" id="summary-accuracy-sub"></span>
+              <span class="summary-sub" id="summary-accuracy-sub" dir="ltr"></span>
             </div>
             <div class="summary-stat">
               <span class="hud-label" data-i18n="roundMissed">Missed</span>
@@ -166,78 +189,204 @@
 
           <!-- Countdown to the next round (cancelled with "Stay here") -->
           <div class="summary-countdown hidden" id="summary-countdown">
-            <span class="summary-countdown-text" id="summary-countdown-text"></span>
+            <span class="summary-countdown-text" id="summary-countdown-text" role="status" aria-live="polite"></span>
             <div class="round-progress-track summary-countdown-track" aria-hidden="true">
               <div class="round-progress-fill" id="summary-countdown-fill"></div>
             </div>
             <button type="button" class="btn btn-secondary" id="btn-stay-here" data-i18n="stayHere">Stay here</button>
           </div>
 
+          <!-- Today's calm sitting progress dots -->
+          <div class="summary-daily-dots hidden" id="summary-daily-dots"></div>
+
           <!-- Practice set complete: celebrate "I'm done" -->
           <div class="summary-done hidden" id="summary-done">
-            <span class="summary-done-emoji" aria-hidden="true">🎊</span>
-            <span class="summary-done-text" data-i18n="practiceDone">You are done for this time, come back!</span>
+            <svg class="summary-done-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <circle cx="12" cy="12" r="9" />
+              <path d="m8.5 12.5 2.4 2.4 4.8-5.2" />
+            </svg>
+            <div class="summary-done-body">
+              <span class="summary-done-text" data-i18n="practiceDone">You are done for this time, come back!</span>
+              <span class="summary-done-timer hidden" id="summary-done-timer"></span>
+            </div>
           </div>
+
+          <!-- Quiet invite when a table is ready for its Mastery Check -->
+          <div class="summary-check-prompt hidden" id="summary-check-prompt"></div>
 
           <div class="summary-actions">
             <button type="button" class="btn btn-secondary hidden" id="btn-retry-missed">Practice Missed</button>
             <button type="button" class="btn btn-primary" id="btn-new-round" data-i18n="newRound">New Round</button>
           </div>
         </div>
+
+        <!-- CONTEXT-SCOPED PRACTICE SIDEBAR (Right rail on desktop, slim strip above card on mobile) -->
+        <aside class="practice-aside" aria-label="Session Statistics" data-i18n-aria="sessionStatistics">
+          <div class="aside-card practice-stats-card">
+            <h2 class="aside-title" data-i18n="sessionStatistics">Session Statistics</h2>
+            <div class="hud-grid">
+              <div class="hud-card">
+                <span class="hud-label" data-i18n="streak">Streak</span>
+                <span class="hud-value streak" id="hud-streak">0</span>
+              </div>
+              <div class="hud-card">
+                <span class="hud-label" data-i18n="scoreAvg">Score Avg</span>
+                <span class="hud-value" id="hud-score">—</span>
+              </div>
+              <div class="hud-card">
+                <span class="hud-label" data-i18n="avgTime">Avg Time</span>
+                <span class="hud-value" id="hud-time">—</span>
+              </div>
+              <div class="hud-card">
+                <span class="hud-label" data-i18n="mastered">Mastered</span>
+                <span class="hud-value mastery" id="hud-mastery" dir="ltr">0 / 96</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="aside-card practice-round-card">
+            <h2 class="aside-title" data-i18n="currentRound">Current Round</h2>
+            <div class="aside-meta-row">
+              <span data-i18n="tables">Tables</span>
+              <strong class="aside-meta-val" id="aside-tables" dir="ltr">2–9</strong>
+            </div>
+            <div class="aside-meta-row">
+              <span data-i18n="roundProgressLabel">Progress</span>
+              <strong class="aside-meta-val" id="aside-progress" dir="ltr">0 / 15</strong>
+            </div>
+            <div class="aside-meta-row">
+              <span data-i18n="roundMissed">Missed</span>
+              <strong class="aside-meta-val" id="aside-missed">0</strong>
+            </div>
+            <div class="aside-meta-row">
+              <span data-i18n="inputModeLabel">Input</span>
+              <button type="button" class="aside-link-btn" id="btn-aside-setup" data-i18n="changeInSetup">Change in Setup</button>
+            </div>
+          </div>
+        </aside>
       </section>
 
-      <!-- VIEW 2: MASTERY MAP (12x12 HEATMAP) -->
+      <!-- VIEW 2: MASTERY MAP (Split-pane on desktop) -->
       <section id="view-grid" class="view" aria-label="Mastery Map" data-i18n-aria="masteryMap">
-        <div class="card">
-          <div class="section-header-row">
-            <div>
-              <h2 class="section-title" data-i18n="masteryMap">Mastery Map (12 × 12)</h2>
-              <p class="section-desc">
-                <span data-i18n="masteryDescription">Tap or hover any square to inspect speed and mastery. Struggling facts appear more often!</span>
-              </p>
+        <div class="mastery-map-col">
+          <div class="card">
+            <div class="section-header-row">
+              <div>
+                <h2 class="section-title" data-i18n="masteryMap">Mastery Map (12 × 12)</h2>
+                <p class="section-desc">
+                  <span data-i18n="masteryDescription">Tap or hover any square to inspect speed and mastery. Struggling facts appear more often!</span>
+                </p>
+              </div>
+              <button type="button" class="keypad-pill" id="btn-heatmap-filter" aria-pressed="false" data-i18n="showingAll">Showing: All 1–12</button>
             </div>
-            <button type="button" class="keypad-pill" id="btn-heatmap-filter" aria-pressed="false" data-i18n="showingAll">Showing: All 1–12</button>
+
+            <div class="legend">
+              <span class="legend-item"><span class="swatch unseen" aria-hidden="true"></span><span data-i18n="unseen">Unseen</span></span>
+              <span class="legend-item"><span class="swatch weak" aria-hidden="true"></span><span data-i18n="needsPractice">Needs Practice</span></span>
+              <span class="legend-item"><span class="swatch slow" aria-hidden="true"></span><span data-i18n="slowLearning">Slow / Learning</span></span>
+              <span class="legend-item"><span class="swatch mastered" aria-hidden="true"></span><span data-i18n="mastered">Mastered</span></span>
+              <span class="legend-item"><span class="swatch inactive" aria-hidden="true"></span><span data-i18n="unselected">Unselected</span></span>
+            </div>
+
+            <div class="cell-inspector" id="cell-inspector" aria-live="polite">
+              <div class="inspector-head">
+                <span class="inspector-fact" data-i18n="tapFact">Tap or hover a fact</span>
+              </div>
+              <div class="inspector-metrics">
+                <span data-i18n="inspectorHelp">Mastery %, average time, and fast/slow/wrong counts appear here.</span>
+              </div>
+            </div>
+
+            <div class="heatmap-wrapper">
+              <table class="heatmap-table" id="heatmap-table"></table>
+            </div>
+          </div>
+        </div>
+
+        <div class="mastery-side-col">
+          <!-- Practice Rhythm & Tables 1-12 Progression -->
+          <div class="card side-card" id="mastery-overview-card">
+            <div class="rhythm-section" id="rhythm-section">
+              <div class="rhythm-header">
+                <h2 class="section-title" data-i18n="practiceRhythm">Practice Rhythm</h2>
+                <div class="rhythm-stats">
+                  <div class="rhythm-stat">
+                    <span class="rhythm-stat-val" id="rhythm-streak">0</span>
+                    <span class="rhythm-stat-label" data-i18n="dayStreakLabel">Day Streak</span>
+                  </div>
+                  <div class="rhythm-stat">
+                    <span class="rhythm-stat-val" id="rhythm-best">0</span>
+                    <span class="rhythm-stat-label" data-i18n="bestStreakLabel">Best</span>
+                  </div>
+                  <div class="rhythm-stat">
+                    <span class="rhythm-stat-val" id="rhythm-total">0</span>
+                    <span class="rhythm-stat-label" data-i18n="totalDaysLabel">Total Days</span>
+                  </div>
+                </div>
+              </div>
+              <div class="rhythm-week-row">
+                <span class="rhythm-week-label" data-i18n="last7DaysLabel">Last 7 days</span>
+                <div class="rhythm-week" id="rhythm-week" role="list"></div>
+              </div>
+              <p class="rhythm-hint" data-i18n="rhythmGraceHint">Includes a 1-day grace window so one skipped day won’t reset your streak.</p>
+              <p class="rhythm-grace-note hidden" id="rhythm-grace-note" data-i18n="graceActiveNote">Grace day active. Practice today to keep your rhythm going.</p>
+            </div>
+
+            <div class="tables-mastery-section" id="tables-mastery-section">
+              <div class="section-header-row tables-mastery-header">
+                <h2 class="section-title" data-i18n="tablesProgressTitle">Tables 1–12</h2>
+                <span class="fact-badge" id="tables-certified-count" dir="ltr">0 / 12 certified</span>
+              </div>
+              <div class="tables-mastery-grid" id="tables-mastery-grid"></div>
+              <p class="tables-mastery-note hidden" id="tables-mastery-note" role="status" aria-live="polite"></p>
+            </div>
           </div>
 
-          <div class="legend">
-            <span class="legend-item"><span class="swatch unseen" aria-hidden="true"></span><span data-i18n="unseen">Unseen</span></span>
-            <span class="legend-item"><span class="swatch weak" aria-hidden="true"></span><span data-i18n="needsPractice">Needs Practice</span></span>
-            <span class="legend-item"><span class="swatch slow" aria-hidden="true"></span><span data-i18n="slowLearning">Slow / Learning</span></span>
-            <span class="legend-item"><span class="swatch mastered" aria-hidden="true"></span><span data-i18n="mastered">Mastered</span></span>
-            <span class="legend-item"><span class="swatch inactive" aria-hidden="true"></span><span data-i18n="unselected">Unselected</span></span>
-          </div>
-
-          <div class="heatmap-wrapper">
-            <table class="heatmap-table" id="heatmap-table"></table>
-          </div>
-
-          <div class="cell-inspector" id="cell-inspector" aria-live="polite">
-            <span class="inspector-fact" data-i18n="tapFact">Tap or hover a fact</span>
-            <span data-i18n="inspectorHelp">Mastery %, average time, and fast/slow/wrong counts appear here.</span>
+          <!-- Quiet Milestones (compact summary with expandable accordion) -->
+          <div class="card side-card" id="milestones-card">
+            <div class="section-header-row milestones-top-row">
+              <h2 class="section-title" data-i18n="milestonesTitle">Milestones</h2>
+              <span class="fact-badge" id="milestones-count" dir="ltr">0 / 30</span>
+            </div>
+            <p class="section-desc milestones-summary-text" id="milestones-summary-text"></p>
+            <details class="milestones-accordion" id="milestones-details">
+              <summary>
+                <span id="milestones-details-summary">Show all 30 milestones</span>
+                <svg class="accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
+              </summary>
+              <div class="milestones-accordion-body">
+                <div class="milestones-filter-row">
+                  <button type="button" class="keypad-pill" id="btn-milestones-filter" aria-pressed="false" data-i18n="milestonesFilterAll">Showing: All</button>
+                </div>
+                <div class="milestones-grid" id="milestones-grid"></div>
+              </div>
+            </details>
           </div>
         </div>
       </section>
 
-      <!-- VIEW 3: SETUP & CONFIGURATION -->
+      <!-- VIEW 3: SETUP & CONFIGURATION (Core card + 3 collapsed native accordions) -->
       <section id="view-settings" class="view" aria-label="Practice Setup" data-i18n-aria="practiceSetup">
-        <div class="card">
+        <div class="card setup-core-card">
           <h2 class="section-title" data-i18n="practiceSetup">Practice Setup</h2>
           <p class="section-desc" data-i18n="setupDescription">Choose multiplication tables, scoring thresholds, and keypad preferences.</p>
 
           <!-- Table Selection -->
-          <div class="settings-group">
-            <div class="setting-label setting-label-lg-spaced" data-i18n="selectTables">Select Tables (1 to 12)</div>
+          <fieldset class="settings-group settings-fieldset">
+            <legend class="setting-label setting-label-lg-spaced" data-i18n="selectTables">Select Tables (1 to 12)</legend>
             <div class="table-quick-btns">
               <button type="button" class="btn btn-secondary" id="btn-select-all" data-i18n="allTables">All (1–12)</button>
               <button type="button" class="btn btn-secondary" id="btn-select-tricky" data-i18n="trickyTables">6–9 (Tricky)</button>
               <button type="button" class="btn btn-secondary" id="btn-select-clear" data-i18n="clear">Clear</button>
             </div>
             <div class="table-grid" id="table-grid"></div>
-          </div>
+          </fieldset>
 
           <!-- Fixed Round Length -->
-          <div class="settings-group">
-            <div class="setting-label setting-label-spaced" data-i18n="roundLength">Round Length</div>
+          <fieldset class="settings-group settings-fieldset">
+            <legend class="setting-label setting-label-spaced" data-i18n="roundLength">Round Length</legend>
             <div class="setting-help setting-help-spaced" data-i18n="roundLengthHelp">Number of questions in one round. Every round ends automatically with a summary.</div>
             <div class="round-len-btns" id="round-length-btns">
               <button type="button" class="table-toggle round-len-btn" data-round="10">10</button>
@@ -245,25 +394,11 @@
               <button type="button" class="table-toggle round-len-btn" data-round="20">20</button>
               <button type="button" class="table-toggle round-len-btn" data-round="30">30</button>
             </div>
-          </div>
+          </fieldset>
 
-          <!-- Auto-Start Next Round -->
-          <div class="settings-group">
-            <div class="setting-row">
-              <div>
-                <div class="setting-label" id="label-auto-next-round" data-i18n="autoNextRound">Auto-Start Next Round</div>
-                <div class="setting-help" id="help-auto-next-round" data-i18n="autoNextRoundHelp">After a round, a short countdown starts the next one. Choose “Stay here” to keep reviewing.</div>
-              </div>
-              <label class="switch">
-                <input type="checkbox" id="toggle-auto-next-round" checked aria-labelledby="label-auto-next-round" aria-describedby="help-auto-next-round" />
-                <span class="slider"></span>
-              </label>
-            </div>
-          </div>
-
-          <!-- Practice Set Length (rounds per sitting before "you're done") -->
-          <div class="settings-group">
-            <div class="setting-label setting-label-spaced" data-i18n="practiceSet">Rounds per Sitting</div>
+          <!-- Practice Set Length -->
+          <fieldset class="settings-group settings-fieldset">
+            <legend class="setting-label setting-label-spaced" data-i18n="practiceSet">Rounds per Sitting</legend>
             <div class="setting-help setting-help-spaced" data-i18n="practiceSetHelp">How many rounds make one sitting before the app celebrates “you’re done for this time”. The count resets after a long break.</div>
             <div class="round-len-btns practice-set-btns" id="practice-set-btns">
               <button type="button" class="table-toggle practice-set-btn" data-sessions="1">1</button>
@@ -272,90 +407,7 @@
               <button type="button" class="table-toggle practice-set-btn" data-sessions="5">5</button>
               <button type="button" class="table-toggle practice-set-btn" data-sessions="10">10</button>
             </div>
-          </div>
-
-          <!-- Time-Based Scoring Sliders -->
-          <div class="settings-group">
-            <div class="setting-row">
-              <div>
-                <label class="setting-label" id="label-target-time" for="target-time-slider" data-i18n="targetTime">Target Time (100% Score)</label>
-                <div class="setting-help" id="help-target-time" data-i18n="targetTimeHelp">Correct answers at or under this time score 100%. Slower answers count as a hesitation.</div>
-              </div>
-              <div class="range-wrap">
-                <input type="range" id="target-time-slider" min="2" max="15" step="1" value="5" aria-describedby="help-target-time" />
-                <span class="range-badge" id="target-time-value">5s</span>
-              </div>
-            </div>
-
-            <div class="setting-row setting-row-spaced">
-              <div>
-                <label class="setting-label" id="label-min-score" for="min-slow-score-slider" data-i18n="minScore">Min Score for Slow Answers</label>
-                <div class="setting-help" id="help-min-score" data-i18n="minScoreHelp">Slow correct answers decay linearly from 100% down to this floor at 3× target time.</div>
-              </div>
-              <div class="range-wrap">
-                <input type="range" id="min-slow-score-slider" min="10" max="95" step="5" value="50" aria-describedby="help-min-score" />
-                <span class="range-badge" id="min-slow-score-value">50%</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Keyboard & Display Toggles -->
-          <div class="settings-group">
-            <div class="setting-row">
-              <div>
-                <div class="setting-label" id="label-phone-keyboard" data-i18n="allowPhoneKeyboard">Allow Phone Keyboard</div>
-                <div class="setting-help" id="help-phone-keyboard" data-i18n="allowPhoneKeyboardHelp">OFF by default so mobile virtual keyboards never pop up or shift the layout.</div>
-              </div>
-              <label class="switch">
-                <input type="checkbox" id="toggle-phone-keyboard" aria-labelledby="label-phone-keyboard" aria-describedby="help-phone-keyboard" />
-                <span class="slider"></span>
-              </label>
-            </div>
-
-            <div class="setting-row setting-row-spaced">
-              <div>
-                <div class="setting-label" id="label-numpad" data-i18n="showNumpad">Show Built-in Numpad</div>
-                <div class="setting-help" id="help-numpad" data-i18n="showNumpadHelp">Large thumb-friendly on-screen keypad. Turn both off for a minimal desktop keyboard view.</div>
-              </div>
-              <label class="switch">
-                <input type="checkbox" id="toggle-numpad" checked aria-labelledby="label-numpad" aria-describedby="help-numpad" />
-                <span class="slider"></span>
-              </label>
-            </div>
-
-            <div class="setting-row setting-row-spaced">
-              <div>
-                <div class="setting-label" id="label-timer" data-i18n="showTimer">Show Live Timer Bar</div>
-                <div class="setting-help" id="help-timer" data-i18n="showTimerHelp">Hide if the moving bar causes stress (response time is still tracked quietly).</div>
-              </div>
-              <label class="switch">
-                <input type="checkbox" id="toggle-timer-bar" checked aria-labelledby="label-timer" aria-describedby="help-timer" />
-                <span class="slider"></span>
-              </label>
-            </div>
-
-            <div class="setting-row setting-row-spaced">
-              <div>
-                <div class="setting-label" id="label-sound" data-i18n="soundEffects">Sound Effects</div>
-                <div class="setting-help" id="help-sound" data-i18n="soundEffectsHelp">Gentle synthesized Web Audio chimes for fast, slow, and missed answers.</div>
-              </div>
-              <label class="switch">
-                <input type="checkbox" id="toggle-sound" checked aria-labelledby="label-sound" aria-describedby="help-sound" />
-                <span class="slider"></span>
-              </label>
-            </div>
-
-            <div class="setting-row setting-row-spaced">
-              <div>
-                <div class="setting-label" id="label-show-hints" data-i18n="showHints">Show Strategy Hints</div>
-                <div class="setting-help" id="help-show-hints" data-i18n="showHintsHelp">When an answer is wrong, show a friendly strategy tip and skip-count to build understanding.</div>
-              </div>
-              <label class="switch">
-                <input type="checkbox" id="toggle-show-hints" checked aria-labelledby="label-show-hints" aria-describedby="help-show-hints" />
-                <span class="slider"></span>
-              </label>
-            </div>
-          </div>
+          </fieldset>
 
           <!-- Language -->
           <div class="settings-group">
@@ -382,40 +434,188 @@
               </select>
             </div>
           </div>
-
-          <!-- Privacy / Analytics Opt-Out -->
-          <div class="settings-group">
-            <div class="setting-row">
-              <div>
-                <div class="setting-label" id="label-analytics" data-i18n="analytics">Anonymous Analytics</div>
-                <div class="setting-help" id="help-analytics" data-i18n="analyticsHelp">Cookie-free traffic and performance metrics on multiplications.pro. Turn off anytime to opt out.</div>
-              </div>
-              <label class="switch">
-                <input type="checkbox" id="toggle-analytics" checked aria-labelledby="label-analytics" aria-describedby="help-analytics" />
-                <span class="slider"></span>
-              </label>
-            </div>
-          </div>
-
-          <!-- Reset Progress -->
-          <div class="settings-group">
-            <div class="setting-row">
-              <div>
-                <div class="setting-label" data-i18n="resetProgress">Reset All Progress</div>
-                <div class="setting-help" data-i18n="resetProgressHelp">Clears all saved mastery scores, timing stats, and streaks to start fresh.</div>
-              </div>
-              <button type="button" class="btn btn-danger" id="btn-open-reset" data-i18n="resetProgressButton">Reset Progress</button>
-            </div>
-          </div>
         </div>
+
+        <!-- Accordion 1: Scoring & Pacing -->
+        <details class="settings-accordion" id="details-scoring">
+          <summary>
+            <span class="accordion-heading">
+              <span class="accordion-title" data-i18n="setupScoringTitle">Scoring &amp; Pacing</span>
+              <span class="accordion-subtitle" data-i18n="setupScoringSubtitle">Target time, slow-answer floor, auto-next round</span>
+            </span>
+            <svg class="accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </summary>
+          <div class="settings-accordion-body">
+            <div class="settings-group">
+              <div class="setting-row">
+                <div>
+                  <label class="setting-label" id="label-target-time" for="target-time-slider" data-i18n="targetTime">Target Time (100% Score)</label>
+                  <div class="setting-help" id="help-target-time" data-i18n="targetTimeHelp">Correct answers at or under this time score 100%. Slower answers count as a hesitation.</div>
+                </div>
+                <div class="range-wrap">
+                  <input type="range" id="target-time-slider" min="2" max="15" step="1" value="5" aria-describedby="help-target-time" />
+                  <span class="range-badge" id="target-time-value">5s</span>
+                </div>
+              </div>
+
+              <div class="setting-row setting-row-spaced">
+                <div>
+                  <label class="setting-label" id="label-min-score" for="min-slow-score-slider" data-i18n="minScore">Min Score for Slow Answers</label>
+                  <div class="setting-help" id="help-min-score" data-i18n="minScoreHelp">Slow correct answers decay linearly from 100% down to this floor at 3× target time.</div>
+                </div>
+                <div class="range-wrap">
+                  <input type="range" id="min-slow-score-slider" min="10" max="95" step="5" value="50" aria-describedby="help-min-score" />
+                  <span class="range-badge" id="min-slow-score-value">50%</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="settings-group">
+              <div class="setting-row">
+                <div>
+                  <div class="setting-label" id="label-auto-next-round" data-i18n="autoNextRound">Auto-Start Next Round</div>
+                  <div class="setting-help" id="help-auto-next-round" data-i18n="autoNextRoundHelp">After a round, a short countdown starts the next one. Choose “Stay here” to keep reviewing.</div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="toggle-auto-next-round" checked aria-labelledby="label-auto-next-round" aria-describedby="help-auto-next-round" />
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <!-- Accordion 2: Input & Comfort (includes Theme Selector) -->
+        <details class="settings-accordion" id="details-comfort">
+          <summary>
+            <span class="accordion-heading">
+              <span class="accordion-title" data-i18n="setupComfortTitle">Input &amp; Comfort</span>
+              <span class="accordion-subtitle" data-i18n="setupComfortSubtitle">Theme, keypad, timer bar, sounds, hints</span>
+            </span>
+            <svg class="accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </summary>
+          <div class="settings-accordion-body">
+            <!-- Theme Selector -->
+            <fieldset class="settings-group settings-fieldset">
+              <legend class="setting-label setting-label-spaced" data-i18n="themeLabel">Theme</legend>
+              <div class="setting-help setting-help-spaced" data-i18n="themeHelp">Follows your device setting by default.</div>
+              <div class="theme-btns" id="theme-btns">
+                <button type="button" class="table-toggle theme-btn" data-theme-opt="auto" aria-pressed="true" data-i18n="themeAuto">Auto</button>
+                <button type="button" class="table-toggle theme-btn" data-theme-opt="light" aria-pressed="false" data-i18n="themeLight">Light</button>
+                <button type="button" class="table-toggle theme-btn" data-theme-opt="dark" aria-pressed="false" data-i18n="themeDark">Dark</button>
+              </div>
+            </fieldset>
+
+            <div class="settings-group">
+              <div class="setting-row">
+                <div>
+                  <div class="setting-label" id="label-phone-keyboard" data-i18n="allowPhoneKeyboard">Allow Phone Keyboard</div>
+                  <div class="setting-help" id="help-phone-keyboard" data-i18n="allowPhoneKeyboardHelp">OFF by default so mobile virtual keyboards never pop up or shift the layout.</div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="toggle-phone-keyboard" aria-labelledby="label-phone-keyboard" aria-describedby="help-phone-keyboard" />
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="setting-row setting-row-spaced">
+                <div>
+                  <div class="setting-label" id="label-numpad" data-i18n="showNumpad">Show Built-in Numpad</div>
+                  <div class="setting-help" id="help-numpad" data-i18n="showNumpadHelp">Large thumb-friendly on-screen keypad. Turn both off for a minimal desktop keyboard view.</div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="toggle-numpad" checked aria-labelledby="label-numpad" aria-describedby="help-numpad" />
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="setting-row setting-row-spaced">
+                <div>
+                  <div class="setting-label" id="label-timer" data-i18n="showTimer">Show Live Timer Bar</div>
+                  <div class="setting-help" id="help-timer" data-i18n="showTimerHelp">Hide if the moving bar causes stress (response time is still tracked quietly).</div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="toggle-timer-bar" checked aria-labelledby="label-timer" aria-describedby="help-timer" />
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="setting-row setting-row-spaced">
+                <div>
+                  <div class="setting-label" id="label-sound" data-i18n="soundEffects">Sound Effects</div>
+                  <div class="setting-help" id="help-sound" data-i18n="soundEffectsHelp">Gentle synthesized Web Audio chimes for fast, slow, and missed answers.</div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="toggle-sound" checked aria-labelledby="label-sound" aria-describedby="help-sound" />
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="setting-row setting-row-spaced">
+                <div>
+                  <div class="setting-label" id="label-show-hints" data-i18n="showHints">Show Strategy Hints</div>
+                  <div class="setting-help" id="help-show-hints" data-i18n="showHintsHelp">When an answer is wrong, show a friendly strategy tip and skip-count to build understanding.</div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="toggle-show-hints" checked aria-labelledby="label-show-hints" aria-describedby="help-show-hints" />
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <!-- Accordion 3: Privacy & Data -->
+        <details class="settings-accordion" id="details-privacy">
+          <summary>
+            <span class="accordion-heading">
+              <span class="accordion-title" data-i18n="setupPrivacyTitle">Privacy &amp; Data</span>
+              <span class="accordion-subtitle" data-i18n="setupPrivacySubtitle">Anonymous analytics, reset progress</span>
+            </span>
+            <svg class="accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </summary>
+          <div class="settings-accordion-body">
+            <div class="settings-group">
+              <div class="setting-row">
+                <div>
+                  <div class="setting-label" id="label-analytics" data-i18n="analytics">Anonymous Analytics</div>
+                  <div class="setting-help" id="help-analytics" data-i18n="analyticsHelp">Cookie-free traffic and performance metrics on multiplications.pro. Turn off anytime to opt out.</div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="toggle-analytics" checked aria-labelledby="label-analytics" aria-describedby="help-analytics" />
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <div class="settings-group">
+              <div class="setting-row">
+                <div>
+                  <div class="setting-label" data-i18n="resetProgress">Reset All Progress</div>
+                  <div class="setting-help" data-i18n="resetProgressHelp">Clears all saved mastery scores, timing stats, and streaks to start fresh.</div>
+                </div>
+                <button type="button" class="btn btn-danger" id="btn-open-reset" data-i18n="resetProgressButton">Reset Progress</button>
+              </div>
+            </div>
+          </div>
+        </details>
       </section>
     </main>
 
     <!-- SITE FOOTER -->
     <footer class="app-footer">
-      <a href="./privacy.html" data-i18n="privacyPolicy">Privacy Policy</a>
+      <a id="privacy-link" href="./privacy.html" data-i18n="privacyPolicy">Privacy Policy</a>
     </footer>
   </div>
+
+  <!-- NON-BLOCKING LOWER-RIGHT MILESTONE TOASTS -->
+  <div class="milestone-toast-region" id="milestone-toast-region" aria-live="polite" aria-atomic="false"></div>
 
   <!-- RESET CONFIRMATION MODAL (Native <dialog> handles focus trap, Escape, and focus restore) -->
   <dialog class="reset-dialog" id="reset-modal" aria-labelledby="modal-title" aria-describedby="modal-desc">
@@ -425,6 +625,18 @@
       <div class="modal-actions">
         <button type="button" class="btn btn-secondary" id="btn-cancel-reset" data-i18n="cancel">Cancel</button>
         <button type="button" class="btn btn-danger" id="btn-confirm-reset" data-i18n="yesReset">Yes, Reset</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- MASTERY CHECK CONFIRMATION MODAL -->
+  <dialog class="reset-dialog" id="check-confirm-modal" aria-labelledby="check-modal-title" aria-describedby="check-modal-desc">
+    <div class="modal-box">
+      <h3 id="check-modal-title">Start Table Mastery Check?</h3>
+      <p id="check-modal-desc">Your current round will be replaced.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="btn-cancel-check" data-i18n="cancel">Cancel</button>
+        <button type="button" class="btn btn-primary" id="btn-confirm-check" data-i18n="checkConfirmBtn">Start Check</button>
       </div>
     </div>
   </dialog>

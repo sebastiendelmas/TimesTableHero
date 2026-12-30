@@ -3,19 +3,44 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#4f46e5" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <meta name="theme-color" content="#4338ca" id="meta-theme-color" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
   <meta name="referrer" content="no-referrer" />
   <link rel="canonical" href="https://multiplications.pro/privacy.html" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <title>Privacy Policy — Times Table Hero</title>
+  <title>Privacy Policy | Times Table Hero</title>
   <link rel="stylesheet" href="./privacy.css" />
+  <script src="./privacy-theme.js"></script>
 </head>
 <body>
-  <main>
+  <span id="theme-light" class="theme-anchor" aria-hidden="true"></span>
+  <span id="theme-dark" class="theme-anchor" aria-hidden="true"></span>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <div class="privacy-shell">
+    <header class="privacy-header">
+      <div class="privacy-brand">
+        <div class="privacy-brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" focusable="false">
+            <path d="M7 7l10 10M17 7L7 17" />
+          </svg>
+        </div>
+        <span class="privacy-brand-name">Times Table Hero</span>
+      </div>
+      <a class="privacy-back-btn" href="./">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M19 12H5" />
+          <polyline points="12 19 5 12 12 5" />
+        </svg>
+        <span>Back to Practice</span>
+      </a>
+    </header>
+
+    <main id="main-content">
+      <div class="privacy-prose">
     <h1>Privacy Policy</h1>
-    <p class="meta">Times Table Hero (multiplications.pro) — last updated: 26 December 2026</p>
+    <p class="meta">Times Table Hero (multiplications.pro), last updated: 26 December 2026</p>
 
     <p>
       This is a free multiplication-practice app for learners. It is deliberately
@@ -26,13 +51,17 @@
 
     <h2>1. Who is responsible for this site?</h2>
     <p>
-      The <strong>controller / operator</strong> of multiplications.pro is
-      <strong>Sebastien Delmas</strong>. You can contact us about privacy at any
-      time at <a href="mailto:privacy@multiplications.pro">privacy@multiplications.pro</a>.
+      multiplications.pro is operated by <strong>Sebastien Delmas</strong> (the
+      data controller for this site). If you have any questions about privacy,
+      you can email
+      <a href="mailto:privacy@multiplications.pro">privacy@multiplications.pro</a>
+      at any time.
     </p>
     <p>
-      The site is a static website <strong>hosted on GitHub Pages</strong> (a
-      service of GitHub, Inc. / Microsoft). GitHub acts as our hosting provider
+      The site is an open-source static website <strong>hosted on GitHub Pages</strong> (a
+      service of GitHub, Inc. / Microsoft), with its source code published at
+      <a href="https://github.com/sebastiendelmas/TimesTableHero">https://github.com/sebastiendelmas/TimesTableHero</a>.
+      GitHub acts as our hosting provider
       and logs visitor IP addresses and basic request details to deliver the site
       and keep it secure, under the
       <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub General Privacy Statement</a>.
@@ -46,7 +75,7 @@
     </p>
     <ul>
       <li>which multiplication tables you selected,</li>
-      <li>your mastery scores, response times, streaks, current round state, and last-played timestamp,</li>
+      <li>your mastery scores, response times, streaks, current round state, last-played timestamp, practice days, and table milestones,</li>
       <li>your language, scoring thresholds, and display/input/sound preferences.</li>
     </ul>
     <p>
@@ -57,12 +86,20 @@
       offline storage (via the app's service worker).
     </p>
     <p>
-      Your practice data never leaves your device — there is no account server or
+      This page runs one small first-party script (<code>privacy-theme.js</code>)
+      that reads your saved theme preference from <code>localStorage</code> so the
+      policy matches the appearance you chose in the app. It stores nothing,
+      transmits nothing, and sets no cookies, and this page reads no analytics.
+      The page reads and displays the same way with JavaScript disabled.
+    </p>
+    <p>
+      Your practice data never leaves your device. There is no account server or
       backend database. In the app, <strong>Setup → Reset All Progress</strong>
-      erases your practice progress (mastery scores, response times, streaks, and
-      round history) while keeping your selected tables, language, and other
-      settings. To erase <strong>everything</strong> stored by the app — including
-      your preferences, session key, and offline cache — clear this site's data in
+      erases your practice progress (mastery scores, response times, streaks,
+      round history, practice days, and table milestones) while keeping your
+      selected tables, language, and other
+      settings. To erase <strong>everything</strong> stored by the app (including
+      your preferences, session key, and offline cache), clear this site's data in
       your browser settings. The app itself sets <strong>no cookies</strong>, uses no
       advertising pixels, and stores no tracking identifiers in browser storage
       (see section 3 for our optional cookie-free analytics).
@@ -83,7 +120,7 @@
       our <strong>processor</strong> and collects:
     </p>
     <ul>
-      <li>aggregate traffic details — page path visited (without query strings), referrer, country-level location (derived transiently from your IP address, which is not stored in analytics records), browser and operating system type, and device type; and</li>
+      <li>aggregate traffic details: page path visited (without query strings), referrer, country-level location (derived transiently from your IP address, which is not stored in analytics records), browser and operating system type, and device type; and</li>
       <li>page-load timing and Core Web Vitals (such as load speed and layout stability).</li>
     </ul>
     <p>
@@ -169,7 +206,7 @@
     <p>
       Our infrastructure is international: GitHub Pages hosts the site and (when
       enabled) Cloudflare processes the aggregate analytics. Both may process
-      connection data outside your country — notably in the <strong>United
+      connection data outside your country, notably in the <strong>United
       States</strong>. Where required, transfers are protected by appropriate
       safeguards such as the EU <strong>Standard Contractual Clauses</strong>, the
       UK Addendum to the EU Standard Contractual Clauses (or UK International Data
@@ -204,7 +241,7 @@
       <strong>Global Privacy Control (GPC)</strong> signal, our site
       automatically skips loading Cloudflare Web Analytics. You can also block
       <code>static.cloudflareinsights.com</code> (or
-      <code>cloudflareinsights.com</code>) in a content blocker — the app works
+      <code>cloudflareinsights.com</code>) in a content blocker. The app works
       fully either way. (Browsing in private/incognito mode does not by itself
       disable cookie-free analytics, though it prevents practice progress from
       remaining on your device after the window is closed.)
@@ -216,7 +253,9 @@
       we will update this page and revise the date above.
     </p>
 
-    <a class="back" href="./">← Back to Times Table Hero</a>
-  </main>
+    <a class="back" href="./"><span aria-hidden="true">←</span> Back to Times Table Hero</a>
+      </div>
+    </main>
+  </div>
 </body>
 </html>
