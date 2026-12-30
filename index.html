@@ -1,25 +1,61 @@
 <!DOCTYPE html>
+<!--
+  Times Table Hero (https://github.com/sebastiendelmas/TimesTableHero)
+  Copyright (C) 2026 Sebastien Delmas
+  SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
+  Inline UI SVG icons include paths from Feather Icons (MIT); see THIRD_PARTY_NOTICES.md.
+-->
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=overlays-content, viewport-fit=cover" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; img-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <meta name="description" content="Free, offline-ready adaptive multiplication practice with spaced repetition, strategy hints, and zero accounts or ads." />
+  <meta name="description" content="Free, offline-ready adaptive multiplication tables practice (1 to 12) with spaced repetition, strategy hints, and zero accounts or ads." />
   <meta name="theme-color" content="#4338ca" id="meta-theme-color" />
-  <meta property="og:title" content="Times Table Hero | Adaptive Multiplication Practice" />
-  <meta property="og:description" content="Free, offline-ready adaptive multiplication practice with spaced repetition, strategy hints, and zero accounts or ads." />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:locale:alternate" content="fr_FR" />
+  <meta property="og:title" content="Multiplication Tables Practice (1–12) | Times Table Hero" />
+  <meta property="og:description" content="Free, offline-ready adaptive multiplication tables practice (1 to 12) with spaced repetition, strategy hints, and zero accounts or ads." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://multiplications.pro/" />
-  <meta property="og:image" content="https://multiplications.pro/icon-512.png" />
+  <meta property="og:image" content="https://multiplications.pro/og-card.png" />
+  <meta property="og:site_name" content="Times Table Hero" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Times Table Hero adaptive multiplication tables practice app" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Multiplication Tables Practice (1–12) | Times Table Hero" />
+  <meta name="twitter:description" content="Free, offline-ready adaptive multiplication tables practice (1 to 12) with spaced repetition, strategy hints, and zero accounts or ads." />
+  <meta name="twitter:image" content="https://multiplications.pro/og-card.png" />
   <link rel="canonical" href="https://multiplications.pro/" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title data-i18n="pageTitle">Times Table Hero | Adaptive Multiplication Practice</title>
+  <title data-i18n="pageTitle">Multiplication Tables Practice (1–12) | Times Table Hero</title>
   <link rel="stylesheet" href="./styles.css" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Times Table Hero",
+      "url": "https://multiplications.pro/",
+      "description": "Free, offline-ready adaptive multiplication tables practice (1 to 12) with spaced repetition, strategy hints, and zero accounts or ads.",
+      "applicationCategory": "EducationalApplication",
+      "operatingSystem": "Any",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "inLanguage": ["en", "fr", "de", "es", "zh", "hi", "ar", "pt", "ru", "ja", "ko", "it", "tr", "nl"],
+      "image": "https://multiplications.pro/og-card.png",
+      "license": "https://multiplications.pro/LICENSE"
+    }
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#main-content" data-i18n="skipToContent">Skip to content</a>
@@ -43,6 +79,13 @@
             <circle cx="12" cy="12" r="1.5" />
           </svg>
           <span data-i18n="practice">Practice</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="learn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+          </svg>
+          <span data-i18n="learn">Learn</span>
         </button>
         <button type="button" class="nav-btn" data-view="grid">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
@@ -211,6 +254,9 @@
             </div>
           </div>
 
+          <!-- Option to return to previous table selection after URL-launched drill -->
+          <div class="summary-check-prompt hidden" id="summary-return-prompt"></div>
+
           <!-- Quiet invite when a table is ready for its Mastery Check -->
           <div class="summary-check-prompt hidden" id="summary-check-prompt"></div>
 
@@ -247,8 +293,12 @@
           <div class="aside-card practice-round-card">
             <h2 class="aside-title" data-i18n="currentRound">Current Round</h2>
             <div class="aside-meta-row">
-              <span data-i18n="tables">Tables</span>
-              <strong class="aside-meta-val" id="aside-tables" dir="ltr">2–9</strong>
+              <span id="aside-tables-label" data-i18n="tables">Tables</span>
+              <button type="button" class="aside-link-btn aside-tables-btn" id="btn-aside-tables" aria-describedby="aside-tables-label">
+                <span id="aside-tables" dir="ltr">2–9</span>
+                <span class="aside-tables-sep" aria-hidden="true">·</span>
+                <span data-i18n="chooseTablesShort">Change</span>
+              </button>
             </div>
             <div class="aside-meta-row">
               <span data-i18n="roundProgressLabel">Progress</span>
@@ -258,15 +308,60 @@
               <span data-i18n="roundMissed">Missed</span>
               <strong class="aside-meta-val" id="aside-missed">0</strong>
             </div>
-            <div class="aside-meta-row">
-              <span data-i18n="inputModeLabel">Input</span>
-              <button type="button" class="aside-link-btn" id="btn-aside-setup" data-i18n="changeInSetup">Change in Setup</button>
+            <div class="aside-meta-row hidden" id="aside-return-row">
+              <span data-i18n="previousPracticeLabel">Previous</span>
+              <button type="button" class="aside-link-btn" id="btn-aside-return-tables"></button>
             </div>
           </div>
         </aside>
       </section>
 
-      <!-- VIEW 2: MASTERY MAP (Split-pane on desktop) -->
+      <!-- VIEW 2: LEARN (Interactive table explorer & method guide) -->
+      <section id="view-learn" class="view" aria-label="Learn" data-i18n-aria="learn">
+        <div class="card">
+          <div class="section-header-row learn-header-row">
+            <div>
+              <h2 class="section-title" data-i18n="learnTablesTitle">Learn Multiplication Tables</h2>
+              <p class="section-desc" data-i18n="learnTablesDesc">Pick a table to explore its facts and strategy tips, then start a focused round.</p>
+            </div>
+            <button type="button" class="btn btn-primary learn-practice-cta" id="btn-learn-practice-table">Practice ×7</button>
+          </div>
+
+          <div class="table-grid learn-table-picker" id="learn-table-picker"></div>
+
+          <div class="cell-inspector learn-hint-box" id="learn-hint-box" aria-live="polite"></div>
+
+          <div class="learn-facts-grid" id="learn-facts-grid"></div>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title" data-i18n="learnMethodTitle">How Spaced Repetition Works</h2>
+          <div class="learn-steps-grid">
+            <article class="learn-step-card">
+              <span class="learn-step-num" aria-hidden="true">1</span>
+              <h3 data-i18n="learnStep1Title">Warm up</h3>
+              <p data-i18n="learnStep1Desc">Each round opens with familiar facts to build calm confidence before harder questions arrive.</p>
+            </article>
+            <article class="learn-step-card">
+              <span class="learn-step-num" aria-hidden="true">2</span>
+              <h3 data-i18n="learnStep2Title">Active recall</h3>
+              <p data-i18n="learnStep2Desc">Unfamiliar or slower facts appear more often, and missed facts return a few cards later.</p>
+            </article>
+            <article class="learn-step-card">
+              <span class="learn-step-num" aria-hidden="true">3</span>
+              <h3 data-i18n="learnStep3Title">Quiet tracking</h3>
+              <p data-i18n="learnStep3Desc">Long-term progress lives on the 12×12 Mastery Map so learners see growth without pressure.</p>
+            </article>
+          </div>
+
+          <div class="learn-resource-links">
+            <a class="btn btn-secondary" id="learn-chart-link" href="./chart.html" data-i18n="learnPrintableChart">Printable 12×12 Chart</a>
+            <a class="btn btn-secondary" id="learn-guide-link" href="./about.html" data-i18n="learnFullGuide">Full Guide &amp; FAQ</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: MASTERY MAP (Split-pane on desktop) -->
       <section id="view-grid" class="view" aria-label="Mastery Map" data-i18n-aria="masteryMap">
         <div class="mastery-map-col">
           <div class="card">
@@ -610,6 +705,8 @@
 
     <!-- SITE FOOTER -->
     <footer class="app-footer">
+      <a id="about-link" href="./about.html" data-i18n="aboutGuide">About &amp; Guide</a>
+      <span class="footer-sep" aria-hidden="true">·</span>
       <a id="privacy-link" href="./privacy.html" data-i18n="privacyPolicy">Privacy Policy</a>
     </footer>
   </div>

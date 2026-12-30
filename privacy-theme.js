@@ -1,6 +1,8 @@
 /*
  * Applies the user's saved theme preference on privacy.html before first paint
  * so in-page anchors (such as the Skip to content link) never override it.
+ * Copyright (C) 2026 Sebastien Delmas
+ * SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
  */
 (() => {
   'use strict';

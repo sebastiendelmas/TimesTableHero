@@ -1,5 +1,10 @@
+/*
+ * Times Table Hero: service worker for offline caching.
+ * Copyright (C) 2026 Sebastien Delmas
+ * SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
+ */
 const CACHE_PREFIX = `times-table-hero-${encodeURIComponent(self.registration.scope)}-`;
-const CACHE_NAME = `${CACHE_PREFIX}v19`;
+const CACHE_NAME = `${CACHE_PREFIX}v23`;
 const NETWORK_TIMEOUT_MS = 4000;
 const CORE_ASSETS = new Set([
   './index.html',
@@ -10,6 +15,10 @@ const CORE_ASSETS = new Set([
 ]);
 const ASSETS = [
   './index.html',
+  './about.html',
+  './about-fr.html',
+  './chart.html',
+  './tableau-de-multiplication.html',
   './privacy.html',
   './tth-core.js',
   './locales.js',
@@ -17,6 +26,7 @@ const ASSETS = [
   './sw-register.js',
   './analytics.js',
   './privacy-theme.js',
+  './chart-print.js',
   './styles.css',
   './privacy.css',
   './manifest.webmanifest',

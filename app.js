@@ -1,5 +1,9 @@
 /* =========================================================
-   TIMES TABLE HERO — CORE APPLICATION LOGIC (ZERO CDN)
+   TIMES TABLE HERO: CORE APPLICATION LOGIC (ZERO CDN)
+   Copyright (C) 2026 Sebastien Delmas
+   SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
+   UI SVG icons in createSvgIcon() include paths from Feather Icons (MIT)
+   and Lucide Icons (ISC); see THIRD_PARTY_NOTICES.md.
    ========================================================= */
 (() => {
   'use strict';
@@ -18,25 +22,52 @@
 
   let activeLocale = 'en';
 
+  function hasLocale(code) {
+    return typeof code === 'string' && Object.prototype.hasOwnProperty.call(LOCALES, code);
+  }
+
   function detectBrowserLocale() {
     const preferred = (navigator.languages && navigator.languages.length
       ? navigator.languages
       : [navigator.language || 'en']);
     for (const language of preferred) {
       const code = String(language).toLowerCase().split('-')[0];
-      if (LOCALES[code]) return code;
+      if (hasLocale(code)) return code;
     }
     return 'en';
   }
 
   function t(key, vars = {}) {
-    let text = (LOCALES[activeLocale] && LOCALES[activeLocale][key])
-      || LOCALES.en[key]
+    const activeTable = hasLocale(activeLocale) ? LOCALES[activeLocale] : null;
+    let text = (activeTable && Object.prototype.hasOwnProperty.call(activeTable, key) && activeTable[key])
+      || (Object.prototype.hasOwnProperty.call(LOCALES.en, key) && LOCALES.en[key])
       || key;
     for (const [name, value] of Object.entries(vars)) {
       text = text.replaceAll(`{${name}}`, String(value));
     }
     return text;
+  }
+
+  function makeSkipCountEl(className, n, skip) {
+    const el = document.createElement('div');
+    el.className = className;
+    el.setAttribute('dir', 'auto');
+    const activeTable = hasLocale(activeLocale) ? LOCALES[activeLocale] : null;
+    const rawTemplate = (activeTable && Object.prototype.hasOwnProperty.call(activeTable, 'hintSkip') && activeTable.hintSkip)
+      || LOCALES.en.hintSkip
+      || 'Count by {n}s: {skip}';
+    const withStep = rawTemplate.replaceAll('{n}', String(n));
+    const idx = withStep.indexOf('{skip}');
+    if (idx === -1) {
+      el.textContent = withStep;
+      return el;
+    }
+    const before = withStep.slice(0, idx);
+    const after = withStep.slice(idx + '{skip}'.length);
+    if (before) el.append(document.createTextNode(before));
+    el.append(makeFormulaSpan(skip));
+    if (after) el.append(document.createTextNode(after));
+    return el;
   }
 
   function normalizeDigits(value) {
@@ -72,6 +103,8 @@
     if (milestonesDetailsSummary) {
       milestonesDetailsSummary.textContent = t('viewAllMilestones', { total: core.MILESTONE_IDS.length });
     }
+    updateFooterLinks();
+    renderReturnTablesUI();
   }
 
   function loadState() {
@@ -85,6 +118,79 @@
   // Runtime State
   let state = loadState();
   activeLocale = state.settings.locale || detectBrowserLocale();
+
+  function setFocusedTables(parsed) {
+    if (!Array.isArray(parsed) || parsed.length === 0) return false;
+    const currentSorted = [...new Set(state.settings.selectedTables)].sort((a, b) => a - b);
+    const sameAsCurrent = currentSorted.length === parsed.length
+      && currentSorted.every((v, i) => v === parsed[i]);
+    if (!sameAsCurrent) {
+      const returnSorted = Array.isArray(state.returnTables) ? state.returnTables : null;
+      const matchesReturn = returnSorted && returnSorted.length === parsed.length
+        && returnSorted.every((v, i) => v === parsed[i]);
+      if (matchesReturn) {
+        state.returnTables = null;
+      } else if (!returnSorted && currentSorted.length > 0) {
+        state.returnTables = currentSorted;
+      }
+    }
+    const isNormalInProgress = Boolean(
+      state.round
+      && state.round.mode === 'normal'
+      && state.round.total > 0
+      && !core.isRoundComplete(state)
+    );
+    const shouldStartNew = !sameAsCurrent || !isNormalInProgress;
+    state.settings.selectedTables = [...parsed];
+    if (shouldStartNew) {
+      state.round.total = 0;
+    }
+    return shouldStartNew;
+  }
+
+  function applyUrlLaunchParams() {
+    let params;
+    try {
+      params = new URLSearchParams(window.location.search);
+    } catch (_) {
+      return;
+    }
+    let changed = false;
+
+    const rawLang = params.get('lang');
+    if (rawLang) {
+      const code = rawLang.trim().toLowerCase();
+      if (hasLocale(code)) {
+        state.settings.locale = code;
+        activeLocale = code;
+        changed = true;
+      }
+    }
+
+    const rawTables = params.get('tables');
+    if (rawTables) {
+      const seen = new Set();
+      rawTables.split(',').forEach(part => {
+        const n = Number.parseInt(part.trim(), 10);
+        if (Number.isInteger(n) && n >= 1 && n <= 12) {
+          seen.add(n);
+        }
+      });
+      const parsed = [...seen].sort((a, b) => a - b);
+      if (parsed.length > 0) {
+        setFocusedTables(parsed);
+        changed = true;
+      }
+    }
+
+    if (changed) {
+      saveState();
+      try {
+        window.history.replaceState(null, '', window.location.pathname + window.location.hash);
+      } catch (_) {}
+    }
+  }
+
   let currentCard = null;       // { a, b, key }
   let lastCardKey = null;       // Avoid immediate repeat unless pool has 1 card
   let currentAnswer = '';       // Source of truth for typed digits (max 3 chars)
@@ -114,21 +220,33 @@
   }
 
   // Static DOM References
-  const navBtns = document.querySelectorAll('.nav-btn');
+  const navBtns = document.querySelectorAll('.nav-btn[data-view]');
   const views = {
     practice: document.getElementById('view-practice'),
+    learn: document.getElementById('view-learn'),
     grid: document.getElementById('view-grid'),
     settings: document.getElementById('view-settings')
   };
+
+  const learnTablePicker = document.getElementById('learn-table-picker');
+  const learnHintBox = document.getElementById('learn-hint-box');
+  const learnFactsGrid = document.getElementById('learn-facts-grid');
+  const btnLearnPracticeTable = document.getElementById('btn-learn-practice-table');
+  const learnChartLink = document.getElementById('learn-chart-link');
+  const learnGuideLink = document.getElementById('learn-guide-link');
+  let learnTable = 7;
+  let learnFactor = 8;
 
   const hudStreak = document.getElementById('hud-streak');
   const hudScore = document.getElementById('hud-score');
   const hudTime = document.getElementById('hud-time');
   const hudMastery = document.getElementById('hud-mastery');
   const asideTables = document.getElementById('aside-tables');
+  const btnAsideTables = document.getElementById('btn-aside-tables');
   const asideProgress = document.getElementById('aside-progress');
   const asideMissed = document.getElementById('aside-missed');
-  const btnAsideSetup = document.getElementById('btn-aside-setup');
+  const asideReturnRow = document.getElementById('aside-return-row');
+  const btnAsideReturnTables = document.getElementById('btn-aside-return-tables');
   const emptyTablesState = document.getElementById('empty-tables-state');
   const btnEmptyOpenSetup = document.getElementById('btn-empty-open-setup');
 
@@ -162,6 +280,7 @@
   const summaryDoneTimer = document.getElementById('summary-done-timer');
   const milestoneToastRegion = document.getElementById('milestone-toast-region');
   const summaryDailyDots = document.getElementById('summary-daily-dots');
+  const summaryReturnPrompt = document.getElementById('summary-return-prompt');
   const summaryCheckPrompt = document.getElementById('summary-check-prompt');
   const roundCountdownRow = document.getElementById('summary-countdown');
   const roundCountdownText = document.getElementById('summary-countdown-text');
@@ -197,6 +316,7 @@
   let milestonesUnlockedOnly = false;
 
   const metaThemeColor = document.getElementById('meta-theme-color');
+  const aboutLink = document.getElementById('about-link');
   const privacyLink = document.getElementById('privacy-link');
   const themeBtns = document.getElementById('theme-btns');
   const detailsComfort = document.getElementById('details-comfort');
@@ -229,7 +349,7 @@
   /* =========================================================
      WEB AUDIO SYNTHESIZER (Zero External Audio Files)
      ========================================================= */
-  function playSound(type) {
+  function playSound(type, step = 0) {
     if (!state.settings.soundEnabled) return;
     try {
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -267,6 +387,13 @@
         playTone(659.25, 0.12, 0.16, 'triangle', 0.13);
         playTone(783.99, 0.24, 0.16, 'triangle', 0.13);
         playTone(1046.5, 0.36, 0.34, 'sine', 0.15);
+      } else if (type === 'milestone') {
+        const mult = Math.pow(2, Math.min(Math.max(0, step), 4) / 12);
+        playTone(783.99 * mult, 0.0, 0.16, 'sine', 0.11);
+        playTone(1567.98 * mult, 0.0, 0.10, 'sine', 0.04);
+        playTone(987.77 * mult, 0.09, 0.18, 'sine', 0.11);
+        playTone(1174.66 * mult, 0.18, 0.24, 'sine', 0.12);
+        playTone(1567.98 * mult, 0.22, 0.24, 'sine', 0.05);
       }
     } catch (_) {
       // Silently ignore audio errors
@@ -447,6 +574,50 @@
     );
   }
 
+  function updateFooterLinks() {
+    const mode = state.settings.theme || 'auto';
+    const suffix = mode === 'dark' ? '#theme-dark' : (mode === 'light' ? '#theme-light' : '');
+    const guideHref = (activeLocale === 'fr' ? './about-fr.html' : './about.html') + suffix;
+    const chartHref = (activeLocale === 'fr' ? './tableau-de-multiplication.html' : './chart.html') + suffix;
+    if (learnChartLink) {
+      learnChartLink.setAttribute('href', chartHref);
+    }
+    if (learnGuideLink) {
+      learnGuideLink.setAttribute('href', guideHref);
+    }
+    if (aboutLink) {
+      aboutLink.setAttribute('href', guideHref);
+    }
+    if (privacyLink) {
+      privacyLink.setAttribute('href', './privacy.html' + suffix);
+    }
+  }
+
+  function hasReturnTables() {
+    return Array.isArray(state.returnTables) && state.returnTables.length > 0;
+  }
+
+  function renderReturnTablesUI() {
+    if (!asideReturnRow || !btnAsideReturnTables) return;
+    if (hasReturnTables()) {
+      const prevLabel = core.formatTableRanges(state.returnTables);
+      btnAsideReturnTables.textContent = t('returnTablesBtn', { tables: prevLabel });
+      asideReturnRow.classList.remove('hidden');
+    } else {
+      asideReturnRow.classList.add('hidden');
+      btnAsideReturnTables.textContent = '';
+    }
+  }
+
+  function returnToPreviousTables() {
+    if (!hasReturnTables()) return;
+    state.settings.selectedTables = [...state.returnTables];
+    state.returnTables = null;
+    core.pruneWarmup(state);
+    renderSettings();
+    startNewRound();
+  }
+
   function applyTheme() {
     const mode = state.settings.theme || 'auto';
     if (mode === 'light' || mode === 'dark') {
@@ -458,14 +629,7 @@
     if (metaThemeColor) {
       metaThemeColor.setAttribute('content', isDark ? '#0b1120' : '#4338ca');
     }
-    if (privacyLink) {
-      privacyLink.setAttribute(
-        'href',
-        mode === 'dark'
-          ? './privacy.html#theme-dark'
-          : (mode === 'light' ? './privacy.html#theme-light' : './privacy.html')
-      );
-    }
+    updateFooterLinks();
   }
 
   function syncInputModeUI(shouldFocusInput = false) {
@@ -748,13 +912,11 @@
         hintText.textContent = t(hint.key, hint.vars);
         hintEl.append(hintIcon, hintText);
 
-        const skipEl = document.createElement('div');
-        skipEl.className = 'feedback-skip';
-        skipEl.setAttribute('dir', 'auto');
-        skipEl.textContent = t('hintSkip', {
-          n: Math.min(currentCard.a, currentCard.b),
-          skip: getSkipCount(currentCard.a, currentCard.b)
-        });
+        const skipEl = makeSkipCountEl(
+          'feedback-skip',
+          Math.min(currentCard.a, currentCard.b),
+          getSkipCount(currentCard.a, currentCard.b)
+        );
 
         tipBox.append(hintEl, skipEl);
         feedbackTipSlot.replaceChildren(tipBox);
@@ -943,6 +1105,7 @@
     return state.round.mode === 'retry' || Array.isArray(state.round.queue);
   }
 
+  // Includes icon paths from Feather Icons (MIT) and Lucide Icons (ISC); see THIRD_PARTY_NOTICES.md.
   function createSvgIcon(kind, extraClass = '') {
     const ns = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(ns, 'svg');
@@ -1013,9 +1176,15 @@
   }
 
   const MAX_VISIBLE_TOASTS = 3;
+  const TOAST_STAGGER_MS = 500;
+  const TOAST_LIFETIME_MS = 5500;
+  const TOAST_LEAVE_MS = 240;
   const milestoneToastTimers = new Set();
   const pendingToastQueue = [];
   let activeToastCount = 0;
+  let toastDrainTimer = null;
+  let nextToastReadyAt = 0;
+  let toastBurstIndex = 0;
 
   function scheduleToastTimer(fn, delay) {
     const id = setTimeout(() => {
@@ -1033,13 +1202,17 @@
     milestoneToastTimers.clear();
     pendingToastQueue.length = 0;
     activeToastCount = 0;
+    toastDrainTimer = null;
+    nextToastReadyAt = 0;
+    toastBurstIndex = 0;
     if (milestoneToastRegion) {
       milestoneToastRegion.replaceChildren();
     }
   }
 
-  function mountMilestoneToast(id) {
+  function mountMilestoneToast(id, burstStep = 0) {
     activeToastCount += 1;
+    playSound('milestone', burstStep);
     const titleText = t(`ms_${id}_title`);
     const descText = t(`ms_${id}_desc`);
 
@@ -1100,13 +1273,16 @@
       scheduleToastTimer(() => {
         if (toast.parentNode) toast.parentNode.removeChild(toast);
         activeToastCount = Math.max(0, activeToastCount - 1);
+        if (activeToastCount === 0 && pendingToastQueue.length === 0) {
+          toastBurstIndex = 0;
+        }
         drainMilestoneToastQueue();
-      }, 240);
+      }, TOAST_LEAVE_MS);
     };
     const armAutoTimer = () => {
       if (dismissed) return;
       clearAutoTimer();
-      autoTimer = scheduleToastTimer(dismiss, 5500);
+      autoTimer = scheduleToastTimer(dismiss, TOAST_LIFETIME_MS);
     };
 
     closeBtn.addEventListener('click', (e) => {
@@ -1122,15 +1298,38 @@
   }
 
   function drainMilestoneToastQueue() {
-    if (!milestoneToastRegion) return;
-    while (activeToastCount < MAX_VISIBLE_TOASTS && pendingToastQueue.length > 0) {
-      const nextId = pendingToastQueue.shift();
-      mountMilestoneToast(nextId);
+    if (!milestoneToastRegion || toastDrainTimer !== null) return;
+    if (activeToastCount >= MAX_VISIBLE_TOASTS || pendingToastQueue.length === 0) return;
+
+    const waitMs = Math.max(0, nextToastReadyAt - Date.now());
+    if (waitMs > 0) {
+      toastDrainTimer = scheduleToastTimer(() => {
+        toastDrainTimer = null;
+        drainMilestoneToastQueue();
+      }, waitMs);
+      return;
+    }
+
+    const nextId = pendingToastQueue.shift();
+    const step = toastBurstIndex;
+    toastBurstIndex += 1;
+    nextToastReadyAt = Date.now() + TOAST_STAGGER_MS;
+    mountMilestoneToast(nextId, step);
+
+    if (activeToastCount < MAX_VISIBLE_TOASTS && pendingToastQueue.length > 0) {
+      toastDrainTimer = scheduleToastTimer(() => {
+        toastDrainTimer = null;
+        drainMilestoneToastQueue();
+      }, TOAST_STAGGER_MS);
     }
   }
 
-  function showMilestoneToasts(ids) {
+  function showMilestoneToasts(ids, initialDelayMs = 0) {
     if (!milestoneToastRegion || !Array.isArray(ids) || ids.length === 0) return;
+    if (activeToastCount === 0 && pendingToastQueue.length === 0 && toastDrainTimer === null) {
+      toastBurstIndex = 0;
+      nextToastReadyAt = initialDelayMs > 0 ? Date.now() + initialDelayMs : 0;
+    }
     for (const id of ids) {
       pendingToastQueue.push(id);
     }
@@ -1165,11 +1364,13 @@
           checkResult: res
         }, now);
         state.round.newMilestones = [...new Set([...(state.round.newMilestones || []), ...newly])];
-        if ((res && res.passed) || state.round.newMilestones.length > 0) {
+        if (res && res.passed) {
           playSound('complete');
-        }
-        if (newly.length > 0) {
-          showMilestoneToasts(newly);
+          if (newly.length > 0) {
+            showMilestoneToasts(newly, TOAST_STAGGER_MS);
+          }
+        } else if (newly.length > 0) {
+          showMilestoneToasts(newly, 0);
         }
       } else if (isReviewRound()) {
         state.round.praise = null;
@@ -1181,8 +1382,7 @@
         }, now);
         state.round.newMilestones = [...new Set([...(state.round.newMilestones || []), ...newly])];
         if (newly.length > 0) {
-          playSound('complete');
-          showMilestoneToasts(newly);
+          showMilestoneToasts(newly, 0);
         }
       } else {
         state.round.done = core.isPracticeDone(state);
@@ -1198,13 +1398,13 @@
         state.round.newMilestones = [...new Set([...(state.round.newMilestones || []), ...newly])];
         playSound('complete');
         if (newly.length > 0) {
-          showMilestoneToasts(newly);
+          showMilestoneToasts(newly, TOAST_STAGGER_MS);
         }
       }
       state.round.finalized = true;
     }
 
-    if (!alreadyShowing && !isCheckRound() && !isReviewRound() && !state.round.done) {
+    if (!alreadyShowing && !isCheckRound() && !isReviewRound() && !state.round.done && !hasReturnTables()) {
       startRoundCountdown();
     } else if (!alreadyShowing) {
       clearRoundCountdown();
@@ -1261,6 +1461,27 @@
     summaryDailyDots.classList.remove('hidden');
   }
 
+  function renderSummaryReturnPrompt() {
+    if (!summaryReturnPrompt) return;
+    summaryReturnPrompt.replaceChildren();
+    if (!hasReturnTables()) {
+      summaryReturnPrompt.classList.add('hidden');
+      return;
+    }
+    const current = core.formatTableRanges(state.settings.selectedTables);
+    const previous = core.formatTableRanges(state.returnTables);
+    const text = document.createElement('span');
+    text.textContent = t('returnTablesPrompt', { current, previous });
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-secondary';
+    btn.id = 'btn-summary-return-tables';
+    btn.textContent = t('returnTablesBtn', { tables: previous });
+    btn.addEventListener('click', returnToPreviousTables);
+    summaryReturnPrompt.append(text, btn);
+    summaryReturnPrompt.classList.remove('hidden');
+  }
+
   function renderSummaryCheckPrompt() {
     const ready = core.getReadyCheckTables(state, true);
     summaryCheckPrompt.replaceChildren();
@@ -1314,6 +1535,7 @@
         summaryDoneTimer.classList.add('hidden');
       }
       summaryDailyDots.classList.add('hidden');
+      if (summaryReturnPrompt) summaryReturnPrompt.classList.add('hidden');
       summaryCheckPrompt.classList.add('hidden');
       summaryScore.textContent = `${stats.avgScore}%`;
       summaryAccuracy.textContent = `${stats.accuracy}%`;
@@ -1342,6 +1564,7 @@
         summaryDoneTimer.classList.add('hidden');
       }
       summaryDailyDots.classList.add('hidden');
+      if (summaryReturnPrompt) summaryReturnPrompt.classList.add('hidden');
       summaryCheckPrompt.classList.add('hidden');
       btnRetryMissed.classList.add('hidden');
       btnNewRound.textContent = t('backToPractice');
@@ -1355,10 +1578,14 @@
     summaryStats.classList.remove('hidden');
     summaryMissedBlock.classList.remove('hidden');
     renderSummaryDailyDots();
+    renderSummaryReturnPrompt();
     renderSummaryCheckPrompt();
+    const currentTablesLabel = core.formatTableRanges(state.settings.selectedTables);
     if (round.done) {
       summaryDone.classList.remove('hidden');
-      btnNewRound.textContent = t('keepPracticing');
+      btnNewRound.textContent = hasReturnTables()
+        ? t('keepPracticingTables', { tables: currentTablesLabel })
+        : t('keepPracticing');
       syncPracticeDoneTimer(true);
     } else {
       clearPracticeResetTimer();
@@ -1367,7 +1594,9 @@
         summaryDoneTimer.textContent = '';
         summaryDoneTimer.classList.add('hidden');
       }
-      btnNewRound.textContent = t('newRound');
+      btnNewRound.textContent = hasReturnTables()
+        ? t('keepPracticingTables', { tables: currentTablesLabel })
+        : t('newRound');
     }
 
     summaryScore.textContent = `${stats.avgScore}%`;
@@ -1520,6 +1749,7 @@
     if (asideMissed) {
       asideMissed.textContent = String((state.round.missed || []).length);
     }
+    renderReturnTablesUI();
   }
 
   function formatWeekdayNarrow(day) {
@@ -1841,6 +2071,106 @@
   /* =========================================================
      SETTINGS UI
      ========================================================= */
+  function defaultLearnFactor(table) {
+    if (table === 7) return 8;
+    if (table === 6 || table === 8 || table === 9 || table === 12) return 7;
+    return 6;
+  }
+
+  function renderLearnHint() {
+    if (!learnHintBox) return;
+    const product = learnTable * learnFactor;
+    const hint = core.getStrategyHint(learnTable, learnFactor);
+    const skip = core.getSkipCount(learnTable, learnFactor);
+
+    const factEl = document.createElement('div');
+    factEl.className = 'learn-hint-fact math-formula';
+    factEl.dir = 'ltr';
+    factEl.textContent = `${learnTable} × ${learnFactor} = ${product}`;
+
+    const strategyEl = document.createElement('div');
+    strategyEl.className = 'learn-hint-strategy';
+    strategyEl.setAttribute('dir', 'auto');
+    strategyEl.textContent = t(hint.key, hint.vars);
+
+    const skipEl = makeSkipCountEl('learn-hint-skip', Math.min(learnTable, learnFactor), skip);
+
+    learnHintBox.replaceChildren(factEl, strategyEl, skipEl);
+  }
+
+  function renderLearnView() {
+    if (!learnTablePicker || !learnFactsGrid) return;
+
+    if (learnTablePicker.childElementCount === 0) {
+      for (let n = 1; n <= 12; n++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'table-toggle';
+        btn.dataset.table = String(n);
+        btn.textContent = String(n);
+        btn.addEventListener('click', () => {
+          learnTable = n;
+          learnFactor = defaultLearnFactor(n);
+          renderLearnView();
+        });
+        learnTablePicker.appendChild(btn);
+      }
+    }
+    learnTablePicker.querySelectorAll('.table-toggle').forEach((btn) => {
+      const selected = Number(btn.dataset.table) === learnTable;
+      btn.classList.toggle('selected', selected);
+      btn.setAttribute('aria-pressed', String(selected));
+    });
+
+    if (btnLearnPracticeTable) {
+      btnLearnPracticeTable.textContent = t('learnPracticeTableBtn', { table: learnTable });
+    }
+
+    learnFactsGrid.replaceChildren();
+    for (let b = 1; b <= 12; b++) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const selected = b === learnFactor;
+      btn.className = 'learn-fact-btn' + (selected ? ' selected' : '');
+      btn.setAttribute('aria-pressed', String(selected));
+      btn.dir = 'ltr';
+
+      const expr = document.createElement('span');
+      const op1 = document.createElement('span');
+      op1.className = 'learn-fact-op';
+      op1.textContent = '×';
+      const op2 = document.createElement('span');
+      op2.className = 'learn-fact-op';
+      op2.textContent = '=';
+      expr.append(
+        document.createTextNode(`${learnTable} `),
+        op1,
+        document.createTextNode(` ${b} `),
+        op2
+      );
+
+      const res = document.createElement('span');
+      res.className = 'learn-fact-res';
+      res.textContent = String(learnTable * b);
+
+      btn.append(expr, res);
+      const selectFact = () => {
+        learnFactor = b;
+        learnFactsGrid.querySelectorAll('.learn-fact-btn').forEach((el, idx) => {
+          const isCurrent = idx + 1 === b;
+          el.classList.toggle('selected', isCurrent);
+          el.setAttribute('aria-pressed', String(isCurrent));
+        });
+        renderLearnHint();
+      };
+      btn.addEventListener('click', selectFact);
+      btn.addEventListener('focus', selectFact);
+      learnFactsGrid.appendChild(btn);
+    }
+
+    renderLearnHint();
+  }
+
   function renderSettings() {
     tableGrid.replaceChildren();
     for (let n = 1; n <= 12; n++) {
@@ -1857,6 +2187,7 @@
         } else {
           state.settings.selectedTables.push(n);
         }
+        state.returnTables = null;
         core.pruneWarmup(state);
         saveState();
         renderSettings();
@@ -1925,7 +2256,9 @@
       clearPracticeResetTimer();
       stopTimerBar();
 
-      if (targetView === 'grid') {
+      if (targetView === 'learn') {
+        renderLearnView();
+      } else if (targetView === 'grid') {
         tablesMasteryNote.classList.add('hidden');
         renderMasteryOverview();
         renderHeatmap();
@@ -1965,15 +2298,41 @@
     }
   });
 
-  if (btnAsideSetup) {
-    btnAsideSetup.addEventListener('click', () => {
+  if (btnAsideTables) {
+    btnAsideTables.addEventListener('click', () => {
       switchView('settings');
       clearRoundCountdown();
       clearPracticeResetTimer();
       stopTimerBar();
       renderSettings();
-      if (detailsComfort) detailsComfort.open = true;
-      focusElementQuietly(togglePhoneKeyboard);
+      focusElementQuietly(tableGrid.querySelector('button') || tableGrid);
+    });
+  }
+
+  if (btnAsideReturnTables) {
+    btnAsideReturnTables.addEventListener('click', returnToPreviousTables);
+  }
+
+  if (btnLearnPracticeTable) {
+    btnLearnPracticeTable.addEventListener('click', () => {
+      const shouldStartNew = setFocusedTables([learnTable]);
+      switchView('practice');
+      renderSettings();
+      if (shouldStartNew) {
+        startNewRound();
+      } else {
+        views.practice.classList.remove('summary-active', 'empty-active');
+        if (emptyTablesState) emptyTablesState.classList.add('hidden');
+        roundSummary.classList.add('hidden');
+        practiceCard.classList.remove('hidden');
+        updateHUD();
+        if (!currentCard) {
+          startNextCard();
+        } else {
+          cardStartTime = performance.now();
+          updateTimerBar();
+        }
+      }
     });
   }
 
@@ -2127,6 +2486,7 @@
 
   document.getElementById('btn-select-all').addEventListener('click', () => {
     state.settings.selectedTables = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+    state.returnTables = null;
     core.pruneWarmup(state);
     saveState();
     renderSettings();
@@ -2135,6 +2495,7 @@
 
   document.getElementById('btn-select-tricky').addEventListener('click', () => {
     state.settings.selectedTables = [6, 7, 8, 9];
+    state.returnTables = null;
     core.pruneWarmup(state);
     saveState();
     renderSettings();
@@ -2143,6 +2504,7 @@
 
   document.getElementById('btn-select-clear').addEventListener('click', () => {
     state.settings.selectedTables = [];
+    state.returnTables = null;
     core.pruneWarmup(state);
     saveState();
     renderSettings();
@@ -2248,7 +2610,7 @@
   });
 
   languageSelect.addEventListener('change', () => {
-    if (!LOCALES[languageSelect.value]) return;
+    if (!hasLocale(languageSelect.value)) return;
     activeLocale = languageSelect.value;
     state.settings.locale = activeLocale;
     saveState();
@@ -2256,6 +2618,9 @@
     updateInputModeLabels();
     updateHUD();
     updateRoundProgress();
+    if (views.learn && views.learn.classList.contains('active')) {
+      renderLearnView();
+    }
     if (views.grid.classList.contains('active')) {
       renderMasteryOverview();
       renderHeatmap();
@@ -2317,6 +2682,9 @@
     practiceCard.classList.remove('hidden');
     updateHUD();
     updateRoundProgress();
+    if (views.learn && views.learn.classList.contains('active')) {
+      renderLearnView();
+    }
     if (views.grid.classList.contains('active')) {
       renderMasteryOverview();
       renderHeatmap();
@@ -2361,6 +2729,7 @@
   /* =========================================================
      INITIALIZE APP
      ========================================================= */
+  applyUrlLaunchParams();
   applyTheme();
   applyTranslations();
   renderSettings();

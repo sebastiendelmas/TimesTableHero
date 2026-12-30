@@ -261,3 +261,106 @@ test('starting a Mastery Check mid-round asks for confirmation before replacing 
   await expect(page.locator('#active-tables-label')).toContainText('Table ×2 Mastery Check');
   await expect(page.locator('#round-progress-text')).toContainText('1 / 12');
 });
+
+test('milestone toasts appear sequentially ~0.5s apart, pile up with regular spacing, and play a distinct sound', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__toneEvents = [];
+    window.__toastArrivals = [];
+
+    const FakeAudioContext = function () {
+      this.currentTime = 0;
+      this.state = 'running';
+      this.destination = {};
+      this.resume = () => Promise.resolve();
+      this.createGain = () => ({
+        gain: { setValueAtTime() {}, exponentialRampToValueAtTime() {} },
+        connect() {}
+      });
+      this.createOscillator = () => {
+        const entry = { freq: 0, startOffset: 0, startTime: 0 };
+        return {
+          type: 'sine',
+          frequency: {
+            setValueAtTime: (freq) => { entry.freq = freq; }
+          },
+          connect() {},
+          start: (at = 0) => {
+            entry.startOffset = at;
+            entry.startTime = performance.now();
+            window.__toneEvents.push(entry);
+          },
+          stop() {}
+        };
+      };
+    };
+    window.AudioContext = FakeAudioContext;
+    window.webkitAudioContext = FakeAudioContext;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const region = document.getElementById('milestone-toast-region');
+      if (!region) return;
+      const observer = new MutationObserver((mutations) => {
+        for (const m of mutations) {
+          for (const node of m.addedNodes) {
+            if (node.nodeType === 1 && node.classList.contains('milestone-toast-item')) {
+              window.__toastArrivals.push({
+                id: node.dataset.milestone,
+                at: performance.now()
+              });
+            }
+          }
+        }
+      });
+      observer.observe(region, { childList: true });
+    });
+  });
+
+  await page.evaluate(() => {
+    localStorage.setItem('times_table_hero_v1', JSON.stringify({
+      settings: { selectedTables: [2], roundLength: 10, sessionsPerSitting: 1, autoNextRound: false, soundEnabled: true },
+      round: { mode: 'normal', total: 1, answered: 0, correct: 0, totalScore: 0, missed: [], corrected: [], queue: null, warmup: [], praise: null },
+      rewards: { tablesCertified: {}, milestones: {}, activeDays: [], bestDayStreak: 0 }
+    }));
+  });
+  await page.reload();
+  await expect(page.locator('#math-prompt')).toBeVisible();
+  await answerCorrectly(page);
+
+  await expect(page.locator('#round-summary')).toBeVisible();
+  const toasts = page.locator('#milestone-toast-region .milestone-toast-item.visible');
+  await expect(toasts).toHaveCount(3, { timeout: 5000 });
+
+  // Sequential ~0.5s stagger between appearances
+  const arrivals = await page.evaluate(() => window.__toastArrivals);
+  expect(arrivals.length).toBe(3);
+  expect(arrivals[1].at - arrivals[0].at).toBeGreaterThanOrEqual(350);
+  expect(arrivals[2].at - arrivals[1].at).toBeGreaterThanOrEqual(350);
+
+  // Regular visual spacing and bottom-anchored pile-up order (first stays lowest)
+  const boxes = await page.evaluate(() => {
+    const items = [...document.querySelectorAll('#milestone-toast-region .milestone-toast-item')];
+    return items.map((el) => {
+      const r = el.getBoundingClientRect();
+      return { id: el.dataset.milestone, top: r.top, bottom: r.bottom, height: r.height };
+    });
+  });
+  expect(boxes.length).toBe(3);
+  // First arrived toast is lowest, third arrived is highest
+  expect(boxes[0].bottom).toBeGreaterThan(boxes[1].bottom);
+  expect(boxes[1].bottom).toBeGreaterThan(boxes[2].bottom);
+
+  const sortedTopToBottom = [...boxes].sort((a, b) => a.top - b.top);
+  const gap1 = sortedTopToBottom[1].top - sortedTopToBottom[0].bottom;
+  const gap2 = sortedTopToBottom[2].top - sortedTopToBottom[1].bottom;
+  expect(gap1).toBeGreaterThanOrEqual(8);
+  expect(gap1).toBeLessThanOrEqual(12);
+  expect(gap2).toBeGreaterThanOrEqual(8);
+  expect(gap2).toBeLessThanOrEqual(12);
+  expect(Math.abs(gap1 - gap2)).toBeLessThanOrEqual(2);
+
+  // Distinct high-register milestone chime played once per toast (> 1100 Hz)
+  const tones = await page.evaluate(() => window.__toneEvents);
+  const sparkleTones = tones.filter((t) => t.freq > 1100);
+  // Each milestone chime plays 3 notes > 1100 Hz (D6 + two G6 shimmers) -> 9 total for 3 toasts
+  expect(sparkleTones.length).toBeGreaterThanOrEqual(3);
+});

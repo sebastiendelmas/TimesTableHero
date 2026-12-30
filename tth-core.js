@@ -1,5 +1,7 @@
 /*
- * Times Table Hero — core game logic (pure, no DOM).
+ * Times Table Hero: core game logic (pure, no DOM).
+ * Copyright (C) 2026 Sebastien Delmas
+ * SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
  *
  * This file is shared by the app (window.TTHCore) and the unit tests
  * (module.exports), so the tested code is exactly the code that runs.
@@ -159,7 +161,9 @@
       // Missed facts waiting to reappear a few cards later (retrieval after feedback)
       reviewQueue: [],
       // Previous round summary stats, used for the "vs. last round" encouragement
-      lastRound: null    // { accuracy, score }
+      lastRound: null,   // { accuracy, score }
+      // Original selected tables saved when launched via ?tables=... deep-link
+      returnTables: null // [1..12] or null
     };
   }
 
@@ -390,6 +394,15 @@
               : null))
             .filter(Boolean);
         }
+
+        if (Array.isArray(parsed.returnTables)) {
+          const validReturn = [...new Set(
+            parsed.returnTables
+              .map(Number)
+              .filter(n => Number.isInteger(n) && n >= 1 && n <= 12)
+          )].sort((x, y) => x - y);
+          base.returnTables = validReturn.length > 0 ? validReturn : null;
+        }
       }
     } catch (err) {
       // Ignore corrupted storage and fall back to fresh state
@@ -597,10 +610,14 @@
       return pickFromRetryQueue(state, lastCardKey, rng);
     }
 
-    // Retrieval after feedback: the countdown ticks on every card, so a missed
-    // fact is re-asked a few cards later no matter where the miss happened
+    // Retrieval after feedback: tick countdown only for facts inside the active
+    // selected tables so missed facts from other tables pause quietly instead of
+    // leaking into focused single-table drills or expiring while unselected.
+    const selectedSet = new Set(state.settings.selectedTables);
     for (const item of state.reviewQueue) {
-      item.wait = Math.max(0, item.wait - 1);
+      if (selectedSet.has(item.a)) {
+        item.wait = Math.max(0, item.wait - 1);
+      }
     }
 
     // Warm-up: known (or easy) facts open the round with a confident start.
@@ -618,9 +635,9 @@
       if (closing) return closing;
     }
 
-    // Serve the due review card once its countdown is up
+    // Serve the due review card once its countdown is up (active tables only)
     const reviewIdx = state.reviewQueue.findIndex(item =>
-      item.wait <= 0 && getFactKey(item.a, item.b) !== lastCardKey);
+      selectedSet.has(item.a) && item.wait <= 0 && getFactKey(item.a, item.b) !== lastCardKey);
     if (reviewIdx >= 0) {
       const [reviewItem] = state.reviewQueue.splice(reviewIdx, 1);
       return { a: reviewItem.a, b: reviewItem.b, key: getFactKey(reviewItem.a, reviewItem.b) };
@@ -628,7 +645,14 @@
 
     if (pool.length === 1) return pool[0];
 
-    const candidates = pool.filter(item => item.key !== lastCardKey);
+    const waitingKeys = new Set(
+      state.reviewQueue
+        .filter(item => selectedSet.has(item.a) && item.wait > 0)
+        .map(item => getFactKey(item.a, item.b))
+    );
+    const nonLastCandidates = pool.filter(item => item.key !== lastCardKey);
+    const deferredFiltered = nonLastCandidates.filter(item => !waitingKeys.has(item.key));
+    const candidates = deferredFiltered.length > 0 ? deferredFiltered : nonLastCandidates;
     const step = state.stepCount;
     let totalPriority = 0;
 

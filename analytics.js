@@ -1,6 +1,8 @@
 /*
  * Cloudflare Web Analytics (production only; deferred until after app and
  * service-worker startup; respects DNT, GPC, offline mode, and in-app opt-out).
+ * Copyright (C) 2026 Sebastien Delmas
+ * SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE)
  */
 (() => {
   'use strict';

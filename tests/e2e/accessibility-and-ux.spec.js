@@ -34,6 +34,9 @@ test('zero CSP violations, console errors, or page errors across all views', asy
   await page.reload();
   await expect(page.locator('#math-prompt')).toBeVisible();
 
+  await page.locator('.nav-btn[data-view="learn"]').click();
+  await expect(page.locator('#view-learn')).toBeVisible();
+
   await page.getByRole('button', { name: /Mastery|📊/ }).click();
   await expect(page.locator('#view-grid')).toBeVisible();
 
@@ -596,4 +599,262 @@ test('reloading on completed round summary preserves original praise', async ({ 
   await page.reload();
   await expect(page.locator('#round-summary')).toBeVisible();
   await expect(page.locator('#summary-praise')).toHaveText(praiseBefore);
+});
+
+test('crawlability: homepage, about.html, robots.txt, sitemap.xml return 200 and footer links to guide', async ({ page, request }) => {
+  const homeRes = await request.get('/');
+  expect(homeRes.status()).toBe(200);
+  const homeHtml = await homeRes.text();
+  expect(homeHtml.toLowerCase()).not.toContain('noindex');
+
+  const aboutRes = await request.get('/about.html');
+  expect(aboutRes.status()).toBe(200);
+  const aboutHtml = await aboutRes.text();
+  expect(aboutHtml.toLowerCase()).not.toContain('noindex');
+
+  const aboutFrRes = await request.get('/about-fr.html');
+  expect(aboutFrRes.status()).toBe(200);
+  const aboutFrHtml = await aboutFrRes.text();
+  expect(aboutFrHtml.toLowerCase()).not.toContain('noindex');
+
+  const robotsRes = await request.get('/robots.txt');
+  expect(robotsRes.status()).toBe(200);
+  const robotsText = await robotsRes.text();
+  expect(robotsText).toMatch(/^Allow:\s*\/$/m);
+  expect(robotsText).not.toMatch(/^Disallow:\s*\/$/m);
+  expect(robotsText).toContain('Sitemap: https://multiplications.pro/sitemap.xml');
+
+  const sitemapRes = await request.get('/sitemap.xml');
+  expect(sitemapRes.status()).toBe(200);
+  expect(sitemapRes.headers()['content-type'] || '').toContain('xml');
+  const sitemapText = await sitemapRes.text();
+  expect(sitemapText).toContain('<loc>https://multiplications.pro/</loc>');
+  expect(sitemapText).toContain('<loc>https://multiplications.pro/about.html</loc>');
+  expect(sitemapText).toContain('<loc>https://multiplications.pro/about-fr.html</loc>');
+  expect(sitemapText).toContain('<loc>https://multiplications.pro/privacy.html</loc>');
+
+  await expect(page.locator('#about-guide')).toHaveCount(0);
+
+  const aboutLink = page.locator('.app-footer a#about-link');
+  await expect(aboutLink).toBeVisible();
+  await expect(aboutLink).toHaveAttribute('href', './about.html');
+  await aboutLink.click();
+
+  await expect(page).toHaveURL(/\/about\.html$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'About Times Table Hero' })).toBeVisible();
+  await expect(page.locator('main')).toContainText('spaced repetition');
+  await expect(page.locator('main')).toContainText('6–9');
+  await expect(page.locator('main')).toContainText('parents and teachers');
+  await expect(page.locator('.back')).toHaveAttribute('href', './');
+
+  await page.locator('.back').click();
+  await expect(page.locator('#math-prompt')).toBeVisible();
+  await page.locator('.nav-btn[data-view="settings"]').click();
+  await page.locator('#language-select').selectOption('fr');
+  await expect(aboutLink).toHaveAttribute('href', './about-fr.html');
+  await aboutLink.click();
+  await expect(page).toHaveURL(/\/about-fr\.html$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'À propos de Héros des tables' })).toBeVisible();
+});
+
+test('URL deep-link ?tables=7&lang=fr launches French practice on table 7 and cleans URL', async ({ page }) => {
+  await page.goto('/?tables=7&lang=fr');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+  await expect(page.locator('#math-prompt')).toBeVisible();
+  await expect(page).toHaveURL(/\/$/);
+  const prompt = (await page.locator('#math-prompt').innerText()).trim();
+  const m = prompt.match(/(\d+)\s*×\s*(\d+)/);
+  expect(m).toBeTruthy();
+  expect(Number(m[1]) === 7 || Number(m[2]) === 7).toBe(true);
+});
+
+test('SEO companion pages (table guides, printable charts, 404) load cleanly with zero CSP or console errors', async ({ page, request }) => {
+  const cspViolations = [];
+  const consoleErrors = [];
+  const pageErrors = [];
+
+  await page.addInitScript(() => {
+    window.__cspViolations = [];
+    document.addEventListener('securitypolicyviolation', (e) => {
+      window.__cspViolations.push(`${e.violatedDirective}: ${e.blockedURI}`);
+    });
+  });
+
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') consoleErrors.push(msg.text());
+  });
+  page.on('pageerror', (err) => pageErrors.push(String(err)));
+
+  for (const url of ['/table-7.html', '/table-de-7.html', '/chart.html', '/tableau-de-multiplication.html', '/404.html']) {
+    const res = await request.get(url);
+    expect(res.status(), `${url} status`).toBe(200);
+    await page.goto(url);
+    await expect(page.locator('main')).toBeVisible();
+    const pageViolations = await page.evaluate(() => window.__cspViolations || []);
+    cspViolations.push(...pageViolations);
+  }
+
+  // All 12 diagonal square cells share the exact same highlight background (even and odd rows)
+  await page.goto('/chart.html');
+  const squareBgs = await page.locator('.chart-table tbody td.chart-square').evaluateAll(
+    (cells) => cells.map((el) => getComputedStyle(el).backgroundColor)
+  );
+  expect(squareBgs).toHaveLength(12);
+  expect(new Set(squareBgs).size).toBe(1);
+
+  // Clicking the table-7 CTA deep-links straight into Table 7 practice
+  await page.goto('/table-7.html');
+  await page.locator('.btn-practice-cta').click();
+  await expect(page.locator('#math-prompt')).toBeVisible();
+  const prompt = (await page.locator('#math-prompt').innerText()).trim();
+  const m = prompt.match(/(\d+)\s*×\s*(\d+)/);
+  expect(m).toBeTruthy();
+  expect(Number(m[1]) === 7 || Number(m[2]) === 7).toBe(true);
+  await expect(page).toHaveURL(/\/$/);
+
+  expect(cspViolations).toEqual([]);
+  expect(consoleErrors).toEqual([]);
+  expect(pageErrors).toEqual([]);
+});
+
+test('Learn view sits between Practice and Mastery, explores tables in-app, and fits mobile viewports', async ({ page }) => {
+  const navOrder = await page.locator('.main-nav > *').evaluateAll((els) =>
+    els.map((el) => el.getAttribute('data-view'))
+  );
+  expect(navOrder).toEqual(['practice', 'learn', 'grid', 'settings']);
+
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.locator('.nav-btn[data-view="learn"]').click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator('#view-learn')).toBeVisible();
+  await expect(page.locator('.nav-btn[data-view="learn"]')).toHaveAttribute('aria-current', 'page');
+
+  // Switch to table 8, keep keyboard focus on table 8 button, verify facts and hint update
+  const table8Btn = page.locator('#learn-table-picker .table-toggle', { hasText: /^8$/ });
+  await table8Btn.focus();
+  await page.keyboard.press('Enter');
+  await expect(table8Btn).toBeFocused();
+  await expect(page.locator('#btn-learn-practice-table')).toHaveText('Practice ×8');
+  await expect(page.locator('#learn-hint-box')).toContainText('8 × 7 = 56');
+  await page.locator('#learn-facts-grid .learn-fact-btn').nth(8).click(); // 8 × 9
+  await expect(page.locator('#learn-hint-box')).toContainText('8 × 9 = 72');
+
+  await page.locator('#btn-learn-practice-table').click();
+  await expect(page.locator('#view-practice')).toBeVisible();
+  await expect(page.locator('#aside-return-row')).toBeVisible();
+  await expect(page.locator('#btn-aside-return-tables')).toHaveText('Back to 2–9');
+  const prompt = (await page.locator('#math-prompt').innerText()).trim();
+  const m = prompt.match(/(\d+)\s*×\s*(\d+)/);
+  expect(Number(m[1])).toBe(8);
+
+  // Mobile overflow check in EN and FR on the Learn tab
+  for (const vp of [{ width: 390, height: 844 }, { width: 360, height: 740 }]) {
+    await page.setViewportSize(vp);
+    for (const lang of ['en', 'fr']) {
+      await page.evaluate((locale) => {
+        localStorage.setItem('times_table_hero_v1', JSON.stringify({ settings: { locale } }));
+      }, lang);
+      await page.reload();
+      await page.locator('.nav-btn[data-view="learn"]').click();
+      await expect(page.locator('#view-learn')).toBeVisible();
+      await expect(page.locator('#learn-guide-link')).toHaveAttribute('href', lang === 'fr' ? './about-fr.html' : './about.html');
+      await expect(page.locator('#learn-chart-link')).toHaveAttribute('href', lang === 'fr' ? './tableau-de-multiplication.html' : './chart.html');
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+      expect(overflow, `overflow at ${vp.width}x${vp.height} (${lang})`).toBe(false);
+    }
+  }
+});
+
+test('URL-launched Table 7 drill isolates reviewQueue and offers return to previous tables', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.evaluate(() => {
+    localStorage.setItem('times_table_hero_v1', JSON.stringify({
+      settings: { selectedTables: [2, 3, 4, 5, 6, 7, 8, 9], roundLength: 10 },
+      reviewQueue: [{ a: 6, b: 4, wait: 0 }]
+    }));
+  });
+
+  await page.goto('/?tables=7');
+  await expect(page.locator('#aside-return-row')).toBeVisible();
+  await expect(page.locator('#btn-aside-return-tables')).toHaveText('Back to 2–9');
+
+  // Verify out-of-pool reviewQueue fact (6x4) never leaks into table 7 drill
+  const prompt = (await page.locator('#math-prompt').innerText()).trim();
+  const m = prompt.match(/(\d+)\s*×\s*(\d+)/);
+  expect(m).toBeTruthy();
+  expect(Number(m[1])).toBe(7);
+
+  // Set round to last question while keeping returnTables and verify summary prompt
+  await page.evaluate(() => {
+    const s = JSON.parse(localStorage.getItem('times_table_hero_v1'));
+    s.round.total = 1;
+    s.round.answered = 0;
+    s.round.warmup = [];
+    localStorage.setItem('times_table_hero_v1', JSON.stringify(s));
+  });
+  await page.reload();
+  const lastPrompt = (await page.locator('#math-prompt').innerText()).trim();
+  const lm = lastPrompt.match(/(\d+)\s*×\s*(\d+)/);
+  expect(Number(lm[1])).toBe(7);
+  await page.keyboard.type(String(Number(lm[1]) * Number(lm[2])));
+  await page.keyboard.press('Enter');
+
+  await expect(page.locator('#round-summary')).toBeVisible();
+  await expect(page.locator('#summary-return-prompt')).toBeVisible();
+  await expect(page.locator('#btn-summary-return-tables')).toHaveText('Back to 2–9');
+  await expect(page.locator('#btn-new-round')).toHaveText('Keep practicing 7');
+
+  await page.locator('#btn-summary-return-tables').click();
+  await expect(page.locator('#practice-card')).toBeVisible();
+  await expect(page.locator('#aside-return-row')).toBeHidden();
+  const restored = await page.evaluate(() => JSON.parse(localStorage.getItem('times_table_hero_v1')));
+  expect(restored.settings.selectedTables).toEqual([2, 3, 4, 5, 6, 7, 8, 9]);
+  expect(restored.returnTables).toBeNull();
+});
+
+test('sidebar Tables button opens Setup directly on the 1-12 table selector and Input row is removed', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(page.locator('#btn-aside-setup')).toHaveCount(0);
+  const asideTablesBtn = page.locator('#btn-aside-tables');
+  await expect(asideTablesBtn).toBeVisible();
+  await expect(asideTablesBtn).toContainText('2–9');
+  await expect(asideTablesBtn).not.toHaveAttribute('aria-label', /.+/);
+  await expect(asideTablesBtn).toHaveAttribute('aria-describedby', 'aside-tables-label');
+  await asideTablesBtn.click();
+  await expect(page.locator('#view-settings')).toBeVisible();
+  await expect(page.locator('#table-grid button').first()).toBeFocused();
+});
+
+test('deep-link guards prototype keys, preserves same-table in-progress round, and wraps Arabic skip-count LTR', async ({ page }) => {
+  // ?lang=constructor must be ignored rather than matching Object.prototype
+  await page.goto('/?lang=constructor');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await page.locator('.nav-btn[data-view="settings"]').click();
+  await expect(page.locator('#language-select')).toHaveValue('en');
+  const storedLocale = await page.evaluate(() => {
+    const raw = localStorage.getItem('times_table_hero_v1');
+    return raw ? JSON.parse(raw).settings.locale : null;
+  });
+  expect(storedLocale).not.toBe('constructor');
+
+  // Revisiting /?tables=4 while mid-round on table 4 preserves progress
+  await page.evaluate(() => {
+    localStorage.setItem('times_table_hero_v1', JSON.stringify({
+      settings: { selectedTables: [4], roundLength: 15 },
+      round: { mode: 'normal', total: 15, answered: 5, correct: 5, totalScore: 500, missed: [], corrected: [], queue: null, warmup: [], praise: null }
+    }));
+  });
+  await page.goto('/?tables=4');
+  await expect(page.locator('#round-progress-text')).toHaveText('Question 6 / 15');
+
+  // Arabic Learn hint wraps ascending skip-count sequence inside an explicit LTR span
+  await page.evaluate(() => {
+    localStorage.setItem('times_table_hero_v1', JSON.stringify({ settings: { locale: 'ar' } }));
+  });
+  await page.reload();
+  await page.locator('.nav-btn[data-view="learn"]').click();
+  const skipLtr = page.locator('#learn-hint-box .learn-hint-skip span[dir="ltr"]');
+  await expect(skipLtr).toBeVisible();
+  await expect(skipLtr).toHaveText('7, 14, 21, 28, 35, 42, 49, 56');
+  await expect(page.locator('#learn-hint-box .learn-hint-strategy')).toHaveAttribute('dir', 'auto');
 });
